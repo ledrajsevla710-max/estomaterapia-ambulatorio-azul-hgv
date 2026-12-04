@@ -1,1 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acesso Privado • Estomaterapia — Ambulatório Azul (HGV)</title>
+  <link rel="stylesheet" href="css/estilo.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-titulo">
+      <h1>Estomaterapia — Ambulatório Azul</h1>
+      <p>Hospital Getúlio Vargas (HGV) • Teresina - PI</p>
+    </div>
+  </header>
 
+  <main class="login-wrapper">
+    <section class="card">
+      <h2 class="card-titulo">Acesso do Profissional</h2>
+      <p style="font-size: 13px; color: var(--texto-suave); margin-bottom: 14px;">
+        Entre com seu e-mail e senha cadastrados para acessar o prontuário e as fichas do Ambulatório Azul.
+      </p>
+
+      <form id="form-login" autocomplete="on">
+        <div class="grid">
+          <div class="campo col-12">
+            <label for="login-email">E-mail institucional ou pessoal</label>
+            <input type="email" id="login-email" required placeholder="enfermeiro@exemplo.com" />
+          </div>
+
+          <div class="campo col-12">
+            <label for="login-senha">Senha</label>
+            <input type="password" id="login-senha" required placeholder="••••••••" />
+          </div>
+        </div>
+
+        <div class="barra-acoes" style="justify-content: space-between; align-items: center;">
+          <button type="button" id="btn-alternar-cadastro" class="btn btn-secundario">
+            Primeiro acesso (Criar conta)
+          </button>
+          <button type="submit" id="btn-entrar" class="btn btn-primario">
+            Entrar no Sistema
+          </button>
+        </div>
+      </form>
+
+      <!-- Formulário opcional de primeiro cadastro do profissional -->
+      <form id="form-cadastro-inicial" class="oculto" style="margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--borda);">
+        <h3 style="font-size: 14px; color: var(--azul-escuro); margin-bottom: 10px;">
+          Cadastro Inicial do Enfermeiro
+        </h3>
+        <div class="grid">
+          <div class="campo col-12">
+            <label for="cad-nome">Nome completo</label>
+            <input type="text" id="cad-nome" required placeholder="Ex.: Enf. Maria Silva" />
+          </div>
+          <div class="campo col-12">
+            <label for="cad-coren">Registro COREN</label>
+            <input type="text" id="cad-coren" required placeholder="Ex.: COREN-PI 123456" />
+          </div>
+          <div class="campo col-12">
+            <label for="cad-email">E-mail</label>
+            <input type="email" id="cad-email" required placeholder="enfermeiro@exemplo.com" />
+          </div>
+          <div class="campo col-12">
+            <label for="cad-senha">Senha (mínimo 6 caracteres)</label>
+            <input type="password" id="cad-senha" minlength="6" required placeholder="Crie uma senha" />
+          </div>
+        </div>
+        <div class="barra-acoes">
+          <button type="submit" id="btn-cadastrar" class="btn btn-primario">
+            Criar Conta e Salvar Perfil
+          </button>
+        </div>
+      </form>
+
+      <div id="alerta-login" class="alerta" role="alert"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/perfil-profissional.js"></script>
+  <script>
+    (async function inicializarEntrada() {
+      await AuthService.redirecionarSeJaLogadoNaEntrada();
+
+      const alerta = document.getElementById("alerta-login");
+      const formLogin = document.getElementById("form-login");
+      const formCadastro = document.getElementById("form-cadastro-inicial");
+      const btnAlternar = document.getElementById("btn-alternar-cadastro");
+
+      function exibirAlerta(mensagem, tipo) {
+        alerta.textContent = mensagem;
+        alerta.className = `alerta ativo alerta-${tipo}`;
+      }
+
+      btnAlternar.addEventListener("click", () => {
+        const oculto = formCadastro.classList.toggle("oculto");
+        btnAlternar.textContent = oculto ? "Primeiro acesso (Criar conta)" : "Ocultar cadastro";
+      });
+
+      formLogin.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        alerta.className = "alerta";
+        const btn = document.getElementById("btn-entrar");
+        btn.disabled = true;
+
+        try {
+          const email = document.getElementById("login-email").value;
+          const senha = document.getElementById("login-senha").value;
+          await AuthService.entrarComEmailSenha(email, senha);
+          window.location.href = ROTAS_SISTEMA.painel;
+        } catch (erro) {
+          exibirAlerta(erro.message, "erro");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      formCadastro.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        alerta.className = "alerta";
+        const btn = document.getElementById("btn-cadastrar");
+        btn.disabled = true;
+
+        try {
+          const nomeCompleto = document.getElementById("cad-nome").value;
+          const coren = document.getElementById("cad-coren").value;
+          const email = document.getElementById("cad-email").value;
+          const senha = document.getElementById("cad-senha").value;
+
+          const resultado = await AuthService.cadastrarContaEnfermeiro(email, senha);
+
+          if (resultado.session && resultado.user) {
+            await PerfilProfissionalService.salvarPerfil({
+              userId: resultado.user.id,
+              email,
+              nomeCompleto,
+              coren
+            });
+            window.location.href = ROTAS_SISTEMA.painel;
+          } else {
+            exibirAlerta(
+              "Conta criada! Se a confirmação por e-mail estiver ativa no Supabase, confirme seu e-mail e faça login.",
+              "sucesso"
+            );
+          }
+        } catch (erro) {
+          exibirAlerta(erro.message, "erro");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
