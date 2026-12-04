@@ -1,1 +1,1009 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ambulatório Azul • Estomaterapia — Hospital Getúlio Vargas (HGV)</title>
+  <link rel="stylesheet" href="css/estilo.css" />
+  <link rel="stylesheet" href="css/impressao.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-titulo">
+      <h1>Estomaterapia — Ambulatório Azul</h1>
+      <p>Hospital Getúlio Vargas (HGV) • Teresina - PI</p>
+    </div>
 
+    <div class="topbar-acoes">
+      <span id="badge-profissional" class="badge-profissional">Carregando profissional...</span>
+      <button type="button" id="btn-toggle-perfil" class="btn btn-claro">Perfil / COREN</button>
+      <button type="button" id="btn-imprimir-topo" class="btn btn-claro">Imprimir Ficha Ativa</button>
+      <button type="button" id="btn-sair" class="btn btn-claro">Sair</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="alerta-global" class="alerta" role="alert"></div>
+
+    <!-- Painel colapsável de cadastro/edição do perfil do enfermeiro (COREN) -->
+    <section id="painel-perfil" class="card oculto no-print">
+      <h2 class="card-titulo">Dados do Profissional Responsável</h2>
+      <form id="form-perfil-profissional">
+        <div class="grid">
+          <div class="campo col-5">
+            <label for="perfil-nome">Nome completo</label>
+            <input type="text" id="perfil-nome" required placeholder="Nome do enfermeiro(a)" />
+          </div>
+          <div class="campo col-3">
+            <label for="perfil-coren">COREN</label>
+            <input type="text" id="perfil-coren" required placeholder="Ex.: COREN-PI 123456" />
+          </div>
+          <div class="campo col-4">
+            <label for="perfil-cargo">Cargo / Especialidade</label>
+            <input type="text" id="perfil-cargo" value="Enfermeiro(a) Estomaterapeuta" />
+          </div>
+        </div>
+        <div class="barra-acoes">
+          <button type="submit" id="btn-salvar-perfil" class="btn btn-primario">Salvar Perfil</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Busca de paciente por nome ou Cartão SUS -->
+    <section class="card no-print">
+      <h2 class="card-titulo">Buscar Paciente (Nome ou Cartão SUS)</h2>
+      <div class="grid">
+        <div class="campo col-8">
+          <label for="campo-busca-paciente">Digite o nome completo/parcial ou o número do Cartão SUS</label>
+          <input type="text" id="campo-busca-paciente" placeholder="Ex.: João da Silva ou 89800..." autocomplete="off" />
+        </div>
+        <div class="campo col-4" style="justify-content: flex-end;">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" id="btn-buscar-paciente" class="btn btn-primario">Buscar</button>
+            <button type="button" id="btn-novo-paciente" class="btn btn-secundario">Novo Paciente</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="resultados-busca" class="resultados-busca"></div>
+      <p id="paciente-selecionado-resumo" style="margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--azul-escuro);">
+        Novo cadastro de paciente (ainda não salvo)
+      </p>
+    </section>
+
+    <!-- Cadastro / Edição de Dados de Identificação do Paciente -->
+    <section class="card">
+      <h2 class="card-titulo">Identificação do Paciente</h2>
+      <form id="form-paciente">
+        <input type="hidden" data-paciente-campo="id" id="pac-id" />
+        <div class="grid">
+          <div class="campo col-6">
+            <label for="pac-nome">Nome completo</label>
+            <input type="text" data-paciente-campo="nome_completo" id="pac-nome" required />
+          </div>
+          <div class="campo col-6">
+            <label for="pac-mae">Nome da mãe</label>
+            <input type="text" data-paciente-campo="nome_mae" id="pac-mae" />
+          </div>
+
+          <div class="campo col-4">
+            <label for="pac-sus">Nº Cartão SUS</label>
+            <input type="text" data-paciente-campo="cartao_sus" id="pac-sus" />
+          </div>
+          <div class="campo col-3">
+            <label for="pac-dn">Data de nascimento</label>
+            <input type="date" data-paciente-campo="data_nascimento" id="pac-dn" />
+          </div>
+          <div class="campo col-2">
+            <label for="pac-sexo">Sexo</label>
+            <select data-paciente-campo="sexo" id="pac-sexo">
+              <option value="">Selecione</option>
+              <option value="F">Feminino (F)</option>
+              <option value="M">Masculino (M)</option>
+              <option value="Outro">Outro</option>
+            </select>
+          </div>
+          <div class="campo col-3">
+            <label for="pac-raca">Raça / Cor</label>
+            <select data-paciente-campo="raca" id="pac-raca">
+              <option value="">Selecione</option>
+              <option value="Branco">Branco</option>
+              <option value="Pardo">Pardo</option>
+              <option value="Preto">Preto</option>
+              <option value="Outro">Outro</option>
+            </select>
+          </div>
+
+          <div class="campo col-4">
+            <label for="pac-escolaridade">Escolaridade</label>
+            <select data-paciente-campo="escolaridade" id="pac-escolaridade">
+              <option value="">Selecione</option>
+              <option value="Não estudou">Não estudou</option>
+              <option value="Fundamental">Fundamental</option>
+              <option value="Médio">Médio</option>
+              <option value="Superior">Superior</option>
+            </select>
+          </div>
+          <div class="campo col-4">
+            <label for="pac-ocupacao">Ocupação atual</label>
+            <input type="text" data-paciente-campo="ocupacao_atual" id="pac-ocupacao" />
+          </div>
+          <div class="campo col-4">
+            <label for="pac-telefone">Telefone</label>
+            <input type="text" data-paciente-campo="telefone" id="pac-telefone" placeholder="(86) 9..." />
+          </div>
+
+          <div class="campo col-6">
+            <label for="pac-endereco">Endereço</label>
+            <input type="text" data-paciente-campo="endereco" id="pac-endereco" />
+          </div>
+          <div class="campo col-4">
+            <label for="pac-cidade">Cidade</label>
+            <input type="text" data-paciente-campo="cidade" id="pac-cidade" value="Teresina" />
+          </div>
+          <div class="campo col-2">
+            <label for="pac-estado">Estado</label>
+            <input type="text" data-paciente-campo="estado" id="pac-estado" value="PI" maxlength="2" />
+          </div>
+
+          <div class="campo col-4">
+            <label for="pac-renda">Renda familiar</label>
+            <select data-paciente-campo="renda_familiar" id="pac-renda">
+              <option value="">Selecione</option>
+              <option value="> 1 salário mínimo">&gt; 1 salário mínimo</option>
+              <option value="1">1 salário mínimo</option>
+              <option value="2">2 salários mínimos</option>
+              <option value="3 - 4">3 - 4 salários mínimos</option>
+              <option value="5 ou mais">5 ou mais salários mínimos</option>
+            </select>
+          </div>
+          <div class="campo col-4">
+            <label for="pac-procedencia">Procedência</label>
+            <select data-paciente-campo="procedencia" id="pac-procedencia">
+              <option value="">Selecione</option>
+              <option value="Hospital">Hospital</option>
+              <option value="ESF">ESF</option>
+              <option value="Internação">Internação</option>
+              <option value="Prontuário / Encaminhado">Prontuário / Encaminhado</option>
+              <option value="Outro">Outro</option>
+            </select>
+          </div>
+          <div class="campo col-4">
+            <label for="pac-conjugal">Situação conjugal</label>
+            <select data-paciente-campo="situacao_conjugal" id="pac-conjugal">
+              <option value="">Selecione</option>
+              <option value="Solteiro">Solteiro(a)</option>
+              <option value="Casado(a)/União estável">Casado(a)/União estável</option>
+              <option value="Viúvo">Viúvo(a)</option>
+              <option value="Divorciado">Divorciado(a)</option>
+              <option value="RN/Criança">RN/Criança</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="barra-acoes no-print">
+          <button type="submit" id="btn-salvar-paciente" class="btn btn-primario">
+            Salvar / Atualizar Paciente
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Abas de seleção das duas fichas -->
+    <div class="abas no-print" role="tablist">
+      <button type="button" class="aba-btn ativa" data-ficha="historico" role="tab" aria-selected="true">
+        1. Histórico de Enfermagem para Pacientes com Feridas
+      </button>
+      <button type="button" class="aba-btn" data-ficha="curativo" role="tab" aria-selected="false">
+        2. Ficha de Avaliação e Faturamento de Curativo
+      </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FICHA 1: HISTÓRICO DE ENFERMAGEM PARA PACIENTES COM FERIDAS (HGV)     -->
+    <!-- ===================================================================== -->
+    <section class="card ficha-painel ativa" data-ficha-painel="historico">
+      <h2 class="card-titulo">Histórico de Enfermagem para Pacientes com Feridas — HGV</h2>
+      <form id="form-ficha-historico">
+        <div class="secao-ficha">
+          <h3>Admissão</h3>
+          <div class="grid">
+            <div class="campo col-4">
+              <label for="hist-data-admissao">Data de admissão</label>
+              <input type="date" id="hist-data-admissao" />
+            </div>
+            <div class="campo col-4">
+              <label for="hist-hora-admissao">Hora</label>
+              <input type="time" id="hist-hora-admissao" />
+            </div>
+          </div>
+        </div>
+
+        <div class="secao-ficha">
+          <h3>Dados Clínicos</h3>
+          <div class="grid">
+            <div class="campo col-6">
+              <label for="hist-estado-mental">Estado mental</label>
+              <select id="hist-estado-mental">
+                <option value="">Selecione</option>
+                <option value="Orientado">Orientado</option>
+                <option value="Desorientado">Desorientado</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </div>
+
+            <div class="campo col-6">
+              <label>Doenças preexistentes</label>
+              <div class="opcoes-grupo">
+                <label class="opcao-item"><input type="checkbox" name="hist_doencas" value="Nenhuma" /> Nenhuma</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_doencas" value="HAS" /> HAS</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_doencas" value="DM" /> DM</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_doencas" value="AVC" /> AVC</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_doencas" value="Doenças vasculares" /> Doenças vasculares</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_doencas" value="Neoplasias" /> Neoplasias</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_doencas" value="Outras" /> Outras</label>
+              </div>
+            </div>
+
+            <div class="campo col-12">
+              <label for="hist-outras-doencas">Outras doenças / detalhamento</label>
+              <input type="text" id="hist-outras-doencas" />
+            </div>
+
+            <div class="campo col-6">
+              <label class="opcao-item"><input type="checkbox" id="hist-medicacoes-uso" /> Medicações em uso</label>
+              <input type="text" id="hist-medicacoes-descricao" placeholder="Quais medicações?" />
+            </div>
+
+            <div class="campo col-6">
+              <label class="opcao-item"><input type="checkbox" id="hist-alergia" /> Alergia</label>
+              <input type="text" id="hist-alergia-descricao" placeholder="Alergia a quê?" />
+            </div>
+
+            <div class="campo col-6">
+              <label>Drogas / Hábitos</label>
+              <div class="opcoes-grupo">
+                <label class="opcao-item"><input type="checkbox" name="hist_drogas" value="Tabagismo" /> Tabagismo</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_drogas" value="Etilismo" /> Etilismo</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_drogas" value="Outra" /> Outra</label>
+              </div>
+            </div>
+
+            <div class="campo col-6">
+              <label for="hist-estado-nutricional">Estado nutricional</label>
+              <select id="hist-estado-nutricional">
+                <option value="">Selecione</option>
+                <option value="Adequado">Adequado</option>
+                <option value="Inadequado">Inadequado</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </div>
+
+            <div class="campo col-4">
+              <label for="hist-hidratacao">Hidratação</label>
+              <select id="hist-hidratacao">
+                <option value="">Selecione</option>
+                <option value="Hidratado">Hidratado</option>
+                <option value="Desidratado">Desidratado</option>
+              </select>
+            </div>
+
+            <div class="campo col-4">
+              <label for="hist-higiene">Higiene</label>
+              <select id="hist-higiene">
+                <option value="">Selecione</option>
+                <option value="Boa">Boa</option>
+                <option value="Regular">Regular</option>
+                <option value="Ruim">Ruim</option>
+                <option value="Péssima">Péssima</option>
+              </select>
+            </div>
+
+            <div class="campo col-4">
+              <label for="hist-mobilidade">Mobilidade</label>
+              <select id="hist-mobilidade">
+                <option value="">Selecione</option>
+                <option value="Deambula">Deambula</option>
+                <option value="Deambula c/ auxílio">Deambula c/ auxílio</option>
+                <option value="Não deambula">Não deambula</option>
+                <option value="Acamado">Acamado</option>
+              </select>
+            </div>
+
+            <div class="campo col-6">
+              <label class="opcao-item"><input type="checkbox" id="hist-plegia" /> Plegia / Déficit motor</label>
+              <input type="text" id="hist-plegia-descricao" placeholder="Detalhe do déficit motor" />
+            </div>
+
+            <div class="campo col-6">
+              <label>Incontinência</label>
+              <div class="opcoes-grupo">
+                <label class="opcao-item"><input type="checkbox" name="hist_incontinencia" value="Urinária" /> Urinária</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_incontinencia" value="Fecal" /> Fecal</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_incontinencia" value="Controlada" /> Controlada</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_incontinencia" value="Diarréia" /> Diarréia</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_incontinencia" value="Disúria" /> Disúria</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_incontinencia" value="Hematúria" /> Hematúria</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_incontinencia" value="Outro" /> Outro</label>
+              </div>
+            </div>
+
+            <div class="campo col-6">
+              <label class="opcao-item"><input type="checkbox" id="hist-edema-mmii" /> Edema em MMII</label>
+              <input type="text" id="hist-edema-descricao" placeholder="Intensidade / cacifo / observação" />
+            </div>
+
+            <div class="campo col-6">
+              <label for="hist-antecedentes-familiares">Antecedentes familiares</label>
+              <input type="text" id="hist-antecedentes-familiares" />
+            </div>
+          </div>
+        </div>
+
+        <div class="secao-ficha">
+          <h3>Antropometria e Sinais Vitais</h3>
+          <div class="grid">
+            <div class="campo col-2">
+              <label for="hist-peso">Peso (kg)</label>
+              <input type="number" step="0.01" id="hist-peso" />
+            </div>
+            <div class="campo col-2">
+              <label for="hist-altura">Altura (m)</label>
+              <input type="number" step="0.01" id="hist-altura" placeholder="Ex.: 1.65" />
+            </div>
+            <div class="campo col-2">
+              <label for="hist-imc">IMC</label>
+              <input type="number" step="0.01" id="hist-imc" readonly />
+            </div>
+            <div class="campo col-3">
+              <label for="hist-classificacao-imc">Classificação</label>
+              <input type="text" id="hist-classificacao-imc" />
+            </div>
+            <div class="campo col-3">
+              <label for="hist-glicemia">Glicemia capilar</label>
+              <input type="text" id="hist-glicemia" />
+            </div>
+
+            <div class="campo col-3">
+              <label for="hist-pa">PA</label>
+              <input type="text" id="hist-pa" placeholder="Ex.: 120x80" />
+            </div>
+            <div class="campo col-3">
+              <label for="hist-fc">FC</label>
+              <input type="text" id="hist-fc" />
+            </div>
+            <div class="campo col-3">
+              <label for="hist-fr">FR</label>
+              <input type="text" id="hist-fr" />
+            </div>
+            <div class="campo col-3">
+              <label for="hist-temperatura">Temperatura (°C)</label>
+              <input type="text" id="hist-temperatura" />
+            </div>
+
+            <div class="campo col-6">
+              <label for="hist-exames-anteriores">Exames anteriores</label>
+              <textarea id="hist-exames-anteriores"></textarea>
+            </div>
+            <div class="campo col-6">
+              <label for="hist-exames-solicitados">Exames solicitados</label>
+              <textarea id="hist-exames-solicitados"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="secao-ficha">
+          <h3>Avaliação da Ferida e Localização</h3>
+          <div class="grid">
+            <div class="campo col-4">
+              <label for="hist-perilesao-preservada">Perilesão preservada?</label>
+              <select id="hist-perilesao-preservada">
+                <option value="">Selecione</option>
+                <option value="sim">Sim</option>
+                <option value="nao">Não</option>
+              </select>
+            </div>
+            <div class="campo col-8">
+              <label for="hist-perilesao-detalhes">Detalhes da perilesão / marcação anatômica</label>
+              <input type="text" id="hist-perilesao-detalhes" />
+            </div>
+
+            <div class="campo col-4">
+              <label for="hist-dor">Dor</label>
+              <select id="hist-dor">
+                <option value="">Selecione</option>
+                <option value="Ausente">Ausente</option>
+                <option value="Presente">Presente</option>
+                <option value="Intensa">Intensa</option>
+              </select>
+            </div>
+
+            <div class="campo col-8">
+              <label>Tecido</label>
+              <div class="opcoes-grupo">
+                <label class="opcao-item"><input type="checkbox" name="hist_tecido" value="Necrose de coagulação" /> Necrose de coagulação</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_tecido" value="Esfacelo" /> Esfacelo</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_tecido" value="Granulação" /> Granulação</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_tecido" value="Epitelização" /> Epitelização</label>
+              </div>
+            </div>
+
+            <div class="campo col-4">
+              <label for="hist-infeccao">Infecção</label>
+              <select id="hist-infeccao">
+                <option value="">Selecione</option>
+                <option value="Ausente">Ausente</option>
+                <option value="Provável">Provável</option>
+                <option value="Presente exsudato">Presente exsudato</option>
+              </select>
+            </div>
+            <div class="campo col-4">
+              <label for="hist-bordas">Bordas</label>
+              <input type="text" id="hist-bordas" />
+            </div>
+            <div class="campo col-4">
+              <label for="hist-perilesao-avaliacao">Perilesão</label>
+              <input type="text" id="hist-perilesao-avaliacao" />
+            </div>
+
+            <div class="campo col-12">
+              <label class="opcao-item"><input type="checkbox" id="hist-cultura" /> Cultura solicitada / coletada</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="secao-ficha">
+          <h3>História da Ferida</h3>
+          <div class="grid">
+            <div class="campo col-4">
+              <label class="opcao-item"><input type="checkbox" id="hist-desbridamento-anterior" /> Desbridamento anterior</label>
+            </div>
+            <div class="campo col-4">
+              <label for="hist-realizado-por">Realizado por</label>
+              <select id="hist-realizado-por">
+                <option value="">Selecione</option>
+                <option value="Enfermeiro">Enfermeiro</option>
+                <option value="Téc. Enf.">Téc. Enf.</option>
+                <option value="Cuidador">Cuidador</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </div>
+            <div class="campo col-4">
+              <label for="hist-tempo-trat-anterior">Tempo de tratamento anterior</label>
+              <input type="text" id="hist-tempo-trat-anterior" />
+            </div>
+
+            <div class="campo col-6">
+              <label for="hist-tratamento-anterior">Tratamento anterior</label>
+              <input type="text" id="hist-tratamento-anterior" />
+            </div>
+            <div class="campo col-6">
+              <label for="hist-freq-anterior">Frequência anterior</label>
+              <select id="hist-freq-anterior">
+                <option value="">Selecione</option>
+                <option value="1x/Dia">1x/Dia</option>
+                <option value="2x/Dia">2x/Dia</option>
+                <option value="Se necessário">Se necessário</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </div>
+
+            <div class="campo col-6">
+              <label for="hist-tratamento-atual">Tratamento atual</label>
+              <input type="text" id="hist-tratamento-atual" />
+            </div>
+            <div class="campo col-6">
+              <label for="hist-freq-atual">Frequência atual</label>
+              <select id="hist-freq-atual">
+                <option value="">Selecione</option>
+                <option value="1x/Dia">1x/Dia</option>
+                <option value="2x/Dia">2x/Dia</option>
+                <option value="Se necessário">Se necessário</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </div>
+
+            <div class="campo col-4">
+              <label for="hist-tempo-ferida">Tempo de ferida</label>
+              <input type="text" id="hist-tempo-ferida" />
+            </div>
+            <div class="campo col-4">
+              <label for="hist-numero-feridas">Nº de feridas</label>
+              <input type="number" min="0" id="hist-numero-feridas" value="1" />
+            </div>
+            <div class="campo col-4" style="justify-content: flex-end;">
+              <label class="opcao-item"><input type="checkbox" id="hist-recebe-material-esf" /> Recebe material curativo da ESF</label>
+            </div>
+
+            <div class="campo col-6">
+              <label>Localização da Ferida</label>
+              <div class="opcoes-grupo">
+                <label class="opcao-item"><input type="checkbox" name="hist_localizacao" value="MMSS" /> MMSS</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_localizacao" value="MMII" /> MMII</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_localizacao" value="Sacro-coccígea" /> Sacro-coccígea</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_localizacao" value="Trocânter" /> Trocânter</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_localizacao" value="Tuberosidade isquiática" /> Tuberosidade isquiática</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_localizacao" value="Calcâneo" /> Calcâneo</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_localizacao" value="Pé" /> Pé</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_localizacao" value="Outro" /> Outro</label>
+              </div>
+            </div>
+
+            <div class="campo col-6">
+              <label>Etiologia da Ferida</label>
+              <div class="opcoes-grupo">
+                <label class="opcao-item"><input type="checkbox" name="hist_etiologia" value="Úlcera venosa" /> Úlcera venosa</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_etiologia" value="Úlcera arterial" /> Úlcera arterial</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_etiologia" value="Úlcera diabética" /> Úlcera diabética</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_etiologia" value="Úlcera neuropática" /> Úlcera neuropática</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_etiologia" value="UP" /> UP</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_etiologia" value="Úlcera hansênica" /> Úlcera hansênica</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_etiologia" value="Queimadura" /> Queimadura</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_etiologia" value="Feridas traumáticas" /> Feridas traumáticas</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_etiologia" value="Cirúrgica" /> Cirúrgica</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_etiologia" value="Dermatite" /> Dermatite</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_etiologia" value="Ostomia" /> Ostomia</label>
+                <label class="opcao-item"><input type="checkbox" name="hist_etiologia" value="Outros" /> Outros</label>
+              </div>
+            </div>
+
+            <div class="campo col-12">
+              <label for="hist-observacoes">Observações</label>
+              <textarea id="hist-observacoes"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Identificação do Profissional e Assinatura na base da Ficha 1 -->
+        <div class="secao-ficha">
+          <h3>Assinatura do Profissional</h3>
+          <div class="grid" style="margin-bottom: 12px;">
+            <div class="campo col-6">
+              <label for="hist-profissional-nome">Enfermeiro(a) responsável</label>
+              <input type="text" id="hist-profissional-nome" data-profissional-nome />
+            </div>
+            <div class="campo col-6">
+              <label for="hist-profissional-coren">COREN</label>
+              <input type="text" id="hist-profissional-coren" data-profissional-coren />
+            </div>
+          </div>
+
+          <div class="box-assinatura">
+            <canvas id="canvas-assinatura-hist" class="canvas-assinatura"></canvas>
+            <img id="assinatura-img-hist" class="oculto" alt="Assinatura na ficha" style="max-height: 85px;" />
+            <div class="barra-acoes no-print" style="justify-content: flex-start; margin-top: 8px;">
+              <button type="button" id="btn-limpar-ass-hist" class="btn btn-secundario">Limpar Assinatura</button>
+            </div>
+            <div id="legenda-assinatura-hist" class="linha-assinatura-impressao">
+              Enfermeiro(a) Responsável • Ambulatório Azul - HGV
+            </div>
+          </div>
+        </div>
+
+        <div class="barra-acoes no-print">
+          <button type="button" id="btn-nova-ficha-hist" class="btn btn-secundario">Novo Histórico</button>
+          <button type="submit" id="btn-salvar-hist" class="btn btn-primario">Salvar Histórico</button>
+          <button type="button" id="btn-imprimir-hist" class="btn btn-primario">Imprimir Histórico</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FICHA 2: AVALIAÇÃO E FATURAMENTO DE CURATIVO (ESTOMATERAPIA HGV)      -->
+    <!-- ===================================================================== -->
+    <section class="card ficha-painel" data-ficha-painel="curativo">
+      <h2 class="card-titulo">Ficha de Avaliação e Faturamento de Curativo — HGV</h2>
+      <form id="form-ficha-curativo">
+        <div class="secao-ficha">
+          <h3>Dados do Atendimento</h3>
+          <div class="grid">
+            <div class="campo col-8">
+              <label for="cur-procedimento">Procedimento</label>
+              <input type="text" id="cur-procedimento" value="04.01.01.001-5 Curativo grau II com ou sem desbridamento" />
+            </div>
+            <div class="campo col-4">
+              <label for="cur-data-atendimento">Data</label>
+              <input type="date" id="cur-data-atendimento" />
+            </div>
+            <div class="campo col-6">
+              <label for="cur-tipo-ferida">Tipo de ferida</label>
+              <input type="text" id="cur-tipo-ferida" />
+            </div>
+            <div class="campo col-6">
+              <label for="cur-estagio">Estágio / Grau</label>
+              <input type="text" id="cur-estagio" />
+            </div>
+          </div>
+        </div>
+
+        <div class="secao-ficha">
+          <h3>Material de Consumo e Coberturas Utilizadas</h3>
+          <div class="grid">
+            <div class="campo col-6">
+              <label>Material de Consumo</label>
+              <table class="tabela-ficha">
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th style="width: 90px;">Qtde / Uso</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Soro fisiológico 0,9% (SF)</td>
+                    <td><input type="text" data-material-chave="sf_09" /></td>
+                  </tr>
+                  <tr>
+                    <td>Gaze estéril</td>
+                    <td><input type="text" data-material-chave="gaze_esteril" /></td>
+                  </tr>
+                  <tr>
+                    <td>Luva de procedimento</td>
+                    <td><input type="text" data-material-chave="luva_procedimento" /></td>
+                  </tr>
+                  <tr>
+                    <td>Luva estéril</td>
+                    <td><input type="text" data-material-chave="luva_esteril" /></td>
+                  </tr>
+                  <tr>
+                    <td>Atadura / Faixa</td>
+                    <td><input type="text" data-material-chave="atadura" /></td>
+                  </tr>
+                  <tr>
+                    <td>Outros materiais</td>
+                    <td><input type="text" data-material-chave="outros_materiais" /></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="campo col-6">
+              <label>Coberturas Utilizadas</label>
+              <table class="tabela-ficha">
+                <thead>
+                  <tr>
+                    <th>Cobertura / Terapia</th>
+                    <th style="width: 90px;">Qtde / Uso</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Hidrogel / Colagenase</td>
+                    <td><input type="text" data-cobertura-chave="hidrogel_colagenase" /></td>
+                  </tr>
+                  <tr>
+                    <td>Alginato de cálcio</td>
+                    <td><input type="text" data-cobertura-chave="alginato_calcio" /></td>
+                  </tr>
+                  <tr>
+                    <td>Hidrocoloide</td>
+                    <td><input type="text" data-cobertura-chave="hidrocoloide" /></td>
+                  </tr>
+                  <tr>
+                    <td>Espuma / Antimicrobiana (PHMB / Prata)</td>
+                    <td><input type="text" data-cobertura-chave="espuma_antimicrobiana" /></td>
+                  </tr>
+                  <tr>
+                    <td>Ácidos Graxos Essenciais (AGE)</td>
+                    <td><input type="text" data-cobertura-chave="age" /></td>
+                  </tr>
+                  <tr>
+                    <td>Outras coberturas</td>
+                    <td><input type="text" data-cobertura-chave="outras_coberturas" /></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="secao-ficha">
+          <h3>Mensuração das Feridas (01, 02 e 03)</h3>
+          <div style="overflow-x: auto;">
+            <table class="tabela-ficha">
+              <thead>
+                <tr>
+                  <th>Ferida</th>
+                  <th>Local</th>
+                  <th>C (cm)</th>
+                  <th>L (cm)</th>
+                  <th>P (cm)</th>
+                  <th>Área</th>
+                  <th>T (Tecido)</th>
+                  <th>I (Infecção)</th>
+                  <th>M (Exsudato)</th>
+                  <th>B (Bordas)</th>
+                  <th>Perilesão</th>
+                  <th>Cobertura</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Ferida 01</strong></td>
+                  <td><input type="text" id="mens-f01-local" /></td>
+                  <td><input type="text" id="mens-f01-c" /></td>
+                  <td><input type="text" id="mens-f01-l" /></td>
+                  <td><input type="text" id="mens-f01-p" /></td>
+                  <td><input type="text" id="mens-f01-area" /></td>
+                  <td><input type="text" id="mens-f01-t" /></td>
+                  <td><input type="text" id="mens-f01-i" /></td>
+                  <td><input type="text" id="mens-f01-m" /></td>
+                  <td><input type="text" id="mens-f01-b" /></td>
+                  <td><input type="text" id="mens-f01-perilesao" /></td>
+                  <td><input type="text" id="mens-f01-cobertura" /></td>
+                </tr>
+                <tr>
+                  <td><strong>Ferida 02</strong></td>
+                  <td><input type="text" id="mens-f02-local" /></td>
+                  <td><input type="text" id="mens-f02-c" /></td>
+                  <td><input type="text" id="mens-f02-l" /></td>
+                  <td><input type="text" id="mens-f02-p" /></td>
+                  <td><input type="text" id="mens-f02-area" /></td>
+                  <td><input type="text" id="mens-f02-t" /></td>
+                  <td><input type="text" id="mens-f02-i" /></td>
+                  <td><input type="text" id="mens-f02-m" /></td>
+                  <td><input type="text" id="mens-f02-b" /></td>
+                  <td><input type="text" id="mens-f02-perilesao" /></td>
+                  <td><input type="text" id="mens-f02-cobertura" /></td>
+                </tr>
+                <tr>
+                  <td><strong>Ferida 03</strong></td>
+                  <td><input type="text" id="mens-f03-local" /></td>
+                  <td><input type="text" id="mens-f03-c" /></td>
+                  <td><input type="text" id="mens-f03-l" /></td>
+                  <td><input type="text" id="mens-f03-p" /></td>
+                  <td><input type="text" id="mens-f03-area" /></td>
+                  <td><input type="text" id="mens-f03-t" /></td>
+                  <td><input type="text" id="mens-f03-i" /></td>
+                  <td><input type="text" id="mens-f03-m" /></td>
+                  <td><input type="text" id="mens-f03-b" /></td>
+                  <td><input type="text" id="mens-f03-perilesao" /></td>
+                  <td><input type="text" id="mens-f03-cobertura" /></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="secao-ficha">
+          <h3>Avaliação de Enfermagem e Assinatura</h3>
+          <div class="grid">
+            <div class="campo col-12">
+              <label for="cur-avaliacao-enfermagem">Avaliação de enfermagem / conduta</label>
+              <textarea id="cur-avaliacao-enfermagem"></textarea>
+            </div>
+            <div class="campo col-6">
+              <label for="cur-profissional-nome">Enfermeiro(a) responsável</label>
+              <input type="text" id="cur-profissional-nome" data-profissional-nome />
+            </div>
+            <div class="campo col-6">
+              <label for="cur-profissional-coren">COREN</label>
+              <input type="text" id="cur-profissional-coren" data-profissional-coren />
+            </div>
+          </div>
+
+          <div class="box-assinatura" style="margin-top: 12px;">
+            <canvas id="canvas-assinatura-cur" class="canvas-assinatura"></canvas>
+            <img id="assinatura-img-cur" class="oculto" alt="Assinatura na ficha de curativo" style="max-height: 85px;" />
+            <div class="barra-acoes no-print" style="justify-content: flex-start; margin-top: 8px;">
+              <button type="button" id="btn-limpar-ass-cur" class="btn btn-secundario">Limpar Assinatura</button>
+            </div>
+            <div id="legenda-assinatura-cur" class="linha-assinatura-impressao">
+              Enfermeiro(a) Responsável • Ambulatório Azul - HGV
+            </div>
+          </div>
+        </div>
+
+        <div class="barra-acoes no-print">
+          <button type="button" id="btn-nova-ficha-cur" class="btn btn-secundario">Nova Ficha de Curativo</button>
+          <button type="submit" id="btn-salvar-cur" class="btn btn-primario">Salvar Ficha de Curativo</button>
+          <button type="button" id="btn-imprimir-cur" class="btn btn-primario">Imprimir Ficha de Curativo</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/perfil-profissional.js"></script>
+  <script src="js/pacientes.js"></script>
+  <script src="js/assinatura.js"></script>
+  <script src="js/ficha-historico.js"></script>
+  <script src="js/ficha-curativo.js"></script>
+  <script src="js/impressao.js"></script>
+  <script>
+    (async function inicializarPainel() {
+      const usuario = await AuthService.exigirAutenticacaoNoPainel();
+      if (!usuario) return;
+
+      const alertaGlobal = document.getElementById("alerta-global");
+      function mostrarAlerta(msg, tipo = "sucesso") {
+        alertaGlobal.textContent = msg;
+        alertaGlobal.className = `alerta ativo alerta-${tipo}`;
+      }
+
+      // Inicializa assinaturas e datas padrão
+      AssinaturaService.registrarCanvas("hist", "canvas-assinatura-hist");
+      AssinaturaService.registrarCanvas("cur", "canvas-assinatura-cur");
+      FichaHistoricoService.limparFormulario(true);
+      FichaCurativoService.limparFormulario(true);
+
+      // Carrega perfil do profissional (nome e COREN)
+      try {
+        const perfil = await PerfilProfissionalService.buscarPerfil(usuario.id);
+        if (perfil) {
+          PerfilProfissionalService.aplicarNaInterface(perfil);
+        } else {
+          document.getElementById("painel-perfil").classList.remove("oculto");
+          mostrarAlerta("Complete seu nome e COREN no painel de Perfil antes de salvar as fichas.", "aviso");
+        }
+      } catch (erro) {
+        mostrarAlerta(erro.message, "erro");
+      }
+
+      // Botões do topo
+      document.getElementById("btn-toggle-perfil").addEventListener("click", () => {
+        document.getElementById("painel-perfil").classList.toggle("oculto");
+      });
+
+      document.getElementById("btn-sair").addEventListener("click", () => {
+        AuthService.sair();
+      });
+
+      document.getElementById("btn-imprimir-topo").addEventListener("click", () => {
+        ImpressaoService.prepararEImprimir();
+      });
+
+      // Salvar perfil do enfermeiro
+      document.getElementById("form-perfil-profissional").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await PerfilProfissionalService.salvarPerfil({
+            userId: usuario.id,
+            email: usuario.email,
+            nomeCompleto: document.getElementById("perfil-nome").value,
+            coren: document.getElementById("perfil-coren").value,
+            cargo: document.getElementById("perfil-cargo").value
+          });
+          mostrarAlerta("Perfil do profissional atualizado com sucesso.", "sucesso");
+        } catch (erro) {
+          mostrarAlerta(erro.message, "erro");
+        }
+      });
+
+      // Busca de pacientes por nome ou Cartão SUS
+      const campoBusca = document.getElementById("campo-busca-paciente");
+      const boxResultados = document.getElementById("resultados-busca");
+
+      async function executarBusca() {
+        const termo = campoBusca.value.trim();
+        if (!termo) {
+          boxResultados.className = "resultados-busca";
+          boxResultados.innerHTML = "";
+          return;
+        }
+
+        try {
+          const lista = await PacientesService.buscarPacientes(termo);
+          boxResultados.innerHTML = "";
+          boxResultados.className = "resultados-busca ativo";
+
+          if (!lista.length) {
+            boxResultados.innerHTML = `<div class="resultado-item"><span>Nenhum paciente encontrado para "${termo}".</span></div>`;
+            return;
+          }
+
+          lista.forEach((pac) => {
+            const item = document.createElement("div");
+            item.className = "resultado-item";
+            item.innerHTML = `
+              <div>
+                <strong>${pac.nome_completo}</strong><br />
+                <span style="font-size: 12px; color: var(--texto-suave);">SUS: ${pac.cartao_sus || "Não informado"} • Nasc.: ${pac.data_nascimento || "—"}</span>
+              </div>
+              <button type="button" class="btn btn-secundario">Selecionar</button>
+            `;
+            item.querySelector("button").addEventListener("click", async () => {
+              PacientesService.selecionarPaciente(pac);
+              boxResultados.className = "resultados-busca";
+              await FichaHistoricoService.carregarUltimoHistoricoDoPaciente(pac.id);
+              await FichaCurativoService.carregarUltimaFichaDoPaciente(pac.id);
+              mostrarAlerta(`Paciente "${pac.nome_completo}" carregado.`, "sucesso");
+            });
+            boxResultados.appendChild(item);
+          });
+        } catch (erro) {
+          mostrarAlerta(erro.message, "erro");
+        }
+      }
+
+      document.getElementById("btn-buscar-paciente").addEventListener("click", executarBusca);
+      campoBusca.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          executarBusca();
+        }
+      });
+
+      document.getElementById("btn-novo-paciente").addEventListener("click", () => {
+        PacientesService.novoPaciente();
+        FichaHistoricoService.limparFormulario(true);
+        FichaCurativoService.limparFormulario(true);
+      });
+
+      // Salvar / editar paciente
+      document.getElementById("form-paciente").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const dados = {
+            id: document.getElementById("pac-id").value,
+            nome_completo: document.getElementById("pac-nome").value,
+            nome_mae: document.getElementById("pac-mae").value,
+            cartao_sus: document.getElementById("pac-sus").value,
+            data_nascimento: document.getElementById("pac-dn").value,
+            sexo: document.getElementById("pac-sexo").value,
+            raca: document.getElementById("pac-raca").value,
+            escolaridade: document.getElementById("pac-escolaridade").value,
+            ocupacao_atual: document.getElementById("pac-ocupacao").value,
+            telefone: document.getElementById("pac-telefone").value,
+            endereco: document.getElementById("pac-endereco").value,
+            cidade: document.getElementById("pac-cidade").value,
+            estado: document.getElementById("pac-estado").value,
+            renda_familiar: document.getElementById("pac-renda").value,
+            procedencia: document.getElementById("pac-procedencia").value,
+            situacao_conjugal: document.getElementById("pac-conjugal").value
+          };
+          const salvo = await PacientesService.salvarPaciente(dados, usuario.id);
+          mostrarAlerta(`Dados de "${salvo.nome_completo}" salvos com sucesso.`, "sucesso");
+        } catch (erro) {
+          mostrarAlerta(erro.message, "erro");
+        }
+      });
+
+      // Troca de abas
+      document.querySelectorAll(".aba-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          ImpressaoService.definirFichaAtiva(btn.getAttribute("data-ficha"));
+        });
+      });
+
+      // Cálculo automático de IMC na Ficha 1
+      document.getElementById("hist-peso").addEventListener("input", () => FichaHistoricoService.atualizarImcNaTela());
+      document.getElementById("hist-altura").addEventListener("input", () => FichaHistoricoService.atualizarImcNaTela());
+
+      // Assinaturas: limpar e salvar Ficha 1
+      document.getElementById("btn-limpar-ass-hist").addEventListener("click", () => AssinaturaService.limpar("hist"));
+      document.getElementById("btn-nova-ficha-hist").addEventListener("click", () => FichaHistoricoService.limparFormulario(true));
+      document.getElementById("btn-imprimir-hist").addEventListener("click", () => ImpressaoService.prepararEImprimir("historico"));
+
+      document.getElementById("form-ficha-historico").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const pacId = PacientesService.pacienteSelecionado ? PacientesService.pacienteSelecionado.id : document.getElementById("pac-id").value;
+          await FichaHistoricoService.salvarFicha(pacId, usuario.id, PerfilProfissionalService.perfilAtual);
+          mostrarAlerta("Histórico de Enfermagem salvo com sucesso.", "sucesso");
+        } catch (erro) {
+          mostrarAlerta(erro.message, "erro");
+        }
+      });
+
+      // Assinaturas: limpar e salvar Ficha 2
+      document.getElementById("btn-limpar-ass-cur").addEventListener("click", () => AssinaturaService.limpar("cur"));
+      document.getElementById("btn-nova-ficha-cur").addEventListener("click", () => FichaCurativoService.limparFormulario(true));
+      document.getElementById("btn-imprimir-cur").addEventListener("click", () => ImpressaoService.prepararEImprimir("curativo"));
+
+      document.getElementById("form-ficha-curativo").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const pacId = PacientesService.pacienteSelecionado ? PacientesService.pacienteSelecionado.id : document.getElementById("pac-id").value;
+          await FichaCurativoService.salvarFicha(pacId, usuario.id, PerfilProfissionalService.perfilAtual);
+          mostrarAlerta("Ficha de Avaliação e Faturamento de Curativo salva com sucesso.", "sucesso");
+        } catch (erro) {
+          mostrarAlerta(erro.message, "erro");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
