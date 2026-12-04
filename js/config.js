@@ -4,8 +4,8 @@
 // Configuração do cliente Supabase e constantes da aplicação
 // ============================================================================
 
-const SUPABASE_URL = "https://SUA_URL_DO_SUPABASE.supabase.co";
-const SUPABASE_ANON_KEY = "SUA_ANON_KEY_DO_SUPABASE";
+const SUPABASE_URL = "https://avnozavigfpptkupzhfq.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_8uC_g0CfQhGeoLUR2Q6bDQ_fB9VMi73";
 
 const ROTAS_SISTEMA = {
   login: "index.html",
