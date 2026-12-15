@@ -890,21 +890,15 @@
           boxResultados.className = "resultados-busca ativo";
 
           if (!lista.length) {
-            boxResultados.innerHTML = `<div class="resultado-item"><span>Nenhum paciente encontrado para "${termo}".</span></div>`;
+            const vazio=document.createElement("div"); vazio.className="resultado-item"; vazio.textContent="Nenhum paciente encontrado."; boxResultados.appendChild(vazio);
             return;
           }
 
           lista.forEach((pac) => {
             const item = document.createElement("div");
             item.className = "resultado-item";
-            item.innerHTML = `
-              <div>
-                <strong>${pac.nome_completo}</strong><br />
-                <span style="font-size: 12px; color: var(--texto-suave);">SUS: ${pac.cartao_sus || "Não informado"} • Nasc.: ${pac.data_nascimento || "—"}</span>
-              </div>
-              <button type="button" class="btn btn-secundario">Selecionar</button>
-            `;
-            item.querySelector("button").addEventListener("click", async () => {
+            const info=document.createElement("div"); const nome=document.createElement("strong"); nome.textContent=pac.nome_completo; const detalhe=document.createElement("span"); detalhe.textContent="SUS: "+(pac.cartao_sus||"Não informado")+" • Nasc.: "+(pac.data_nascimento||"—"); info.append(nome,document.createElement("br"),detalhe); const selecionar=document.createElement("button"); selecionar.type="button"; selecionar.className="btn btn-secundario"; selecionar.textContent="Selecionar"; item.append(info,selecionar);
+            selecionar.addEventListener("click", async () => {
               PacientesService.selecionarPaciente(pac);
               boxResultados.className = "resultados-busca";
               await FichaHistoricoService.carregarUltimoHistoricoDoPaciente(pac.id);
@@ -1003,7 +997,7 @@
           mostrarAlerta(erro.message, "erro");
         }
       });
-    })();
+    })().catch(() => { const alerta=document.getElementById("alerta-global"); if(alerta){alerta.textContent="Não foi possível inicializar o painel. Verifique a conexão e recarregue a página.";alerta.className="alerta ativo alerta-erro";} });
   </script>
 </body>
 </html>
