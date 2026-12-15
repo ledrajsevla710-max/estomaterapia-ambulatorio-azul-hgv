@@ -801,7 +801,7 @@
         </div>
       </form>
     </section>
-  </main>
+  <section id="controle-consumo" class="card no-print"><h2>Controle de consumo de materiais</h2><p>Totais das fichas salvas no período. Informe quantidade e unidade na ficha (ex.: 2 pacotes, 100 mL). Não representa saldo de estoque.</p><div class="grid"><div class="campo col-6"><label for="consumo-inicio">De</label><input type="date" id="consumo-inicio"></div><div class="campo col-6"><label for="consumo-fim">Até</label><input type="date" id="consumo-fim"></div></div><button type="button" class="btn btn-primario" id="consumo-consultar">Consultar consumo</button><p role="status" aria-live="polite"></p><div style="overflow-x:auto"><table class="tabela-ficha"><thead><tr><th>Material / cobertura</th><th>Unidade</th><th>Quantidade</th><th>Registros</th></tr></thead><tbody></tbody></table></div></section></main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
@@ -999,5 +999,5 @@
       });
     })().catch(() => { const alerta=document.getElementById("alerta-global"); if(alerta){alerta.textContent="Não foi possível inicializar o painel. Verifique a conexão e recarregue a página.";alerta.className="alerta ativo alerta-erro";} });
   </script>
-</body>
+<script src="js/consumo.js?rev=1"></script></body>
 </html>
