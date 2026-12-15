@@ -84,7 +84,7 @@
   <script src="js/perfil-profissional.js"></script>
   <script>
     (async function inicializarEntrada() {
-      await AuthService.redirecionarSeJaLogadoNaEntrada();
+      try { await AuthService.redirecionarSeJaLogadoNaEntrada(); } catch (_) { /* Mantém o formulário disponível para nova tentativa. */ }
 
       const alerta = document.getElementById("alerta-login");
       const formLogin = document.getElementById("form-login");
@@ -113,7 +113,7 @@
           await AuthService.entrarComEmailSenha(email, senha);
           window.location.href = ROTAS_SISTEMA.painel;
         } catch (erro) {
-          exibirAlerta(erro.message, "erro");
+          exibirAlerta(erro.message || "Falha de conexão. Tente novamente.", "erro");
         } finally {
           btn.disabled = false;
         }
