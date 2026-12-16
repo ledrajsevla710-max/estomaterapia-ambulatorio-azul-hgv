@@ -9,7 +9,8 @@ for(const m of html.matchAll(/<(input|select|textarea)\b([^>]+)>/gi)){
  els.push(el);
 }
 const find=id=>els.find(e=>e.id===id);
-const formFor=prefix=>({reset(){for(const e of els){if(e.id?.startsWith(prefix)||e.name?.startsWith(prefix)||prefix==="cur-"&&(e.id?.startsWith("mens-")||e.attrs["data-material-chave"]!==undefined||e.attrs["data-cobertura-chave"]!==undefined)){e.value=e.attrs.value||"";e.checked=false;}}}});
+const formFields=prefix=>els.filter(e=>e.id?.startsWith(prefix)||e.name?.startsWith(prefix.replace("-","_"))||prefix==="cur-"&&(e.id?.startsWith("mens-")||e.attrs["data-material-chave"]!==undefined||e.attrs["data-cobertura-chave"]!==undefined));
+const formFor=prefix=>({reset(){for(const e of formFields(prefix)){e.value=e.attrs.value||"";e.checked=false;}},querySelectorAll(){return formFields(prefix);}});
 const document={addEventListener(){},getElementById(id){return find(id)||({"form-ficha-historico":formFor("hist-"),"form-ficha-curativo":formFor("cur-")})[id]||null;},
  querySelectorAll(sel){
    const attr=sel.match(/\[([\w-]+)(?:="([^"]*)")?\]/);

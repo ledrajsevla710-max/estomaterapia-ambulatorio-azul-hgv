@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ambulatório Azul • Estomaterapia — Hospital Getúlio Vargas (HGV)</title>
-  <link rel="stylesheet" href="css/estilo.css?rev=4" />
+  <link rel="stylesheet" href="css/estilo.css?rev=5" />
   <link rel="stylesheet" href="css/impressao.css" />
   <link rel="icon" href="assets/simbolo-ambulatorio.svg" />
 </head>
@@ -64,7 +64,7 @@
     <section class="card" id="identificacao-paciente">
       <h2 class="card-titulo" id="titulo-cadastro-paciente">Novo cadastro de paciente</h2>
       <p class="muted">Cadastre os dados uma única vez. Nas próximas visitas, pesquise e selecione o mesmo paciente.</p>
-      <form id="form-paciente">
+      <form id="form-paciente" autocomplete="off">
         <input type="hidden" data-paciente-campo="id" id="pac-id" />
         <div class="grid">
           <div class="campo col-6">
@@ -234,7 +234,7 @@
     <!-- ===================================================================== -->
     <section class="card ficha-painel ativa" data-ficha-painel="historico">
       <h2 class="card-titulo">Histórico de Enfermagem para Pacientes com Feridas — HGV</h2>
-      <form id="form-ficha-historico">
+      <form id="form-ficha-historico" autocomplete="off">
         <div class="secao-ficha">
           <h3>Admissão</h3>
           <div class="grid">
@@ -539,7 +539,7 @@
             </div>
             <div class="campo col-4">
               <label for="hist-numero-feridas">Nº de feridas</label>
-              <input type="number" min="0" id="hist-numero-feridas" value="1" />
+              <input type="number" min="0" id="hist-numero-feridas" placeholder="Informe a quantidade" />
             </div>
             <div class="campo col-4" style="justify-content: flex-end;">
               <label class="opcao-item"><input type="checkbox" id="hist-recebe-material-esf" /> Recebe material curativo da ESF</label>
@@ -623,7 +623,7 @@
     <!-- ===================================================================== -->
     <section class="card ficha-painel" data-ficha-painel="curativo">
       <h2 class="card-titulo">Ficha de Avaliação e Faturamento de Curativo — HGV</h2>
-      <form id="form-ficha-curativo">
+      <form id="form-ficha-curativo" autocomplete="off">
         <div class="secao-ficha">
           <h3>Dados do Atendimento</h3>
           <div class="grid">
@@ -838,11 +838,11 @@
   <script src="js/auth.js?rev=3"></script>
   <script src="js/perfil-profissional.js?rev=4"></script>
   <script src="js/pacientes.js?rev=3"></script>
-  <script src="js/assinatura.js"></script>
-  <script src="js/ficha-historico.js"></script>
-  <script src="js/ficha-curativo.js"></script>
-  <script src="js/impressao.js"></script>
-  <script src="js/painel.js?rev=4"></script>
+  <script src="js/assinatura.js?rev=5"></script>
+  <script src="js/ficha-historico.js?rev=5"></script>
+  <script src="js/ficha-curativo.js?rev=5"></script>
+  <script src="js/impressao.js?rev=5"></script>
+  <script src="js/painel.js?rev=5"></script>
 <script src="js/consumo.js?rev=2"></script>
   <p id="falha-acesso" class="falha-acesso" role="alert" hidden></p>
 </body>

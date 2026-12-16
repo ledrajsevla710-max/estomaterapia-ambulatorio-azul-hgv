@@ -1,6 +1,11 @@
 /* Gera uma impressão estática, com os valores completos das fichas antigas. */
 const ImpressaoService = {
   fichaAtiva:"historico",
+  geracao:0,
+  cancelarPendente(){
+    this.geracao++;
+    document.getElementById("documento-impressao")?.remove();
+  },
   definirFichaAtiva(chave) {
     this.fichaAtiva=chave;
     document.querySelectorAll(".aba-btn").forEach(btn=>{
@@ -40,7 +45,7 @@ const ImpressaoService = {
     const ficha=document.querySelector('[data-ficha-painel="'+chave+'"]');
     const id=document.getElementById("identificacao-paciente");
     if(!ficha||!id) throw new Error("Ficha não encontrada.");
-    document.getElementById("documento-impressao")?.remove();
+    this.cancelarPendente();
     const raiz=document.createElement("article");raiz.id="documento-impressao";
     const header=document.createElement("header");header.className="timbre";
     const logo=document.createElement("img");logo.src="assets/timbre-sesapi.webp";logo.alt="SESAPI – Secretaria da Saúde do Piauí";logo.width=140;logo.height=60;
@@ -65,7 +70,8 @@ const ImpressaoService = {
     this.definirFichaAtiva(chave);
     const raiz=this.prepararDocumento(chave);
     const img=raiz.querySelector(".timbre img");
-    const print=()=>window.print();
+    const geracao=this.geracao;
+    const print=()=>{if(this.geracao===geracao&&raiz.isConnected)window.print();};
     if(img&&!img.complete){img.addEventListener("load",print,{once:true});img.addEventListener("error",print,{once:true});}
     else print();
   }

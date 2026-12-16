@@ -110,9 +110,15 @@ const AssinaturaService = {
     const estado = this.instancias[chave];
     if (!estado) return;
 
-    const rect = estado.canvas.getBoundingClientRect();
-    estado.ctx.clearRect(0, 0, rect.width || estado.canvas.width, rect.height || estado.canvas.height);
     estado.geracao++;
+    estado.desenhando=false;
+    estado.ultimoX=estado.ultimoY=0;
+    // Limpa todos os pixels, inclusive em canvas oculto ou com densidade alta.
+    estado.ctx.save();
+    estado.ctx.setTransform(1,0,0,1,0,0);
+    estado.ctx.clearRect(0,0,estado.canvas.width,estado.canvas.height);
+    estado.ctx.restore();
+    estado.ctx.beginPath();
     estado.temAssinatura = false;
     this.sincronizarPreviewImpressao(chave);
   },

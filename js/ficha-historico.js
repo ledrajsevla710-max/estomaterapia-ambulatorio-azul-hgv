@@ -118,7 +118,7 @@ const FichaHistoricoService = {
       tratamento_atual: getVal("hist-tratamento-atual").trim() || null,
       frequencia_atual: getVal("hist-freq-atual") || null,
       tempo_ferida: getVal("hist-tempo-ferida").trim() || null,
-      numero_feridas: Number.isNaN(numFeridas) ? 1 : numFeridas,
+      numero_feridas: Number.isNaN(numFeridas) ? null : numFeridas,
       recebe_material_esf: getBool("hist-recebe-material-esf"),
       localizacao_ferida: this.coletarValoresMarcados('input[name="hist_localizacao"]'),
       etiologia_ferida: this.coletarValoresMarcados('input[name="hist_etiologia"]'),
@@ -135,6 +135,7 @@ const FichaHistoricoService = {
       throw new Error("Selecione ou cadastre um paciente antes de salvar o Histórico de Enfermagem.");
     }
 
+    if(this.pacienteAtualId && this.pacienteAtualId!==pacienteId) throw new Error("A ficha pertence a outro paciente. Selecione o cadastro correto.");
     const dados = this.coletarDadosFormulario(pacienteId, userId, perfilProfissional);
     let resposta;
 
@@ -219,7 +220,12 @@ const FichaHistoricoService = {
 
   limparFormulario() {
     this.fichaAtualId=null; this.pacienteAtualId=null; this.profissionalAtualId=null;
-    document.getElementById("form-ficha-historico")?.reset();
+    const form=document.getElementById("form-ficha-historico");
+    form?.reset();
+    form?.querySelectorAll("input,select,textarea").forEach(el=>{
+      if(el.type==="checkbox"||el.type==="radio")el.checked=false;
+      else el.value="";
+    });
     const data=document.getElementById("hist-data-admissao");
     if(data) data.value=dataLocal();
     const cls=document.getElementById("hist-classificacao-imc"); 

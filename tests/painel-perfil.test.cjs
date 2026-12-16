@@ -3,7 +3,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("nod
 const root=path.resolve(__dirname,".."),read=p=>fs.readFileSync(path.join(root,p),"utf8");
 const els=[];const find=id=>els.find(e=>e.id===id);
 function matches(el,sel){
- if(sel==="input,select,textarea,button")return ["INPUT","SELECT","TEXTAREA","BUTTON"].includes(el.tagName);
+ if(sel==="input,select,textarea,button"||sel==="input,select,textarea")return sel.split(",").includes(el.tagName.toLowerCase());
  if(sel===".aba-btn")return el.classList.contains("aba-btn");
  const attr=sel.match(/\[([\w-]+)(?:="([^"]*)")?\]/);
  if(!attr)return false;
@@ -32,10 +32,10 @@ for(const m of read("ambulatorio.html").matchAll(/<(\/?)([a-z][\w-]*)\b([^>]*?)>
  if(tag==="form")form=el;else if(form)form.children.push(el);
 }
 const document={getElementById:find,querySelectorAll:s=>els.filter(e=>matches(e,s)),createElement:t=>new El(t)};
-const window={addEventListener(){},dispatchEvent(){},confirm:()=>true,AssinaturaService:{registrarCanvas(){},limpar(){},carregarImagem(){},obterImagem(){return null;}}};
+const window={addEventListener(){},dispatchEvent(){},confirm:()=>true,AssinaturaService:{imagens:{hist:null,cur:null},registrarCanvas(){},limpar(k){this.imagens[k]=null;},carregarImagem(k,v){this.imagens[k]=v;},obterImagem(k){return this.imagens[k];}}};
 const ctx=vm.createContext({window,document,console,Date,Map,Set,JSON,Number,String,Object,Boolean,Array,Error,setTimeout,clearTimeout,Event:class{},TABELAS_DB:{perfis:"perfis_profissionais",pacientes:"pacientes",historico:"historico_feridas",curativo:"fichas_curativo"},dataLocal:()=>"2026-12-16",
  AuthService:{exigirAutenticacaoNoPainel:async()=>({id:"test-prof",email:"teste@example.invalid"})},
- ImpressaoService:{fichaAtiva:"historico",definirFichaAtiva(tipo){this.fichaAtiva=tipo;}}
+ ImpressaoService:{fichaAtiva:"historico",cancelamentos:0,cancelarPendente(){this.cancelamentos++;},definirFichaAtiva(tipo){this.fichaAtiva=tipo;}}
 });
 ctx.AssinaturaService=window.AssinaturaService;
 for(const f of ["tests/mock-supabase.js","js/perfil-profissional.js","js/pacientes.js","js/ficha-historico.js","js/ficha-curativo.js"])vm.runInContext(read(f),ctx,{filename:f});
@@ -50,7 +50,7 @@ const wait=()=>new Promise(r=>setTimeout(r,15));
  assert.equal(find("hist-data-admissao").disabled,false,"data de admissão deve estar disponível sem perfil");
  assert.equal(find("hist-estado-mental").disabled,false,"seleção da ficha deve estar disponível");
  assert.equal(find("btn-salvar-hist").disabled,false,"botão salvar deve explicar a pendência, não ficar bloqueado");
- find("hist-data-admissao").value="2026-12-10";find("hist-estado-mental").value="Consciente";find("hist-observacoes").value="Somente teste";
+ find("hist-data-admissao").value="2026-12-10";find("hist-estado-mental").value="Consciente";find("hist-observacoes").value="Somente teste";find("hist-medicacoes-uso").checked=true;find("hist-peso").value="70";find("hist-numero-feridas").value="3";
  find("form-ficha-historico").fire("input");find("form-ficha-historico").fire("submit");await wait();
  assert.equal(find("painel-perfil").classList.contains("oculto"),false);
  assert.equal(window.__testDb.historico_feridas.length,0,"não pode salvar sem identificação");
@@ -60,14 +60,51 @@ const wait=()=>new Promise(r=>setTimeout(r,15));
  assert.equal(window.__testDb.perfis_profissionais.length,1);
  assert.equal(find("perfil-pendente").hidden,true);
  assert.equal(find("hist-observacoes").value,"Somente teste");
+ window.AssinaturaService.imagens.hist="assinatura-sintetica-hist";
  find("form-ficha-historico").fire("submit");await wait();
  assert.equal(window.__testDb.historico_feridas.length,1);
  assert.equal(window.__testDb.historico_feridas[0].data_admissao,"2026-12-10");
  assert.equal(window.__testDb.historico_feridas[0].profissional_coren,"TESTE");
  find("btn-novo-curativo").click();find("cur-data-atendimento").value="2026-12-16";find("cur-avaliacao-enfermagem").value="Teste curativo";
- find("form-ficha-curativo").fire("input");find("form-ficha-curativo").fire("submit");await wait();
+ find("form-ficha-curativo").fire("input");window.AssinaturaService.imagens.cur="assinatura-sintetica-cur";els.find(e=>e.attrs["data-material-chave"]==="gaze_esteril").value="3 pacotes";find("form-ficha-curativo").fire("submit");await wait();
  assert.equal(window.__testDb.fichas_curativo.length,2);
  assert.equal(window.__testDb.fichas_curativo.at(-1).paciente_id,window.__testDb.historico_feridas[0].paciente_id);
+ const idAntigo=window.__testDb.historico_feridas[0].paciente_id;
+ const original=JSON.stringify(window.__testDb.historico_feridas[0]);
+ const originalCur=JSON.stringify(window.__testDb.fichas_curativo.at(-1));
+ const idOutro="pac-sem-atendimento";
+ window.__testDb.pacientes.push({id:idOutro,nome_completo:"Outro paciente sintético",cartao_sus:"000000000000008"});
+ find("btn-ver-todos").click();await wait();
+ const row=find("resultados-busca").children.find(r=>r.children[0]?.children[0]?.textContent==="Outro paciente sintético");
+ assert(row);row.children[1].click();await wait();
+ assert.equal(window.PacientesService.pacienteSelecionado.id,idOutro);
+ assert.equal(find("atendimentos-status").textContent,"0 ficha(s) registrada(s).");
+ assert.equal(find("hist-observacoes").value,"");
+ assert.equal(find("hist-estado-mental").value,"");
+ assert.equal(find("hist-medicacoes-uso").checked,false);
+ assert.equal(find("hist-peso").value,"");
+ assert.equal(find("hist-numero-feridas").value,"");
+ assert.equal(find("cur-avaliacao-enfermagem").value,"");
+ assert.equal(els.find(e=>e.attrs["data-material-chave"]==="gaze_esteril").value,"");
+ assert.equal(window.AssinaturaService.imagens.hist,null);
+ assert.equal(window.AssinaturaService.imagens.cur,null);
+ assert.equal(window.FichaHistoricoService.fichaAtualId,null);
+ assert.equal(window.FichaCurativoService.fichaAtualId,null);
+ assert.equal(window.FichaHistoricoService.pacienteAtualId,idOutro);
+ assert.equal(find("btn-imprimir-hist").disabled,true);
+ assert.equal(find("btn-imprimir-cur").disabled,true);
+ await assert.rejects(()=>window.FichaHistoricoService.salvarFicha(idAntigo,"test-prof",window.PerfilProfissionalService.perfilAtual),/outro paciente/);
+ assert.equal(JSON.stringify(window.__testDb.historico_feridas[0]),original);
+ assert.equal(JSON.stringify(window.__testDb.fichas_curativo.at(-1)),originalCur);
+ // Abrir novamente o paciente antigo não carrega uma ficha passada sem ação explícita.
+ const oldRow=find("resultados-busca").children.find(r=>r.children[0]?.children[0]?.textContent==="Paciente sintético novo");
+ oldRow.children[1].click();await wait();
+ assert.equal(find("hist-observacoes").value,"");assert.equal(find("atendimentos-status").textContent,"2 ficha(s) registrada(s).");
+ const abrir=find("lista-atendimentos").children.find(r=>r.children[1]?.textContent==="Abrir ficha");
+ abrir.children[1].click();await wait();
+ assert.equal(find("hist-observacoes").value,"Somente teste");
+ assert.equal(window.FichaHistoricoService.pacienteAtualId,idAntigo);
+ console.log("PASS — troca entre pacientes, limpeza das duas fichas e assinaturas, impressão bloqueada, histórico antigo preservado e aberto apenas sob demanda.");
  if(process.env.HGV_TEST_PAYLOAD==="1") console.log(JSON.stringify({perfil:window.__testDb.perfis_profissionais[0],historico:window.__testDb.historico_feridas[0],curativo:window.__testDb.fichas_curativo.at(-1)}));
  console.log("PASS — perfil ausente não trava campos; identificação exigida ao salvar; dados preservados; histórico e curativo salvos.");
 })().catch(e=>{console.error(e);process.exitCode=1;});

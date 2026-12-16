@@ -516,3 +516,5 @@ body{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",san
 #perfil-instrucao{margin-bottom:12px}
 #perfil-resultado{margin-top:10px;font-weight:600}
 @media(max-width:760px){#painel-perfil{scroll-margin-top:12px}.perfil-pendente .btn{width:100%}}
+
+@media screen and (max-width:760px){#estado-ficha{position:sticky;top:0;z-index:15;box-shadow:0 2px 8px #123c681a;overflow-wrap:anywhere}}

@@ -96,3 +96,9 @@ O projeto voltou a responder. As quatro tabelas existentes e as políticas foram
 - Teste `node tests/painel-perfil.test.cjs`: perfil ausente, campos editáveis, solicitação de identificação, preservação dos dados e gravação das duas fichas (DOM e banco simulados). Teste adicional no Supabase aceitou os payloads completos, com rollback.
 
 - Republicação da correção solicitada após os testes de preenchimento e identificação profissional.
+
+
+### Isolamento de atendimento na troca de pacientes
+- Ao trocar de paciente, os campos das duas fichas e assinaturas são limpos imediatamente, consultas anteriores são invalidadas, a impressão pendente é cancelada e o novo contexto exige o identificador do paciente antes de preencher/salvar/imprimir.
+- Fichas anteriores permanecem no banco; somente aparecem no formulário quando abertas explicitamente. O nome do paciente selecionado permanece visível durante o preenchimento no celular.
+- A suíte `node tests/painel-perfil.test.cjs` cobre alternância entre pacientes fictícios, limpeza de campos e assinaturas, bloqueio de impressão e preservação do histórico salvo. Não usa registros reais.

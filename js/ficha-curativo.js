@@ -89,6 +89,7 @@ const FichaCurativoService = {
       throw new Error("Selecione ou cadastre um paciente antes de salvar a Ficha de Curativo.");
     }
 
+    if(this.pacienteAtualId && this.pacienteAtualId!==pacienteId) throw new Error("A ficha pertence a outro paciente. Selecione o cadastro correto.");
     const dados = this.coletarDadosFormulario(pacienteId, userId, perfilProfissional);
     let resposta;
 
@@ -153,6 +154,7 @@ const FichaCurativoService = {
   },
 
   preencherFormulario(ficha) {
+    this.limparFormulario(false);
     this.fichaAtualId = ficha.id || null;
     this.pacienteAtualId = ficha.paciente_id;
     this.profissionalAtualId = ficha.profissional_id;
@@ -187,7 +189,13 @@ const FichaCurativoService = {
     this.pacienteAtualId = null;
     this.profissionalAtualId = null;
     const form = document.getElementById("form-ficha-curativo");
-    if (form) form.reset();
+    if (form) {
+      form.reset();
+      form.querySelectorAll("input,select,textarea").forEach(el=>{
+        if(el.type==="checkbox"||el.type==="radio")el.checked=false;
+        else el.value="";
+      });
+    }
 
     const proc = document.getElementById("cur-procedimento");
     if (proc && !proc.value) {
