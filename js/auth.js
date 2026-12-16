@@ -19,6 +19,13 @@ const AuthService = {
     return sessao ? sessao.user : null;
   },
 
+  async verificarAutorizacao(userId) {
+    if(!userId) return false;
+    const {data,error}=await window.sb.from("profissionais_autorizados").select("user_id").eq("user_id",userId).maybeSingle();
+    if(error) throw new Error("Não foi possível verificar a autorização institucional. Procure a administração do setor.");
+    return Boolean(data);
+  },
+
   async entrarComEmailSenha(email, senha) {
     const { data, error } = await window.sb.auth.signInWithPassword({
       email: email.trim(),
@@ -29,19 +36,12 @@ const AuthService = {
       throw new Error(this.traduzirErroAuth(error.message));
     }
 
-    return data;
-  },
-
-  async cadastrarContaEnfermeiro(email, senha) {
-    const { data, error } = await window.sb.auth.signUp({
-      email: email.trim(),
-      password: senha
-    });
-
-    if (error) {
-      throw new Error(this.traduzirErroAuth(error.message));
+    try {
+      if(!await this.verificarAutorizacao(data.user?.id)) throw new Error("Conta sem autorização para acessar o Ambulatório Azul.");
+    } catch(e) {
+      await window.sb.auth.signOut();
+      throw e;
     }
-
     return data;
   },
 
@@ -59,12 +59,16 @@ const AuthService = {
       window.location.href = ROTAS_SISTEMA.login;
       return null;
     }
+    if(!await this.verificarAutorizacao(sessao.user.id)) {
+      await this.sair();
+      return null;
+    }
     return sessao.user;
   },
 
   async redirecionarSeJaLogadoNaEntrada() {
     const sessao = await this.obterSessao();
-    if (sessao) {
+    if (sessao && await this.verificarAutorizacao(sessao.user.id)) {
       window.location.href = ROTAS_SISTEMA.painel;
     }
   },

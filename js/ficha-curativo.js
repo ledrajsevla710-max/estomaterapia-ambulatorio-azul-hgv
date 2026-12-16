@@ -66,7 +66,7 @@ const FichaCurativoService = {
       paciente_id: pacienteId,
       profissional_id: profissionalId,
       procedimento: getVal("cur-procedimento").trim() || "04.01.01.001-5 Curativo grau II com ou sem desbridamento",
-      data_atendimento: getVal("cur-data-atendimento") || new Date().toISOString().slice(0, 10),
+      data_atendimento: getVal("cur-data-atendimento") || dataLocal(),
       tipo_ferida: getVal("cur-tipo-ferida").trim() || null,
       estagio: getVal("cur-estagio").trim() || null,
 
@@ -93,11 +93,14 @@ const FichaCurativoService = {
     let resposta;
 
     if (dados.id) {
+      if (this.pacienteAtualId !== pacienteId || this.profissionalAtualId !== userId) throw new Error("Este registro pertence a outro paciente ou profissional. Inicie um novo atendimento.");
       const { id, ...atualizacao } = dados;
       const { data, error } = await window.sb
         .from(TABELAS_DB.curativo)
         .update(atualizacao)
         .eq("id", id)
+        .eq("paciente_id", pacienteId)
+        .eq("profissional_id", userId)
         .select()
         .single();
 
@@ -121,6 +124,8 @@ const FichaCurativoService = {
     }
 
     this.fichaAtualId = resposta.id;
+    this.pacienteAtualId = resposta.paciente_id;
+    this.profissionalAtualId = resposta.profissional_id;
     return resposta;
   },
 
@@ -138,8 +143,7 @@ const FichaCurativoService = {
       .maybeSingle();
 
     if (error) {
-      console.error("Erro ao buscar ficha de curativo:", error.message);
-      return null;
+      throw new Error("Não foi possível carregar a ficha de curativo.");
     }
 
     if (data) {
@@ -150,6 +154,8 @@ const FichaCurativoService = {
 
   preencherFormulario(ficha) {
     this.fichaAtualId = ficha.id || null;
+    this.pacienteAtualId = ficha.paciente_id;
+    this.profissionalAtualId = ficha.profissional_id;
     const setVal = (id, val) => {
       const el = document.getElementById(id);
       if (el) el.value = val != null ? val : "";
@@ -178,6 +184,8 @@ const FichaCurativoService = {
 
   limparFormulario(manterAssinaturaPadrao = true) {
     this.fichaAtualId = null;
+    this.pacienteAtualId = null;
+    this.profissionalAtualId = null;
     const form = document.getElementById("form-ficha-curativo");
     if (form) form.reset();
 
@@ -188,7 +196,7 @@ const FichaCurativoService = {
 
     const dataEl = document.getElementById("cur-data-atendimento");
     if (dataEl && !dataEl.value) {
-      dataEl.value = new Date().toISOString().slice(0, 10);
+      dataEl.value = dataLocal();
     }
 
     if (window.PerfilProfissionalService && window.PerfilProfissionalService.perfilAtual) {
@@ -196,10 +204,7 @@ const FichaCurativoService = {
     }
 
     if (window.AssinaturaService) {
-      const padrao = manterAssinaturaPadrao && window.PerfilProfissionalService && window.PerfilProfissionalService.perfilAtual
-        ? window.PerfilProfissionalService.perfilAtual.assinatura_padrao_url
-        : null;
-      window.AssinaturaService.carregarImagem("cur", padrao || null);
+      window.AssinaturaService.limpar("cur");
     }
   }
 };
