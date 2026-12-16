@@ -1,7 +1,7 @@
 # Dossiê técnico para registro de programa de computador — minuta
 
-**Projeto:** Estomaterapia — Ambulatório Azul HGV  
-**Título de trabalho:** Sistema de Gestão de Estomaterapia e Curativos  
+**Projeto:** Curativo Azul — Ambulatório Azul HGV  
+**Título de trabalho:** Curativo Azul — Sistema de Gestão de Estomaterapia e Curativos (nome de trabalho, sem registro de marca confirmado)  
 **Versão de trabalho:** 2.1 (proposta, a fixar no commit escolhido para depósito)  
 **Data da revisão:** 16/12/2026  
 **Suporte técnico:** jardelalves@id.uff.br

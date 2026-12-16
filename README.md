@@ -1,6 +1,6 @@
-# Estomaterapia — Ambulatório Azul (HGV)
+# Curativo Azul — Ambulatório Azul (HGV)
 
-Sistema web privado para registro, busca, edição, assinatura e impressão das fichas de atendimento de estomaterapia no **Ambulatório Azul** do **Hospital Getúlio Vargas (HGV)**, em Teresina, Piauí, utilizando **HTML/CSS/JavaScript modular**, **GitHub** e **Supabase** (autenticação e banco de dados PostgreSQL com RLS).
+**Curativo Azul** é o nome de trabalho do sistema web privado para registro, busca, edição, assinatura e impressão das fichas de atendimento de estomaterapia no **Ambulatório Azul** do **Hospital Getúlio Vargas (HGV)**, em Teresina, Piauí, utilizando **HTML/CSS/JavaScript modular**, **GitHub** e **Supabase** (autenticação e banco de dados PostgreSQL com RLS).
 
 ## Funcionalidades
 
@@ -102,3 +102,6 @@ O projeto voltou a responder. As quatro tabelas existentes e as políticas foram
 - Ao trocar de paciente, os campos das duas fichas e assinaturas são limpos imediatamente, consultas anteriores são invalidadas, a impressão pendente é cancelada e o novo contexto exige o identificador do paciente antes de preencher/salvar/imprimir.
 - Fichas anteriores permanecem no banco; somente aparecem no formulário quando abertas explicitamente. O nome do paciente selecionado permanece visível durante o preenchimento no celular.
 - A suíte `node tests/painel-perfil.test.cjs` cobre alternância entre pacientes fictícios, limpeza de campos e assinaturas, bloqueio de impressão e preservação do histórico salvo. Não usa registros reais.
+
+### Identidade do projeto
+- Curativo Azul — gestão do atendimento em estomaterapia, Ambulatório Azul do HGV. Nome de trabalho; não há reivindicação de registro de marca. O endereço existente e os modelos de impressão institucionais foram preservados.
