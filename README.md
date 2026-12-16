@@ -83,3 +83,8 @@ O projeto voltou a responder. As quatro tabelas existentes e as políticas foram
 - Busca por nome ou CNS, automática enquanto digita ou através do botão Buscar. Ao selecionar, a identificação já cadastrada acompanha as fichas; os atendimentos anteriores permanecem separados.
 - Teste no Supabase com paciente exclusivamente sintético: cadastro completo, consulta por nome e CNS, vínculo de histórico e curativo pelo mesmo ID, transação revertida.
 - Suíte local de serviços e saída passou; o teste Playwright depende do navegador Chromium completo e não foi executado neste ambiente.
+
+
+### Publicação da revisão de atendimento
+
+- Implantação solicitada em 16/12/2026 pelo GitHub Pages, a partir de main. Conferir o status em Actions e validar a interface publicada com dados fictícios antes de uso institucional.
