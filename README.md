@@ -75,3 +75,11 @@ O projeto voltou a responder. As quatro tabelas existentes e as políticas foram
 - Suporte técnico: [jardelalves@id.uff.br](mailto:jardelalves@id.uff.br).
 
 **Ambiente institucional:** validar marcas, autorização de funcionamento, titularidade, segurança e regras de tratamento de dados antes de cadastrar pessoas reais.
+
+
+### Revisão do fluxo de atendimento
+- Botão Sair destacado no cabeçalho; no celular fica disponível mesmo durante a rolagem.
+- Após salvar, o paciente é selecionado automaticamente e o painel abre a área de atendimento. O catálogo volta à lista sem filtros.
+- Busca por nome ou CNS, automática enquanto digita ou através do botão Buscar. Ao selecionar, a identificação já cadastrada acompanha as fichas; os atendimentos anteriores permanecem separados.
+- Teste no Supabase com paciente exclusivamente sintético: cadastro completo, consulta por nome e CNS, vínculo de histórico e curativo pelo mesmo ID, transação revertida.
+- Suíte local de serviços e saída passou; o teste Playwright depende do navegador Chromium completo e não foi executado neste ambiente.

@@ -69,6 +69,13 @@ const server=http.createServer((req,res)=>{
   await page.locator("#btn-salvar-paciente").click();
   await page.getByText("2 paciente(s) cadastrado(s)").waitFor();
   assert.equal(await page.evaluate(()=>window.__testDb.pacientes.length),2);
+  assert((await page.locator("#paciente-atendimento").textContent()).includes("Segundo Paciente Fictício"));
+  await page.locator("#campo-busca-paciente").fill("000000000000002");
+  await page.getByText("1 paciente(s) encontrado(s)").waitFor();
+  await page.getByRole("button",{name:"Selecionar",exact:true}).click();
+  await page.getByText("0 ficha(s) registrada(s).").waitFor();
+  assert.equal(await page.locator("#pac-nome").inputValue(),"Segundo Paciente Fictício");
+  assert(await page.locator("#btn-novo-curativo").isEnabled());
   // Duplicate ID detected and not created.
   await page.locator("#btn-novo-paciente").click();await page.locator("#pac-nome").fill("Duplicado");
   await page.locator("#pac-sus").fill("000000000000002");await page.locator("#btn-salvar-paciente").click();
@@ -76,6 +83,9 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.evaluate(()=>window.__testDb.pacientes.length),2);
   await page.setViewportSize({width:390,height:844});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
+  assert(await page.locator("#btn-sair").isVisible());
+  await page.locator("#btn-sair").click();
+  await page.waitForURL("**/index.html?saida=1");
   assert.deepEqual(errors,[]);
   console.log("PASS: catálogo, paciente, prevenção de duplicidade, histórico, novo curativo, impressão, CSV, mobile e ausência de erros JS.");
  }finally{await browser.close();server.close();}

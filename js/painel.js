@@ -31,11 +31,19 @@
   const tam=20;
   let pagina=0,total=0,termo="",versaoBusca=0,versaoAtend=0,atendPagina=0,atendTotal=0,ocupado=false,dirty=false;
   let fichaDirty={historico:false,curativo:false};
+  let buscaTimer=null;
   const cadastrado=()=>Boolean(pc());
   const confirmaTroca=()=> !(dirty||Object.values(fichaDirty).some(Boolean)) || window.confirm("Existem mudanças não salvas. Deseja descartá-las?");
   confirmarSaida=confirmaTroca;
   limparPendencias=()=>{dirty=false;fichaDirty={historico:false,curativo:false};};
   function atualizarEstado() {
+    const paciente=PacientesService.pacienteSelecionado;
+    $("atalhos-paciente").hidden=!cadastrado();
+    $("btn-iniciar-atendimento").hidden=!cadastrado();
+    $("titulo-cadastro-paciente").textContent=cadastrado()?"Cadastro do paciente selecionado":"Novo cadastro de paciente";
+    $("btn-salvar-paciente").textContent=cadastrado()?"Atualizar cadastro":"Salvar paciente";
+    $("paciente-atendimento").textContent=cadastrado()?paciente.nome_completo+" · Cartão SUS: "+(paciente.cartao_sus||"não informado"):"Selecione ou cadastre um paciente.";
+
     for(const tipo of Object.keys(servicos)) {
       const s=servicos[tipo], form=$("form-ficha-"+tipo);
       const permite=cadastrado()&&Boolean(perfil())&&(!s.fichaAtualId||s.profissionalAtualId===usuario.id);
@@ -84,7 +92,10 @@
       for(const p of res.pacientes) {
         const item=texto("div","","resultado-item"),info=texto("div","","paciente-info");
         info.append(texto("strong",p.nome_completo),texto("span","SUS: "+(p.cartao_sus||"não informado")+" · Nascimento: "+dataBR(p.data_nascimento)));
-        item.append(info,botao("Selecionar",()=>selecionar(p.id),"btn btn-secundario"));
+        const selecionarBtn=botao("Selecionar",()=>selecionar(p.id),"btn btn-primario");
+        selecionarBtn.setAttribute("aria-label","Selecionar");selecionarBtn.title="Selecionar "+p.nome_completo+" para atendimento";
+        if(p.id===pc()){item.classList.add("resultado-selecionado");info.append(texto("span","Selecionado para atendimento","selecionado-tag"));}
+        item.append(info,selecionarBtn);
         box.append(item);
       }
       $("catalogo-status").textContent=total+" paciente(s) "+(termo?"encontrado(s)":"cadastrado(s)");
@@ -95,18 +106,18 @@
     finally{if(token===versaoBusca)box.setAttribute("aria-busy","false");}
   }
   async function selecionar(id) {
-    if(!confirmaTroca())return;
+    if(ocupado||!confirmaTroca())return;
     await tarefa(async()=>{
       const p=await PacientesService.obterPaciente(id);
-      PacientesService.selecionarPaciente(p);dirty=false;limparFichas();
-      atendPagina=0;await carregarAtendimentos();
+      PacientesService.selecionarPaciente(p);dirty=false;$("resultado-cadastro").textContent="Cadastro existente selecionado.";limparFichas();
+      atendPagina=0;await Promise.all([carregarAtendimentos(),carregarCatalogo()]);
       alerta("Paciente selecionado. Escolha uma ficha salva ou inicie um novo atendimento.");
-      $("identificacao-paciente").scrollIntoView({behavior:"smooth",block:"start"});
+      $("historico-atendimentos").scrollIntoView({behavior:"smooth",block:"start"});
     });
   }
   function novoPaciente() {
     if(ocupado||!confirmaTroca())return;
-    PacientesService.novoPaciente();dirty=false;limparFichas();atendPagina=0;carregarAtendimentos();
+    PacientesService.novoPaciente();dirty=false;$("resultado-cadastro").textContent="";limparFichas();atendPagina=0;carregarAtendimentos();carregarCatalogo();
     $("identificacao-paciente").scrollIntoView({behavior:"smooth"});$("pac-nome").focus();
   }
   async function carregarAtendimentos() {
@@ -171,9 +182,11 @@
     await PerfilProfissionalService.salvarPerfil({userId:usuario.id,email:usuario.email,nomeCompleto:$("perfil-nome").value,coren:$("perfil-coren").value,cargo:$("perfil-cargo").value});
     alerta("Perfil atualizado.");atualizarEstado();
   });});
-  $("btn-buscar-paciente").addEventListener("click",()=>{termo=$("campo-busca-paciente").value;pagina=0;carregarCatalogo();});
+  function pesquisar(){clearTimeout(buscaTimer);termo=$("campo-busca-paciente").value;pagina=0;carregarCatalogo();}
+  $("btn-buscar-paciente").addEventListener("click",pesquisar);
+  $("campo-busca-paciente").addEventListener("input",()=>{clearTimeout(buscaTimer);buscaTimer=setTimeout(pesquisar,350);});
   $("campo-busca-paciente").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("btn-buscar-paciente").click();}});
-  $("btn-ver-todos").addEventListener("click",()=>{$("campo-busca-paciente").value="";termo="";pagina=0;carregarCatalogo();});
+  $("btn-ver-todos").addEventListener("click",()=>{$("campo-busca-paciente").value="";pesquisar();});
   $("btn-pagina-anterior").addEventListener("click",()=>{if(pagina>0){pagina--;carregarCatalogo();}});
   $("btn-pagina-proxima").addEventListener("click",()=>{if((pagina+1)*tam<total){pagina++;carregarCatalogo();}});
   $("btn-novo-paciente").addEventListener("click",novoPaciente);
@@ -184,8 +197,10 @@
     const eraNovo=!dados.id;
     await PacientesService.salvarPaciente(dados,usuario.id);
     dirty=false;
-    if(eraNovo){limparFichas();atendPagina=0;}
-    alerta("Paciente salvo no catálogo.");await Promise.all([carregarCatalogo(),carregarAtendimentos()]);
+    if(eraNovo){limparFichas();atendPagina=0;clearTimeout(buscaTimer);$("campo-busca-paciente").value="";termo="";pagina=0;}
+    $("resultado-cadastro").textContent="Paciente salvo e selecionado. Continue para o atendimento.";
+    alerta("Paciente salvo no catálogo e selecionado. Escolha a ficha de atendimento.");await Promise.all([carregarCatalogo(),carregarAtendimentos()]);
+    if(eraNovo)$("historico-atendimentos").scrollIntoView({behavior:"smooth",block:"start"});
   });});
   $("btn-novo-historico").addEventListener("click",()=>novaFicha("historico"));
   $("btn-novo-curativo").addEventListener("click",()=>novaFicha("curativo"));

@@ -4,24 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ambulatório Azul • Estomaterapia — Hospital Getúlio Vargas (HGV)</title>
-  <link rel="stylesheet" href="css/estilo.css" />
+  <link rel="stylesheet" href="css/estilo.css?rev=3" />
   <link rel="stylesheet" href="css/impressao.css" />
   <link rel="icon" href="assets/simbolo-ambulatorio.svg" />
 </head>
 <body>
-  <header class="topbar">
+  <header class="topbar topbar-clinica">
     <div class="topbar-titulo brand"><img src="assets/simbolo-ambulatorio.svg" alt="" width="48" height="48"><div>
       <h1>Estomaterapia — Ambulatório Azul</h1>
       <p>Hospital Getúlio Vargas (HGV) • Teresina - PI</p>
     </div></div>
 
+    <button type="button" id="btn-sair" class="btn btn-claro btn-sair-fixo">Sair</button>
     <div class="topbar-acoes">
       <span id="badge-profissional" class="badge-profissional">Carregando profissional...</span>
       <button type="button" id="btn-toggle-perfil" class="btn btn-claro">Perfil / COREN</button>
       <button type="button" id="btn-imprimir-topo" class="btn btn-claro">Imprimir Ficha Ativa</button>
       <a class="btn btn-claro" href="cadastro-profissional.html">Cadastro profissional</a>
       <a class="btn btn-claro" id="link-admin" href="admin.html" hidden>Administração</a>
-      <button type="button" id="btn-sair" class="btn btn-claro">Sair</button>
     </div>
   </header>
 
@@ -58,11 +58,11 @@
 
     <!-- Catálogo de pacientes -->
     <section class="card no-print" id="catalogo-pacientes">
-      <div class="section-heading"><div><h2 class="card-titulo">Catálogo de pacientes</h2><p class="muted">Selecione um cadastro existente ou registre um novo paciente.</p></div><button type="button" id="btn-novo-paciente" class="btn btn-primario">+ Novo paciente</button></div>
+      <div class="section-heading"><div><h2 class="card-titulo">Catálogo de pacientes</h2><p class="muted">Pesquise por nome ou Cartão SUS e selecione o paciente para atendimento.</p></div><button type="button" id="btn-novo-paciente" class="btn btn-primario">+ Novo paciente</button></div>
       <div class="grid">
         <div class="campo col-8">
           <label for="campo-busca-paciente">Digite o nome completo/parcial ou o número do Cartão SUS</label>
-          <input type="text" id="campo-busca-paciente" placeholder="Ex.: João da Silva ou 89800..." autocomplete="off" />
+          <input type="text" id="campo-busca-paciente" placeholder="Nome ou número do Cartão SUS" autocomplete="off" />
         </div>
         <div class="campo col-4" style="justify-content: flex-end;">
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -75,14 +75,19 @@
       <div id="catalogo-status" role="status" class="muted" aria-live="polite"></div>
       <div id="resultados-busca" class="resultados-busca ativo" aria-busy="false"></div>
       <div class="catalogo-paginacao"><button type="button" id="btn-pagina-anterior" class="btn btn-secundario" disabled>Anterior</button><span id="catalogo-pagina">Página 1</span><button type="button" id="btn-pagina-proxima" class="btn btn-secundario" disabled>Próxima</button></div>
-      <p id="paciente-selecionado-resumo" style="margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--azul-escuro);">
-        Novo cadastro de paciente (ainda não salvo)
-      </p>
+      <div class="paciente-selecao" aria-live="polite">
+        <p id="paciente-selecionado-resumo">Nenhum paciente selecionado</p>
+        <div class="atendimento-acoes" id="atalhos-paciente" hidden>
+          <a class="btn btn-secundario" href="#identificacao-paciente">Editar cadastro</a>
+          <a class="btn btn-primario" href="#historico-atendimentos">Iniciar atendimento</a>
+        </div>
+      </div>
     </section>
 
     <!-- Cadastro / Edição de Dados de Identificação do Paciente -->
     <section class="card" id="identificacao-paciente">
-      <h2 class="card-titulo">Identificação do Paciente</h2>
+      <h2 class="card-titulo" id="titulo-cadastro-paciente">Novo cadastro de paciente</h2>
+      <p class="muted">Cadastre os dados uma única vez. Nas próximas visitas, pesquise e selecione o mesmo paciente.</p>
       <form id="form-paciente">
         <input type="hidden" data-paciente-campo="id" id="pac-id" />
         <div class="grid">
@@ -192,15 +197,18 @@
 
         <div class="barra-acoes no-print">
           <button type="submit" id="btn-salvar-paciente" class="btn btn-primario">
-            Salvar / Atualizar Paciente
+            Salvar paciente
           </button>
+          <a class="btn btn-secundario" href="#catalogo-pacientes">Pesquisar pacientes</a>
+          <a class="btn btn-primario" id="btn-iniciar-atendimento" href="#historico-atendimentos" hidden>Continuar para atendimento</a>
         </div>
+        <p id="resultado-cadastro" class="muted" role="status" aria-live="polite"></p>
       </form>
     </section>
 
     <section class="card no-print" id="historico-atendimentos">
-      <div class="section-heading"><div><h2 class="card-titulo">Histórico de atendimentos</h2><p class="muted" id="atendimentos-status" role="status">Selecione um paciente para consultar as fichas salvas.</p></div></div>
-      <div class="atendimento-acoes"><button type="button" id="btn-novo-historico" class="btn btn-secundario" disabled>+ Novo histórico</button><button type="button" id="btn-novo-curativo" class="btn btn-primario" disabled>+ Novo curativo</button></div>
+      <div class="section-heading"><div><h2 class="card-titulo">Atendimento do paciente</h2><p id="paciente-atendimento" class="paciente-atendimento">Selecione ou cadastre um paciente.</p><p class="muted" id="atendimentos-status" role="status">Selecione um paciente para consultar as fichas salvas.</p></div></div>
+      <div class="atendimento-acoes"><button type="button" id="btn-novo-historico" class="btn btn-secundario" disabled>+ Nova ficha de histórico</button><button type="button" id="btn-novo-curativo" class="btn btn-primario" disabled>+ Nova ficha de curativo</button></div>
       <div id="lista-atendimentos"></div>
       <div class="catalogo-paginacao"><button type="button" id="btn-atend-prev" class="btn btn-secundario" disabled>Anterior</button><span id="atend-pagina">Página 1</span><button type="button" id="btn-atend-next" class="btn btn-secundario" disabled>Próxima</button></div>
     </section>
@@ -821,14 +829,14 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
-  <script src="js/auth.js"></script>
+  <script src="js/auth.js?rev=3"></script>
   <script src="js/perfil-profissional.js"></script>
-  <script src="js/pacientes.js"></script>
+  <script src="js/pacientes.js?rev=3"></script>
   <script src="js/assinatura.js"></script>
   <script src="js/ficha-historico.js"></script>
   <script src="js/ficha-curativo.js"></script>
   <script src="js/impressao.js"></script>
-  <script src="js/painel.js"></script>
+  <script src="js/painel.js?rev=3"></script>
 <script src="js/consumo.js?rev=2"></script>
   <p id="falha-acesso" class="falha-acesso" role="alert" hidden></p>
 </body>

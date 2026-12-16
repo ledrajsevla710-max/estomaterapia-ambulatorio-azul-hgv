@@ -483,3 +483,28 @@ body{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",san
 
 .topbar [hidden]{display:none!important}
 .topbar a.btn{text-decoration:none}
+
+/* Acesso e seleção sempre identificáveis no celular. */
+.topbar-clinica{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 16px;position:sticky;top:0;z-index:30}
+.topbar-clinica .brand{min-width:0}
+.topbar-clinica .topbar-acoes{grid-column:1/-1}
+.topbar-clinica .btn-sair-fixo{grid-column:2;grid-row:1;min-width:72px;min-height:42px;background:#fff;color:#123c68;font-weight:700}
+.paciente-selecao{margin-top:16px;border:1px solid #b7d4ee;border-radius:12px;background:#edf6ff;padding:14px}
+.paciente-selecao p,.paciente-atendimento{font-weight:700;color:var(--azul-escuro);overflow-wrap:anywhere}
+.paciente-selecao .atendimento-acoes{margin-top:10px}
+.resultado-selecionado{box-shadow:inset 3px 0 0 #0b4f8a;background:#ecf5ff}
+.selecionado-tag{font-weight:700;color:#0b4f8a}
+.paciente-atendimento{font-size:16px;margin:6px 0 10px}
+#resultado-cadastro{margin-top:10px}
+#catalogo-pacientes,#identificacao-paciente,#historico-atendimentos,#estado-ficha{scroll-margin-top:145px}
+[hidden]{display:none!important}
+@media(max-width:760px){
+ .topbar-clinica{position:relative}
+ .topbar-clinica .topbar-acoes{gap:6px}
+ .topbar-clinica .topbar-acoes .btn{font-size:12px}
+ .topbar-clinica .brand img{width:34px;height:34px}
+ .topbar-clinica .brand h1{font-size:14px}
+ .topbar-clinica .btn-sair-fixo{position:fixed;right:10px;bottom:12px;box-shadow:0 3px 12px #15334c50;background:#123c68;color:#fff;border:1px solid #fff}
+ #catalogo-pacientes,#identificacao-paciente,#historico-atendimentos,#estado-ficha{scroll-margin-top:10px}
+}
+@media print{.topbar-clinica,.btn-sair-fixo{display:none!important}}
