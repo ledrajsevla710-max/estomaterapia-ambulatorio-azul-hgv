@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ambulatório Azul • Estomaterapia — Hospital Getúlio Vargas (HGV)</title>
-  <link rel="stylesheet" href="css/estilo.css?rev=3" />
+  <link rel="stylesheet" href="css/estilo.css?rev=4" />
   <link rel="stylesheet" href="css/impressao.css" />
   <link rel="icon" href="assets/simbolo-ambulatorio.svg" />
 </head>
@@ -31,30 +31,6 @@
       <a class="btn btn-hero" href="#catalogo-pacientes">Abrir catálogo</a>
     </section>
     <div id="alerta-global" class="alerta" role="alert"></div>
-
-    <!-- Painel colapsável de cadastro/edição do perfil do enfermeiro (COREN) -->
-    <section id="painel-perfil" class="card oculto no-print">
-      <h2 class="card-titulo">Dados do Profissional Responsável</h2>
-      <form id="form-perfil-profissional">
-        <div class="grid">
-          <div class="campo col-5">
-            <label for="perfil-nome">Nome completo</label>
-            <input type="text" id="perfil-nome" required placeholder="Nome do enfermeiro(a)" />
-          </div>
-          <div class="campo col-3">
-            <label for="perfil-coren">COREN</label>
-            <input type="text" id="perfil-coren" required placeholder="Ex.: COREN-PI 123456" />
-          </div>
-          <div class="campo col-4">
-            <label for="perfil-cargo">Cargo / Especialidade</label>
-            <input type="text" id="perfil-cargo" value="Enfermeiro(a) Estomaterapeuta" />
-          </div>
-        </div>
-        <div class="barra-acoes">
-          <button type="submit" id="btn-salvar-perfil" class="btn btn-primario">Salvar Perfil</button>
-        </div>
-      </form>
-    </section>
 
     <!-- Catálogo de pacientes -->
     <section class="card no-print" id="catalogo-pacientes">
@@ -212,6 +188,36 @@
       <div id="lista-atendimentos"></div>
       <div class="catalogo-paginacao"><button type="button" id="btn-atend-prev" class="btn btn-secundario" disabled>Anterior</button><span id="atend-pagina">Página 1</span><button type="button" id="btn-atend-next" class="btn btn-secundario" disabled>Próxima</button></div>
     </section>
+    <div id="perfil-pendente" class="perfil-pendente no-print" role="status" hidden>
+      <div><strong>Identificação profissional pendente</strong><p>Você já pode preencher a ficha. Para salvá-la, cadastre o nome e o COREN do profissional responsável.</p></div>
+      <button type="button" id="btn-completar-perfil" class="btn btn-primario">Completar identificação</button>
+    </div>
+    <!-- Painel colapsável de cadastro/edição do perfil do enfermeiro (COREN) -->
+    <section id="painel-perfil" class="card oculto no-print">
+      <h2 class="card-titulo">Identificação do profissional responsável</h2>
+      <p id="perfil-instrucao" class="muted">Informe o nome e o COREN do profissional autorizado. Esses dados serão utilizados nas fichas; o cadastro é feito somente uma vez.</p>
+      <form id="form-perfil-profissional">
+        <div class="grid">
+          <div class="campo col-5">
+            <label for="perfil-nome">Nome completo</label>
+            <input type="text" id="perfil-nome" required placeholder="Nome do enfermeiro(a)" />
+          </div>
+          <div class="campo col-3">
+            <label for="perfil-coren">COREN</label>
+            <input type="text" id="perfil-coren" required placeholder="Ex.: COREN-PI 123456" />
+          </div>
+          <div class="campo col-4">
+            <label for="perfil-cargo">Cargo / Especialidade</label>
+            <input type="text" id="perfil-cargo" value="Enfermeiro(a) Estomaterapeuta" />
+          </div>
+        </div>
+        <div class="barra-acoes">
+          <button type="submit" id="btn-salvar-perfil" class="btn btn-primario">Salvar identificação profissional</button>
+        </div>
+      <p id="perfil-resultado" role="status" aria-live="polite" class="muted"></p>
+      </form>
+    </section>
+
     <div id="estado-ficha" class="estado-ficha no-print" role="status">Selecione ou cadastre um paciente antes de preencher uma ficha.</div>
     <!-- Abas de seleção das duas fichas -->
     <div class="abas no-print" role="tablist">
@@ -584,11 +590,11 @@
           <div class="grid" style="margin-bottom: 12px;">
             <div class="campo col-6">
               <label for="hist-profissional-nome">Enfermeiro(a) responsável</label>
-              <input type="text" id="hist-profissional-nome" data-profissional-nome />
+              <input type="text" id="hist-profissional-nome" data-profissional-nome readonly />
             </div>
             <div class="campo col-6">
               <label for="hist-profissional-coren">COREN</label>
-              <input type="text" id="hist-profissional-coren" data-profissional-coren />
+              <input type="text" id="hist-profissional-coren" data-profissional-coren readonly />
             </div>
           </div>
 
@@ -798,11 +804,11 @@
             </div>
             <div class="campo col-6">
               <label for="cur-profissional-nome">Enfermeiro(a) responsável</label>
-              <input type="text" id="cur-profissional-nome" data-profissional-nome />
+              <input type="text" id="cur-profissional-nome" data-profissional-nome readonly />
             </div>
             <div class="campo col-6">
               <label for="cur-profissional-coren">COREN</label>
-              <input type="text" id="cur-profissional-coren" data-profissional-coren />
+              <input type="text" id="cur-profissional-coren" data-profissional-coren readonly />
             </div>
           </div>
 
@@ -830,13 +836,13 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/auth.js?rev=3"></script>
-  <script src="js/perfil-profissional.js"></script>
+  <script src="js/perfil-profissional.js?rev=4"></script>
   <script src="js/pacientes.js?rev=3"></script>
   <script src="js/assinatura.js"></script>
   <script src="js/ficha-historico.js"></script>
   <script src="js/ficha-curativo.js"></script>
   <script src="js/impressao.js"></script>
-  <script src="js/painel.js?rev=3"></script>
+  <script src="js/painel.js?rev=4"></script>
 <script src="js/consumo.js?rev=2"></script>
   <p id="falha-acesso" class="falha-acesso" role="alert" hidden></p>
 </body>

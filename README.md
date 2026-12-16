@@ -88,3 +88,9 @@ O projeto voltou a responder. As quatro tabelas existentes e as políticas foram
 ### Publicação da revisão de atendimento
 
 - Implantação solicitada em 16/12/2026 pelo GitHub Pages, a partir de main. Conferir o status em Actions e validar a interface publicada com dados fictícios antes de uso institucional.
+
+
+### Correção de identificação e preenchimento das fichas
+- A ausência do perfil não desabilita mais os campos de uma ficha nova vinculada a um paciente. A identificação é solicitada ao salvar, com aviso no próprio atendimento e preservação do preenchimento.
+- O profissional salva seu nome e COREN uma vez; retorna à ficha e conclui o salvamento. Não há alteração das regras de RLS nem liberação de acesso não autorizado.
+- Teste `node tests/painel-perfil.test.cjs`: perfil ausente, campos editáveis, solicitação de identificação, preservação dos dados e gravação das duas fichas (DOM e banco simulados). Teste adicional no Supabase aceitou os payloads completos, com rollback.
