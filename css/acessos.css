@@ -1,0 +1,18 @@
+[hidden]{display:none!important}
+.access-login{max-width:520px;margin:36px auto;display:grid;gap:16px;padding:28px}
+.access-login form{display:grid;gap:14px}
+.access-login .login-sesapi{max-width:190px;margin:0 auto}
+.admin-container{max-width:1000px}
+.admin-intro{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+.admin-intro h2{color:var(--azul-escuro);margin-bottom:6px}
+#filtro{margin:8px 0 16px;min-width:180px;padding:9px;border:1px solid var(--borda);border-radius:8px}
+.request-row{border-top:1px solid var(--borda);padding:17px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+.request-row h3{font-size:16px;color:var(--azul-escuro);overflow-wrap:anywhere}
+.request-info{min-width:0;flex:1;overflow-wrap:anywhere}
+.request-meta{color:var(--texto-suave);font-size:13px}
+.request-actions{display:flex;gap:8px;flex-wrap:wrap}
+.state-chip{display:inline-block;padding:3px 9px;border-radius:10px;background:var(--azul-claro);color:var(--azul-escuro);font-weight:bold;font-size:12px}
+.access-login p{line-height:1.6}
+.btn{text-decoration:none}
+
+body:not(.login-page) .login-footer{color:var(--texto-suave)}

@@ -1,9 +1,25 @@
 /* Catálogo, prontuário e atendimentos. Dados reais somente após autorização. */
 (async function inicializarPainel() {
   const $=id=>document.getElementById(id);
+  let confirmarSaida=()=>true, limparPendencias=()=>{};
+  $("btn-sair").addEventListener("click",async()=>{
+    if(!confirmarSaida())return;
+    $("btn-sair").disabled=true;
+    try{
+      await AuthService.sair(limparPendencias);
+      $("painel-principal").hidden=true;
+    }catch(e){
+      const box=$("falha-acesso");box.hidden=false;box.textContent=e.message;
+      $("btn-sair").disabled=false;
+    }
+  });
   const usuario=await AuthService.exigirAutenticacaoNoPainel();
   if(!usuario) return;
   $("painel-principal").hidden=false;
+  try {
+    const {data}=await window.sb.from("profissionais_autorizados").select("papel").eq("user_id",usuario.id).maybeSingle();
+    if(data?.papel==="administrador") $("link-admin").hidden=false;
+  }catch(_) { /* O link direto continua protegido no servidor. */ }
   const perfil=()=>PerfilProfissionalService.perfilAtual;
   const servicos={historico:FichaHistoricoService,curativo:FichaCurativoService};
   const tipos={
@@ -17,6 +33,8 @@
   let fichaDirty={historico:false,curativo:false};
   const cadastrado=()=>Boolean(pc());
   const confirmaTroca=()=> !(dirty||Object.values(fichaDirty).some(Boolean)) || window.confirm("Existem mudanças não salvas. Deseja descartá-las?");
+  confirmarSaida=confirmaTroca;
+  limparPendencias=()=>{dirty=false;fichaDirty={historico:false,curativo:false};};
   function atualizarEstado() {
     for(const tipo of Object.keys(servicos)) {
       const s=servicos[tipo], form=$("form-ficha-"+tipo);
@@ -148,7 +166,6 @@
   AssinaturaService.registrarCanvas("cur","canvas-assinatura-cur");
   limparFichas();
   $("btn-toggle-perfil").addEventListener("click",()=>$("painel-perfil").classList.toggle("oculto"));
-  $("btn-sair").addEventListener("click",()=>{if(confirmaTroca())AuthService.sair();});
   $("btn-imprimir-topo").addEventListener("click",()=>imprimir(ImpressaoService.fichaAtiva));
   $("form-perfil-profissional").addEventListener("submit",e=>{e.preventDefault();tarefa(async()=>{
     await PerfilProfissionalService.salvarPerfil({userId:usuario.id,email:usuario.email,nomeCompleto:$("perfil-nome").value,coren:$("perfil-coren").value,cargo:$("perfil-cargo").value});

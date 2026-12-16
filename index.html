@@ -49,11 +49,11 @@
         </div>
       </form>
 
-      <p class="login-ajuda">Primeiro acesso? Solicite seu cadastro à administração do setor.</p>
+      <p class="login-ajuda">Primeiro acesso? <a href="cadastro-profissional.html">Solicitar cadastro profissional</a>. <a href="admin.html">Administração</a>.</p>
       <div id="alerta-login" class="alerta" role="alert"></div>
     </section>
   </main>
-  <footer class="login-footer">Ambulatório Azul · Hospital Getúlio Vargas · Sistema de uso profissional</footer>
+  <footer class="login-footer">Ambulatório Azul · Hospital Getúlio Vargas · Sistema de uso profissional · <a href="mailto:jardelalves@id.uff.br">Suporte</a></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
@@ -61,7 +61,7 @@
   <script src="js/perfil-profissional.js"></script>
   <script>
     (async function inicializarEntrada() {
-      try { await AuthService.redirecionarSeJaLogadoNaEntrada(); } catch (_) { /* Mantém o formulário disponível para nova tentativa. */ }
+      try { if (!new URLSearchParams(location.search).has("saida")) await AuthService.redirecionarSeJaLogadoNaEntrada(); } catch (_) { /* Mantém o formulário disponível para nova tentativa. */ }
 
       const alerta = document.getElementById("alerta-login");
       const formLogin = document.getElementById("form-login");

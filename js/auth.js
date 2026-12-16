@@ -45,12 +45,11 @@ const AuthService = {
     return data;
   },
 
-  async sair() {
-    const { error } = await window.sb.auth.signOut();
-    if (error) {
-      console.error("Erro ao sair:", error.message);
-    }
-    window.location.href = ROTAS_SISTEMA.login;
+  async sair(antesDeRedirecionar = () => {}) {
+    const { error } = await window.sb.auth.signOut({ scope: "local" });
+    if (error) throw new Error("Não foi possível encerrar a sessão. Verifique a conexão e tente novamente.");
+    antesDeRedirecionar();
+    window.location.replace(ROTAS_SISTEMA.login + "?saida=1");
   },
 
   async exigirAutenticacaoNoPainel() {

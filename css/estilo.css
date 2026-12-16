@@ -480,3 +480,6 @@ body{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",san
 
 
 .login-sesapi{max-width:156px;width:40%;height:auto;display:block;margin-bottom:17px}
+
+.topbar [hidden]{display:none!important}
+.topbar a.btn{text-decoration:none}
