@@ -94,3 +94,5 @@ O projeto voltou a responder. As quatro tabelas existentes e as políticas foram
 - A ausência do perfil não desabilita mais os campos de uma ficha nova vinculada a um paciente. A identificação é solicitada ao salvar, com aviso no próprio atendimento e preservação do preenchimento.
 - O profissional salva seu nome e COREN uma vez; retorna à ficha e conclui o salvamento. Não há alteração das regras de RLS nem liberação de acesso não autorizado.
 - Teste `node tests/painel-perfil.test.cjs`: perfil ausente, campos editáveis, solicitação de identificação, preservação dos dados e gravação das duas fichas (DOM e banco simulados). Teste adicional no Supabase aceitou os payloads completos, com rollback.
+
+- Republicação da correção solicitada após os testes de preenchimento e identificação profissional.
