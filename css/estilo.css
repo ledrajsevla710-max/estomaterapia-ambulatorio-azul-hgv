@@ -518,3 +518,7 @@ body{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",san
 @media(max-width:760px){#painel-perfil{scroll-margin-top:12px}.perfil-pendente .btn{width:100%}}
 
 @media screen and (max-width:760px){#estado-ficha{position:sticky;top:0;z-index:15;box-shadow:0 2px 8px #123c681a;overflow-wrap:anywhere}}
+
+
+/* Evita espaços vazios dos avisos quando não há mensagens. */
+#resultado-cadastro:empty,#perfil-resultado:empty,#atendimentos-status:empty{margin:0;padding:0;}

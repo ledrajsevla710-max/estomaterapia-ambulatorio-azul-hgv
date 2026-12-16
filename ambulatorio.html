@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Curativo Azul • Atendimento — Hospital Getúlio Vargas (HGV)</title>
-  <link rel="stylesheet" href="css/estilo.css?rev=5" />
+  <link rel="stylesheet" href="css/estilo.css?rev=6" />
   <link rel="stylesheet" href="css/impressao.css" />
   <link rel="icon" href="assets/simbolo-ambulatorio.svg" />
 </head>
@@ -27,17 +27,17 @@
 
   <main class="container" id="painel-principal" hidden>
     <section class="dashboard-hero no-print">
-      <div><p>Setor de Curativos · Estomaterapia</p><h2>Painel de atendimento</h2><p>Cadastro, prontuário e acompanhamento de pacientes.</p></div>
+      <div><p>Setor de Curativos · Estomaterapia</p><h2>Painel de atendimento</h2></div>
       <a class="btn btn-hero" href="#catalogo-pacientes">Abrir catálogo</a>
     </section>
     <div id="alerta-global" class="alerta" role="alert"></div>
 
     <!-- Catálogo de pacientes -->
     <section class="card no-print" id="catalogo-pacientes">
-      <div class="section-heading"><div><h2 class="card-titulo">Catálogo de pacientes</h2><p class="muted">Pesquise por nome ou Cartão SUS e selecione o paciente para atendimento.</p></div><button type="button" id="btn-novo-paciente" class="btn btn-primario">+ Novo paciente</button></div>
+      <div class="section-heading"><div><h2 class="card-titulo">Catálogo de pacientes</h2></div><button type="button" id="btn-novo-paciente" class="btn btn-primario">+ Novo paciente</button></div>
       <div class="grid">
         <div class="campo col-8">
-          <label for="campo-busca-paciente">Digite o nome completo/parcial ou o número do Cartão SUS</label>
+          <label for="campo-busca-paciente">Nome ou Cartão SUS</label>
           <input type="text" id="campo-busca-paciente" placeholder="Nome ou número do Cartão SUS" autocomplete="off" />
         </div>
         <div class="campo col-4" style="justify-content: flex-end;">
@@ -183,19 +183,19 @@
     </section>
 
     <section class="card no-print" id="historico-atendimentos">
-      <div class="section-heading"><div><h2 class="card-titulo">Atendimento do paciente</h2><p id="paciente-atendimento" class="paciente-atendimento">Selecione ou cadastre um paciente.</p><p class="muted" id="atendimentos-status" role="status">Selecione um paciente para consultar as fichas salvas.</p></div></div>
+      <div class="section-heading"><div><h2 class="card-titulo">Atendimento do paciente</h2><p id="paciente-atendimento" class="paciente-atendimento">Selecione ou cadastre um paciente.</p><p class="muted" id="atendimentos-status" role="status"></p></div></div>
       <div class="atendimento-acoes"><button type="button" id="btn-novo-historico" class="btn btn-secundario" disabled>+ Nova ficha de histórico</button><button type="button" id="btn-novo-curativo" class="btn btn-primario" disabled>+ Nova ficha de curativo</button></div>
       <div id="lista-atendimentos"></div>
       <div class="catalogo-paginacao"><button type="button" id="btn-atend-prev" class="btn btn-secundario" disabled>Anterior</button><span id="atend-pagina">Página 1</span><button type="button" id="btn-atend-next" class="btn btn-secundario" disabled>Próxima</button></div>
     </section>
     <div id="perfil-pendente" class="perfil-pendente no-print" role="status" hidden>
-      <div><strong>Identificação profissional pendente</strong><p>Você já pode preencher a ficha. Para salvá-la, cadastre o nome e o COREN do profissional responsável.</p></div>
+      <div><strong>Identificação profissional pendente</strong><p>Informe seu nome e COREN antes de salvar a ficha.</p></div>
       <button type="button" id="btn-completar-perfil" class="btn btn-primario">Completar identificação</button>
     </div>
     <!-- Painel colapsável de cadastro/edição do perfil do enfermeiro (COREN) -->
     <section id="painel-perfil" class="card oculto no-print">
       <h2 class="card-titulo">Identificação do profissional responsável</h2>
-      <p id="perfil-instrucao" class="muted">Informe o nome e o COREN do profissional autorizado. Esses dados serão utilizados nas fichas; o cadastro é feito somente uma vez.</p>
+      <p id="perfil-instrucao" class="muted">Informe seu nome e COREN.</p>
       <form id="form-perfil-profissional">
         <div class="grid">
           <div class="campo col-5">
@@ -218,7 +218,7 @@
       </form>
     </section>
 
-    <div id="estado-ficha" class="estado-ficha no-print" role="status">Selecione ou cadastre um paciente antes de preencher uma ficha.</div>
+    <div id="estado-ficha" class="estado-ficha no-print" role="status">Selecione um paciente.</div>
     <!-- Abas de seleção das duas fichas -->
     <div class="abas no-print" role="tablist">
       <button type="button" class="aba-btn ativa" data-ficha="historico" role="tab" aria-selected="true">
@@ -842,8 +842,9 @@
   <script src="js/ficha-historico.js?rev=5"></script>
   <script src="js/ficha-curativo.js?rev=5"></script>
   <script src="js/impressao.js?rev=5"></script>
-  <script src="js/painel.js?rev=5"></script>
+  <script src="js/painel.js?rev=6"></script>
 <script src="js/consumo.js?rev=2"></script>
   <p id="falha-acesso" class="falha-acesso" role="alert" hidden></p>
 </body>
 </html>
+
