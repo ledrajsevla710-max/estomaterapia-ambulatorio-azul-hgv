@@ -1,4 +1,4 @@
--- PROPOSTA: executar apenas depois de verificar duplicidades existentes.
+-- Aplicada no HGV em 16/12/2026 como parte da migração de catálogo. Em outro ambiente, executar somente após verificar duplicidades existentes.
 -- Não remove nem combina pacientes. Se já houver CNS duplicados, aborta.
 BEGIN;
 DO $$

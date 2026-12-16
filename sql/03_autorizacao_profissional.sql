@@ -1,52 +1,50 @@
--- PROPOSTA DE MIGRAÇÃO, ainda não aplicada.
--- Antes de executar: validar o esquema remoto, fazer backup e identificar os
--- UUIDs dos profissionais autorizados pela administração. Não usar IDs fictícios.
--- Não depende de service_role no navegador.
+-- Migração de autorização aplicada no HGV em 16/12/2026.
+-- Em outro ambiente, insira o e-mail confirmado do administrador em uma configuração LOCAL privada, antes do INSERT dentro da transação. Nunca versionar e-mails pessoais.
+-- Exemplo: SELECT set_config('hgv.bootstrap_email','EMAIL_CONFIRMADO',true);
+-- Se não for configurado, a operação aborta sem alterar o banco.
+
 BEGIN;
-CREATE TABLE IF NOT EXISTS public.profissionais_autorizados (
-  user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
-  created_at timestamptz NOT NULL DEFAULT now()
+-- Em uma nova instalação, preencher antes de executar:
+-- SELECT set_config('hgv.bootstrap_email','EMAIL_CONFIRMADO',true);
+CREATE TABLE public.profissionais_autorizados (
+ user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+ papel text NOT NULL DEFAULT 'profissional' CHECK (papel IN ('administrador','profissional')),
+ created_at timestamptz NOT NULL DEFAULT now()
 );
 ALTER TABLE public.profissionais_autorizados ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON public.profissionais_autorizados FROM anon, authenticated;
+REVOKE ALL ON public.profissionais_autorizados FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON public.profissionais_autorizados TO authenticated;
-DROP POLICY IF EXISTS hgv_proprio_acesso ON public.profissionais_autorizados;
-CREATE POLICY hgv_proprio_acesso ON public.profissionais_autorizados FOR SELECT
-  TO authenticated USING (user_id = (SELECT auth.uid()));
-
--- Inserir aqui, pela administração, apenas os UUIDs já verificados:
--- INSERT INTO public.profissionais_autorizados(user_id) VALUES ('UUID_REAL_AUTORIZADO');
--- Por segurança, não autorizar automaticamente todas as contas existentes.
+CREATE POLICY hgv_proprio_acesso ON public.profissionais_autorizados FOR SELECT TO authenticated
+ USING (user_id = (SELECT auth.uid()));
+INSERT INTO public.profissionais_autorizados (user_id,papel)
+SELECT id,'administrador' FROM auth.users
+WHERE lower(email)=lower(current_setting('hgv.bootstrap_email', true)) AND email_confirmed_at IS NOT NULL;
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.profissionais_autorizados) THEN
-    RAISE EXCEPTION 'Defina pelo menos um profissional autorizado antes da migração.';
-  END IF;
+ IF (SELECT count(*) FROM public.profissionais_autorizados WHERE papel='administrador') <> 1 THEN
+ RAISE EXCEPTION 'Administrador confirmado não identificado de forma única';
+ END IF;
 END $$;
-
--- Políticas restritivas somam-se às permissivas existentes. Não alargam acesso.
 DO $$
 DECLARE item text;
 BEGIN
-  FOREACH item IN ARRAY ARRAY['perfis_profissionais','pacientes','historico_feridas','fichas_curativo'] LOOP
-    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY',item);
-    EXECUTE format('REVOKE ALL ON public.%I FROM anon',item);
-    EXECUTE format('REVOKE DELETE, TRUNCATE ON public.%I FROM authenticated',item);
-    EXECUTE format('DROP POLICY IF EXISTS hgv_apenas_autorizados ON public.%I',item);
-    EXECUTE format('CREATE POLICY hgv_apenas_autorizados ON public.%I AS RESTRICTIVE FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM public.profissionais_autorizados a WHERE a.user_id = (SELECT auth.uid()))) WITH CHECK (EXISTS (SELECT 1 FROM public.profissionais_autorizados a WHERE a.user_id = (SELECT auth.uid())))',item);
-  END LOOP;
+ FOREACH item IN ARRAY ARRAY['perfis_profissionais','pacientes','historico_feridas','fichas_curativo'] LOOP
+  EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY',item);
+  EXECUTE format('REVOKE ALL ON public.%I FROM PUBLIC, anon, authenticated',item);
+  EXECUTE format('GRANT SELECT, INSERT, UPDATE ON public.%I TO authenticated',item);
+  EXECUTE format('CREATE POLICY hgv_apenas_autorizados ON public.%I AS RESTRICTIVE FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM public.profissionais_autorizados a WHERE a.user_id = (SELECT auth.uid()))) WITH CHECK (EXISTS (SELECT 1 FROM public.profissionais_autorizados a WHERE a.user_id = (SELECT auth.uid())))',item);
+ END LOOP;
 END $$;
-DROP POLICY IF EXISTS hgv_criador_cadastro ON public.pacientes;
+CREATE POLICY hgv_proprio_perfil ON public.perfis_profissionais AS RESTRICTIVE FOR SELECT TO authenticated
+ USING (id=(SELECT auth.uid()));
 CREATE POLICY hgv_criador_cadastro ON public.pacientes AS RESTRICTIVE FOR INSERT TO authenticated
-  WITH CHECK (criado_por=(SELECT auth.uid()));
+ WITH CHECK (criado_por=(SELECT auth.uid()));
 DO $$
 DECLARE item text;
 BEGIN
-  FOREACH item IN ARRAY ARRAY['historico_feridas','fichas_curativo'] LOOP
-    EXECUTE format('DROP POLICY IF EXISTS hgv_autor_insere ON public.%I',item);
-    EXECUTE format('CREATE POLICY hgv_autor_insere ON public.%I AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (profissional_id=(SELECT auth.uid()))',item);
-    EXECUTE format('DROP POLICY IF EXISTS hgv_autor_edita ON public.%I',item);
-    EXECUTE format('CREATE POLICY hgv_autor_edita ON public.%I AS RESTRICTIVE FOR UPDATE TO authenticated USING (profissional_id=(SELECT auth.uid())) WITH CHECK (profissional_id=(SELECT auth.uid()))',item);
-  END LOOP;
+ FOREACH item IN ARRAY ARRAY['historico_feridas','fichas_curativo'] LOOP
+  EXECUTE format('CREATE POLICY hgv_autor_insere ON public.%I AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (profissional_id=(SELECT auth.uid()))',item);
+  EXECUTE format('CREATE POLICY hgv_autor_edita ON public.%I AS RESTRICTIVE FOR UPDATE TO authenticated USING (profissional_id=(SELECT auth.uid())) WITH CHECK (profissional_id=(SELECT auth.uid()))',item);
+ END LOOP;
 END $$;
 COMMIT;

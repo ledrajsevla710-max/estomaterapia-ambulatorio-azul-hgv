@@ -44,14 +44,14 @@ estomaterapia-ambulatorio-azul-hgv/
 - Relatório de consumo deriva das fichas de curativo **salvas**, soma materiais e coberturas por item e unidade e atualiza após salvamento. As duas exportações CSV (resumo e detalhamento por atendimento, sem identificação de pacientes) podem ser abertas no Excel ou LibreOffice. Informe quantidades, por exemplo `2 pacotes` ou `100 mL`; valores que não são quantificáveis ficam sinalizados. Não confundir o total de uso com o saldo de estoque.
 - Acesso institucional: não há autocadastro público. A administração deve criar e autorizar as contas. O login falha de forma segura se não conseguir verificar a autorização.
 
-### Implantação — não mesclar antes de validar
-O projeto Supabase retornou hibernação/timeout em 16/12/2026. Esta revisão foi feita a partir do esquema versionado, não do banco em produção. Antes de publicar:
-1. Reativar o acesso ao projeto Supabase; conferir tabelas, colunas, chaves, políticas existentes e logs, e fazer backup. Não utilizar dados reais em ambiente de teste.
-2. Confirmar os UUIDs dos profissionais ativos com a administração. Revisar `sql/03_autorizacao_profissional.sql`; a migração exige pelo menos uma autorização explicitamente inserida e aborta se a lista estiver vazia. A migração não foi executada nesta revisão. Confirmar que usuários não aprovados e anônimos não acessam nenhuma informação.
-3. Conferir duplicidades CNS existentes, revisar `sql/04_cartao_sus_unico.sql` e aplicar somente se não houver conflito. Nenhuma ficha ou paciente é apagado pelas propostas.
-4. Validar cadastro, novo atendimento, recuperação, edição por profissional, impressão em A4 com duas fichas e exportações CSV em ambiente de teste com registros sintéticos. O cadastro clínico e documentos devem ser validados pelo responsável do ambulatório antes do uso real.
-5. Confirmar autorização de uso institucional da foto e da marca fornecidas. O símbolo geométrico azul é uma identidade visual provisória, não um logotipo oficial do HGV.
-6. Só então publicar no GitHub Pages e testar com as contas autorizadas.
+### Integração com Supabase — verificada em 16/12/2026
+O projeto voltou a responder. As quatro tabelas existentes e as políticas foram inspecionadas. A migração real `hgv_autorizacao_e_catalogo_pacientes` criou a lista de autorização, identificou a conta de administração confirmada e instalou o índice único normalizado para CNS. A migração `hgv_otimizacao_politicas_e_trigger` otimizou políticas e fixou o search_path do trigger. Nenhum registro clínico foi apagado ou criado permanentemente.
+- Uma conta administradora confirmada foi autorizada; as demais contas existentes não foram aprovadas automaticamente. Registrar explicitamente os profissionais autorizados com a administração.
+- Testes de banco com RLS simulada: inserção de paciente, rejeição de CNS duplicado, dois atendimentos distintos, leitura de histórico, materiais e coberturas, negativa de leitura/escrita não autorizada. Todos passaram em transação revertida.
+- O registro de administrador está no banco. A interface de administração para conceder autorizações ainda não foi criada; a administração pode gerir a lista no próprio Supabase com acesso apropriado.
+- Antes do uso clínico real: validar login no navegador com conta autorizada, impressão física das duas fichas e autorização de uso institucional das marcas. Não usar dados reais na prévia.
+- Advisor: resta o aviso de proteção contra senhas vazadas. Confirmar requisitos e disponibilidade antes de habilitar, sem alterar plano de cobrança.
+- Para replicar em outro ambiente, revisar o esquema, fazer backup e aplicar SQL 03, 04 e 05 após identificar administradores. O e-mail privado de bootstrap não está versionado.
 
 ### Testes
 `node tests/servicos.test.cjs` — suíte mockada, sem rede, sem banco real: cadastro, pesquisa, duplicidade, histórico, preservação e relatório CSV.
