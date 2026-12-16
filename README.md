@@ -35,3 +35,25 @@ estomaterapia-ambulatorio-azul-hgv/
 └── sql/
     ├── 01_tabelas_e_rls.sql      # Criação de perfis_profissionais, pacientes, historico_feridas e fichas_curativo + RLS
     └── 02_indices_e_triggers.sql # Índices de busca por nome/SUS e atualização automática de datas (updated_at)
+
+## Nova versão — catálogo, impressão e planilhas
+- Página de entrada responsiva com fotografia da fachada fornecida para o projeto, timbre SESAPI e símbolo provisório do setor.
+- Catálogo paginado; pesquisa por nome ou Cartão SUS; identificação cadastrada uma única vez. O identificador do paciente é usado em ambas as fichas.
+- Atendimento novo nunca abre o registro anterior para edição automática. Selecione explicitamente uma ficha na lista para consultar ou editar um registro próprio.
+- Ficha impressa em A4, com valores estáticos (inclusive textos longos e opções marcadas), timbre, identificação, assinatura profissional e espaço para assinatura do paciente/responsável.
+- Relatório de consumo deriva das fichas de curativo **salvas**, soma materiais e coberturas por item e unidade e atualiza após salvamento. As duas exportações CSV (resumo e detalhamento por atendimento, sem identificação de pacientes) podem ser abertas no Excel ou LibreOffice. Informe quantidades, por exemplo `2 pacotes` ou `100 mL`; valores que não são quantificáveis ficam sinalizados. Não confundir o total de uso com o saldo de estoque.
+- Acesso institucional: não há autocadastro público. A administração deve criar e autorizar as contas. O login falha de forma segura se não conseguir verificar a autorização.
+
+### Integração com Supabase — verificada em 16/12/2026
+O projeto voltou a responder. As quatro tabelas existentes e as políticas foram inspecionadas. A migração real `hgv_autorizacao_e_catalogo_pacientes` criou a lista de autorização, identificou a conta de administração confirmada e instalou o índice único normalizado para CNS. A migração `hgv_otimizacao_politicas_e_trigger` otimizou políticas e fixou o search_path do trigger. Nenhum registro clínico foi apagado ou criado permanentemente.
+- Uma conta administradora confirmada foi autorizada; as demais contas existentes não foram aprovadas automaticamente. Registrar explicitamente os profissionais autorizados com a administração.
+- Testes de banco com RLS simulada: inserção de paciente, rejeição de CNS duplicado, dois atendimentos distintos, leitura de histórico, materiais e coberturas, negativa de leitura/escrita não autorizada. Todos passaram em transação revertida.
+- O registro de administrador está no banco. A interface de administração para conceder autorizações ainda não foi criada; a administração pode gerir a lista no próprio Supabase com acesso apropriado.
+- Antes do uso clínico real: validar login no navegador com conta autorizada, impressão física das duas fichas e autorização de uso institucional das marcas. Não usar dados reais na prévia.
+- Advisor: resta o aviso de proteção contra senhas vazadas. Confirmar requisitos e disponibilidade antes de habilitar, sem alterar plano de cobrança.
+- Para replicar em outro ambiente, revisar o esquema, fazer backup e aplicar SQL 03, 04 e 05 após identificar administradores. O e-mail privado de bootstrap não está versionado.
+
+### Testes
+`node tests/servicos.test.cjs` — suíte mockada, sem rede, sem banco real: cadastro, pesquisa, duplicidade, histórico, preservação e relatório CSV.
+`node --check js/*.js` — execute individualmente para cada arquivo.
+`node tests/painel.test.cjs` — teste E2E com Playwright e Chromium instalados; permite `CHROMIUM_PATH` e `TEST_ARTIFACTS`. Não depende do Supabase real: a biblioteca é interceptada e substituída por um mock. Não publicar o mock como parte do runtime. A execução E2E desta revisão foi bloqueada pela ausência do binário Chromium no ambiente.

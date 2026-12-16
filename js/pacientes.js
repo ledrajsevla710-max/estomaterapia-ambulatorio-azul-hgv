@@ -11,32 +11,29 @@ const PacientesService = {
     return (valor || "").replace(/\D+/g, "").trim();
   },
 
+  async listarPacientes(termo="", pagina=0, tamanho=20) {
+    const consulta=termo.trim();
+    let query=window.sb.from(TABELAS_DB.pacientes)
+      .select("id,nome_completo,cartao_sus,data_nascimento",{count:"exact"})
+      .order("nome_completo",{ascending:true}).order("id")
+      .range(pagina*tamanho,(pagina+1)*tamanho-1);
+    const numeros=this.limparCartaoSus(consulta);
+    if(consulta && numeros.length>=4 && /^[0-9.\s-]+$/.test(consulta))
+      query=query.ilike("cartao_sus","%"+numeros+"%");
+    else if(consulta) query=query.ilike("nome_completo","%"+consulta.replace(/[\\%_]/g,"\\$&")+"%");
+    const {data,error,count}=await query;
+    if(error) throw new Error("Não foi possível consultar o catálogo. Verifique a conexão e seu acesso.");
+    return {pacientes:data||[],total:count??0};
+  },
+
   async buscarPacientes(termo) {
-    const consultaLimpa = (termo || "").trim();
-    if (!consultaLimpa) return [];
+    return (await this.listarPacientes(termo)).pacientes;
+  },
 
-    const apenasNumeros = this.limparCartaoSus(consultaLimpa);
-
-    let query = window.sb
-      .from(TABELAS_DB.pacientes)
-      .select("*")
-      .order("nome_completo", { ascending: true })
-      .limit(20);
-
-    if (apenasNumeros.length >= 4 && apenasNumeros === consultaLimpa.replace(/\s+/g, "")) {
-      query = query.ilike("cartao_sus", `%${apenasNumeros}%`);
-    } else {
-      query = query.ilike("nome_completo", `%${consultaLimpa}%`);
-    }
-
-    const { data, error } = await query;
-
-    if (error) {
-      console.error("Erro ao buscar pacientes:", error.message);
-      throw new Error("Erro ao pesquisar paciente no banco.");
-    }
-
-    return data || [];
+  async obterPaciente(id) {
+    const {data,error}=await window.sb.from(TABELAS_DB.pacientes).select("*").eq("id",id).single();
+    if(error||!data) throw new Error("Paciente não disponível.");
+    return data;
   },
 
   async salvarPaciente(dados, userId) {
@@ -64,6 +61,13 @@ const PacientesService = {
       observacoes_gerais: (dados.observacoes_gerais || "").trim() || null
     };
 
+    if(payload.cartao_sus) {
+      let q=window.sb.from(TABELAS_DB.pacientes).select("id").eq("cartao_sus",payload.cartao_sus);
+      if(dados.id) q=q.neq("id",dados.id);
+      const {data,error}=await q.limit(1);
+      if(error) throw new Error("Não foi possível verificar duplicidade do Cartão SUS.");
+      if(data?.length) throw new Error("Este Cartão SUS já está cadastrado. Pesquise e selecione o paciente existente.");
+    }
     let resultado;
 
     if (dados.id) {
@@ -90,7 +94,7 @@ const PacientesService = {
 
       if (error) {
         console.error("Erro ao cadastrar paciente:", error.message);
-        throw new Error("Não foi possível cadastrar o paciente.");
+        throw new Error(error.code==="23505" ? "Cartão SUS já cadastrado. Selecione o registro existente." : "Não foi possível cadastrar o paciente.");
       }
       resultado = data;
     }

@@ -6,13 +6,14 @@
   <title>Ambulatório Azul • Estomaterapia — Hospital Getúlio Vargas (HGV)</title>
   <link rel="stylesheet" href="css/estilo.css" />
   <link rel="stylesheet" href="css/impressao.css" />
+  <link rel="icon" href="assets/simbolo-ambulatorio.svg" />
 </head>
 <body>
   <header class="topbar">
-    <div class="topbar-titulo">
+    <div class="topbar-titulo brand"><img src="assets/simbolo-ambulatorio.svg" alt="" width="48" height="48"><div>
       <h1>Estomaterapia — Ambulatório Azul</h1>
       <p>Hospital Getúlio Vargas (HGV) • Teresina - PI</p>
-    </div>
+    </div></div>
 
     <div class="topbar-acoes">
       <span id="badge-profissional" class="badge-profissional">Carregando profissional...</span>
@@ -22,7 +23,11 @@
     </div>
   </header>
 
-  <main class="container">
+  <main class="container" id="painel-principal" hidden>
+    <section class="dashboard-hero no-print">
+      <div><p>Setor de Curativos · Estomaterapia</p><h2>Painel de atendimento</h2><p>Cadastro, prontuário e acompanhamento de pacientes.</p></div>
+      <a class="btn btn-hero" href="#catalogo-pacientes">Abrir catálogo</a>
+    </section>
     <div id="alerta-global" class="alerta" role="alert"></div>
 
     <!-- Painel colapsável de cadastro/edição do perfil do enfermeiro (COREN) -->
@@ -49,9 +54,9 @@
       </form>
     </section>
 
-    <!-- Busca de paciente por nome ou Cartão SUS -->
-    <section class="card no-print">
-      <h2 class="card-titulo">Buscar Paciente (Nome ou Cartão SUS)</h2>
+    <!-- Catálogo de pacientes -->
+    <section class="card no-print" id="catalogo-pacientes">
+      <div class="section-heading"><div><h2 class="card-titulo">Catálogo de pacientes</h2><p class="muted">Selecione um cadastro existente ou registre um novo paciente.</p></div><button type="button" id="btn-novo-paciente" class="btn btn-primario">+ Novo paciente</button></div>
       <div class="grid">
         <div class="campo col-8">
           <label for="campo-busca-paciente">Digite o nome completo/parcial ou o número do Cartão SUS</label>
@@ -60,19 +65,21 @@
         <div class="campo col-4" style="justify-content: flex-end;">
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button type="button" id="btn-buscar-paciente" class="btn btn-primario">Buscar</button>
-            <button type="button" id="btn-novo-paciente" class="btn btn-secundario">Novo Paciente</button>
+            <button type="button" id="btn-ver-todos" class="btn btn-secundario">Todos</button>
           </div>
         </div>
       </div>
 
-      <div id="resultados-busca" class="resultados-busca"></div>
+      <div id="catalogo-status" role="status" class="muted" aria-live="polite"></div>
+      <div id="resultados-busca" class="resultados-busca ativo" aria-busy="false"></div>
+      <div class="catalogo-paginacao"><button type="button" id="btn-pagina-anterior" class="btn btn-secundario" disabled>Anterior</button><span id="catalogo-pagina">Página 1</span><button type="button" id="btn-pagina-proxima" class="btn btn-secundario" disabled>Próxima</button></div>
       <p id="paciente-selecionado-resumo" style="margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--azul-escuro);">
         Novo cadastro de paciente (ainda não salvo)
       </p>
     </section>
 
     <!-- Cadastro / Edição de Dados de Identificação do Paciente -->
-    <section class="card">
+    <section class="card" id="identificacao-paciente">
       <h2 class="card-titulo">Identificação do Paciente</h2>
       <form id="form-paciente">
         <input type="hidden" data-paciente-campo="id" id="pac-id" />
@@ -189,6 +196,13 @@
       </form>
     </section>
 
+    <section class="card no-print" id="historico-atendimentos">
+      <div class="section-heading"><div><h2 class="card-titulo">Histórico de atendimentos</h2><p class="muted" id="atendimentos-status" role="status">Selecione um paciente para consultar as fichas salvas.</p></div></div>
+      <div class="atendimento-acoes"><button type="button" id="btn-novo-historico" class="btn btn-secundario" disabled>+ Novo histórico</button><button type="button" id="btn-novo-curativo" class="btn btn-primario" disabled>+ Novo curativo</button></div>
+      <div id="lista-atendimentos"></div>
+      <div class="catalogo-paginacao"><button type="button" id="btn-atend-prev" class="btn btn-secundario" disabled>Anterior</button><span id="atend-pagina">Página 1</span><button type="button" id="btn-atend-next" class="btn btn-secundario" disabled>Próxima</button></div>
+    </section>
+    <div id="estado-ficha" class="estado-ficha no-print" role="status">Selecione ou cadastre um paciente antes de preencher uma ficha.</div>
     <!-- Abas de seleção das duas fichas -->
     <div class="abas no-print" role="tablist">
       <button type="button" class="aba-btn ativa" data-ficha="historico" role="tab" aria-selected="true">
@@ -801,7 +815,7 @@
         </div>
       </form>
     </section>
-  <section id="controle-consumo" class="card no-print"><h2>Controle de consumo de materiais</h2><p>Totais das fichas salvas no período. Informe quantidade e unidade na ficha (ex.: 2 pacotes, 100 mL). Não representa saldo de estoque.</p><div class="grid"><div class="campo col-6"><label for="consumo-inicio">De</label><input type="date" id="consumo-inicio"></div><div class="campo col-6"><label for="consumo-fim">Até</label><input type="date" id="consumo-fim"></div></div><button type="button" class="btn btn-primario" id="consumo-consultar">Consultar consumo</button><p role="status" aria-live="polite"></p><div style="overflow-x:auto"><table class="tabela-ficha"><thead><tr><th>Material / cobertura</th><th>Unidade</th><th>Quantidade</th><th>Registros</th></tr></thead><tbody></tbody></table></div></section></main>
+  <section id="controle-consumo" class="card no-print"><h2>Controle de consumo de materiais</h2><p>Totais das fichas salvas no período. Informe quantidade e unidade na ficha (ex.: 2 pacotes, 100 mL). Não representa saldo de estoque.</p><div class="grid"><div class="campo col-6"><label for="consumo-inicio">De</label><input type="date" id="consumo-inicio"></div><div class="campo col-6"><label for="consumo-fim">Até</label><input type="date" id="consumo-fim"></div></div><div class="atendimento-acoes"><button type="button" class="btn btn-primario" id="consumo-consultar">Consultar consumo</button><button type="button" class="btn btn-secundario" id="consumo-exportar" disabled>Baixar planilha (CSV)</button><button type="button" class="btn btn-secundario" id="consumo-detalhar" disabled>Baixar por atendimento (CSV)</button></div><p role="status" aria-live="polite"></p><div style="overflow-x:auto"><table class="tabela-ficha"><thead><tr><th>Grupo</th><th>Material / cobertura</th><th>Unidade</th><th>Quantidade</th><th>Registros</th></tr></thead><tbody></tbody></table></div></section></main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
@@ -812,192 +826,8 @@
   <script src="js/ficha-historico.js"></script>
   <script src="js/ficha-curativo.js"></script>
   <script src="js/impressao.js"></script>
-  <script>
-    (async function inicializarPainel() {
-      const usuario = await AuthService.exigirAutenticacaoNoPainel();
-      if (!usuario) return;
-
-      const alertaGlobal = document.getElementById("alerta-global");
-      function mostrarAlerta(msg, tipo = "sucesso") {
-        alertaGlobal.textContent = msg;
-        alertaGlobal.className = `alerta ativo alerta-${tipo}`;
-      }
-
-      // Inicializa assinaturas e datas padrão
-      AssinaturaService.registrarCanvas("hist", "canvas-assinatura-hist");
-      AssinaturaService.registrarCanvas("cur", "canvas-assinatura-cur");
-      FichaHistoricoService.limparFormulario(true);
-      FichaCurativoService.limparFormulario(true);
-
-      // Carrega perfil do profissional (nome e COREN)
-      try {
-        const perfil = await PerfilProfissionalService.buscarPerfil(usuario.id);
-        if (perfil) {
-          PerfilProfissionalService.aplicarNaInterface(perfil);
-        } else {
-          document.getElementById("painel-perfil").classList.remove("oculto");
-          mostrarAlerta("Complete seu nome e COREN no painel de Perfil antes de salvar as fichas.", "aviso");
-        }
-      } catch (erro) {
-        mostrarAlerta(erro.message, "erro");
-      }
-
-      // Botões do topo
-      document.getElementById("btn-toggle-perfil").addEventListener("click", () => {
-        document.getElementById("painel-perfil").classList.toggle("oculto");
-      });
-
-      document.getElementById("btn-sair").addEventListener("click", () => {
-        AuthService.sair();
-      });
-
-      document.getElementById("btn-imprimir-topo").addEventListener("click", () => {
-        ImpressaoService.prepararEImprimir();
-      });
-
-      // Salvar perfil do enfermeiro
-      document.getElementById("form-perfil-profissional").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        try {
-          await PerfilProfissionalService.salvarPerfil({
-            userId: usuario.id,
-            email: usuario.email,
-            nomeCompleto: document.getElementById("perfil-nome").value,
-            coren: document.getElementById("perfil-coren").value,
-            cargo: document.getElementById("perfil-cargo").value
-          });
-          mostrarAlerta("Perfil do profissional atualizado com sucesso.", "sucesso");
-        } catch (erro) {
-          mostrarAlerta(erro.message, "erro");
-        }
-      });
-
-      // Busca de pacientes por nome ou Cartão SUS
-      const campoBusca = document.getElementById("campo-busca-paciente");
-      const boxResultados = document.getElementById("resultados-busca");
-
-      async function executarBusca() {
-        const termo = campoBusca.value.trim();
-        if (!termo) {
-          boxResultados.className = "resultados-busca";
-          boxResultados.innerHTML = "";
-          return;
-        }
-
-        try {
-          const lista = await PacientesService.buscarPacientes(termo);
-          boxResultados.innerHTML = "";
-          boxResultados.className = "resultados-busca ativo";
-
-          if (!lista.length) {
-            const vazio=document.createElement("div"); vazio.className="resultado-item"; vazio.textContent="Nenhum paciente encontrado."; boxResultados.appendChild(vazio);
-            return;
-          }
-
-          lista.forEach((pac) => {
-            const item = document.createElement("div");
-            item.className = "resultado-item";
-            const info=document.createElement("div"); const nome=document.createElement("strong"); nome.textContent=pac.nome_completo; const detalhe=document.createElement("span"); detalhe.textContent="SUS: "+(pac.cartao_sus||"Não informado")+" • Nasc.: "+(pac.data_nascimento||"—"); info.append(nome,document.createElement("br"),detalhe); const selecionar=document.createElement("button"); selecionar.type="button"; selecionar.className="btn btn-secundario"; selecionar.textContent="Selecionar"; item.append(info,selecionar);
-            selecionar.addEventListener("click", async () => {
-              PacientesService.selecionarPaciente(pac);
-              boxResultados.className = "resultados-busca";
-              await FichaHistoricoService.carregarUltimoHistoricoDoPaciente(pac.id);
-              await FichaCurativoService.carregarUltimaFichaDoPaciente(pac.id);
-              mostrarAlerta(`Paciente "${pac.nome_completo}" carregado.`, "sucesso");
-            });
-            boxResultados.appendChild(item);
-          });
-        } catch (erro) {
-          mostrarAlerta(erro.message, "erro");
-        }
-      }
-
-      document.getElementById("btn-buscar-paciente").addEventListener("click", executarBusca);
-      campoBusca.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          executarBusca();
-        }
-      });
-
-      document.getElementById("btn-novo-paciente").addEventListener("click", () => {
-        PacientesService.novoPaciente();
-        FichaHistoricoService.limparFormulario(true);
-        FichaCurativoService.limparFormulario(true);
-      });
-
-      // Salvar / editar paciente
-      document.getElementById("form-paciente").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        try {
-          const dados = {
-            id: document.getElementById("pac-id").value,
-            nome_completo: document.getElementById("pac-nome").value,
-            nome_mae: document.getElementById("pac-mae").value,
-            cartao_sus: document.getElementById("pac-sus").value,
-            data_nascimento: document.getElementById("pac-dn").value,
-            sexo: document.getElementById("pac-sexo").value,
-            raca: document.getElementById("pac-raca").value,
-            escolaridade: document.getElementById("pac-escolaridade").value,
-            ocupacao_atual: document.getElementById("pac-ocupacao").value,
-            telefone: document.getElementById("pac-telefone").value,
-            endereco: document.getElementById("pac-endereco").value,
-            cidade: document.getElementById("pac-cidade").value,
-            estado: document.getElementById("pac-estado").value,
-            renda_familiar: document.getElementById("pac-renda").value,
-            procedencia: document.getElementById("pac-procedencia").value,
-            situacao_conjugal: document.getElementById("pac-conjugal").value
-          };
-          const salvo = await PacientesService.salvarPaciente(dados, usuario.id);
-          mostrarAlerta(`Dados de "${salvo.nome_completo}" salvos com sucesso.`, "sucesso");
-        } catch (erro) {
-          mostrarAlerta(erro.message, "erro");
-        }
-      });
-
-      // Troca de abas
-      document.querySelectorAll(".aba-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          ImpressaoService.definirFichaAtiva(btn.getAttribute("data-ficha"));
-        });
-      });
-
-      // Cálculo automático de IMC na Ficha 1
-      document.getElementById("hist-peso").addEventListener("input", () => FichaHistoricoService.atualizarImcNaTela());
-      document.getElementById("hist-altura").addEventListener("input", () => FichaHistoricoService.atualizarImcNaTela());
-
-      // Assinaturas: limpar e salvar Ficha 1
-      document.getElementById("btn-limpar-ass-hist").addEventListener("click", () => AssinaturaService.limpar("hist"));
-      document.getElementById("btn-nova-ficha-hist").addEventListener("click", () => FichaHistoricoService.limparFormulario(true));
-      document.getElementById("btn-imprimir-hist").addEventListener("click", () => ImpressaoService.prepararEImprimir("historico"));
-
-      document.getElementById("form-ficha-historico").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        try {
-          const pacId = PacientesService.pacienteSelecionado ? PacientesService.pacienteSelecionado.id : document.getElementById("pac-id").value;
-          await FichaHistoricoService.salvarFicha(pacId, usuario.id, PerfilProfissionalService.perfilAtual);
-          mostrarAlerta("Histórico de Enfermagem salvo com sucesso.", "sucesso");
-        } catch (erro) {
-          mostrarAlerta(erro.message, "erro");
-        }
-      });
-
-      // Assinaturas: limpar e salvar Ficha 2
-      document.getElementById("btn-limpar-ass-cur").addEventListener("click", () => AssinaturaService.limpar("cur"));
-      document.getElementById("btn-nova-ficha-cur").addEventListener("click", () => FichaCurativoService.limparFormulario(true));
-      document.getElementById("btn-imprimir-cur").addEventListener("click", () => ImpressaoService.prepararEImprimir("curativo"));
-
-      document.getElementById("form-ficha-curativo").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        try {
-          const pacId = PacientesService.pacienteSelecionado ? PacientesService.pacienteSelecionado.id : document.getElementById("pac-id").value;
-          await FichaCurativoService.salvarFicha(pacId, usuario.id, PerfilProfissionalService.perfilAtual);
-          mostrarAlerta("Ficha de Avaliação e Faturamento de Curativo salva com sucesso.", "sucesso");
-        } catch (erro) {
-          mostrarAlerta(erro.message, "erro");
-        }
-      });
-    })().catch(() => { const alerta=document.getElementById("alerta-global"); if(alerta){alerta.textContent="Não foi possível inicializar o painel. Verifique a conexão e recarregue a página.";alerta.className="alerta ativo alerta-erro";} });
-  </script>
-<script src="js/consumo.js?rev=1"></script></body>
+  <script src="js/painel.js"></script>
+<script src="js/consumo.js?rev=2"></script>
+  <p id="falha-acesso" class="falha-acesso" role="alert" hidden></p>
+</body>
 </html>

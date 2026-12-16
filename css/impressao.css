@@ -1,73 +1,38 @@
+#documento-impressao {display:none}
 @media print {
-  @page {
-    size: A4 portrait;
-    margin: 10mm;
-  }
-
-  body {
-    background: #ffffff !important;
-    color: #000000 !important;
-    font-size: 11px !important;
-    line-height: 1.3 !important;
-  }
-
-  /* Esconde elementos de navegação, busca e botões */
-  .topbar,
-  .no-print,
-  .abas,
-  .barra-acoes,
-  .btn,
-  .resultados-busca,
-  .alerta {
-    display: none !important;
-  }
-
-  .container {
-    max-width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-
-  .card,
-  .secao-ficha,
-  .box-assinatura {
-    border: 1px solid #000000 !important;
-    box-shadow: none !important;
-    background: #ffffff !important;
-    margin-bottom: 10px !important;
-    padding: 10px !important;
-    break-inside: avoid;
-  }
-
-  /* Exibe apenas a ficha ativa */
-  .ficha-painel:not(.ativa) {
-    display: none !important;
-  }
-
-  .ficha-painel.ativa {
-    display: block !important;
-  }
-
-  .campo input,
-  .campo select,
-  .campo textarea,
-  .tabela-ficha input {
-    border: none !important;
-    border-bottom: 1px solid #444444 !important;
-    border-radius: 0 !important;
-    padding: 2px 4px !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    font-size: 11px !important;
-  }
-
-  .campo textarea {
-    border: 1px solid #444444 !important;
-    min-height: 48px !important;
-  }
-
-  .canvas-assinatura {
-    border: 1px solid #000000 !important;
-    height: 95px !important;
-  }
+ @page {size:A4 portrait;margin:12mm 11mm}
+ *{box-shadow:none!important;text-shadow:none!important}
+ html,body{background:#fff!important;color:#101820!important;margin:0!important;font:10pt/1.32 Arial,Helvetica,sans-serif!important}
+ body > :not(#documento-impressao){display:none!important}
+ #documento-impressao{display:block!important;width:100%;margin:0}
+ .timbre{display:flex;align-items:center;gap:12px;border-bottom:2px solid #174a7e;padding:0 0 10px;margin-bottom:12px;color:#123654;break-inside:avoid}
+ .timbre img{width:140px;height:auto;object-fit:contain;flex-shrink:0}
+ .timbre div{display:flex;flex-direction:column;font-size:9pt}
+ .timbre strong{font-size:11pt}
+ .titulo-impresso{font-size:14pt;line-height:1.22;text-align:center;margin:12px 0 13px;color:#123654;break-after:avoid}
+ #documento-impressao .card-titulo,#documento-impressao h3{font-size:10pt;color:#123654;border-bottom:1px solid #9aa9b5;padding:3px 0;margin:0 0 8px;break-after:avoid}
+ #documento-impressao .secao-ficha,#documento-impressao .identificacao-impressa{padding:8px 10px;margin:0 0 10px;border:1px solid #abb7c3;border-radius:4px;background:white;break-inside:auto}
+ #documento-impressao .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:7px 10px}
+ #documento-impressao .col-2{grid-column:span 2} #documento-impressao .col-3{grid-column:span 3}
+ #documento-impressao .col-4{grid-column:span 4} #documento-impressao .col-5{grid-column:span 5}
+ #documento-impressao .col-6{grid-column:span 6} #documento-impressao .col-8{grid-column:span 8}
+ #documento-impressao .col-12{grid-column:span 12}
+ #documento-impressao .campo{min-width:0;break-inside:avoid;gap:2px}
+ #documento-impressao .campo label{font-size:8.4pt;color:#35495b}
+ #documento-impressao .valor-impresso{display:block;color:#111;font-size:9.5pt;line-height:1.28;white-space:pre-wrap;overflow-wrap:anywhere;min-height:14px;border-bottom:1px solid #d0d9e0;padding:2px 0}
+ #documento-impressao .marca-impresso{font-size:10pt;line-height:1.1}
+ #documento-impressao .opcoes-grupo{gap:4px 10px}
+ #documento-impressao .opcao-item{font-size:9pt;break-inside:avoid}
+ #documento-impressao .tabela-ficha{width:100%;font-size:8pt;table-layout:auto;border-collapse:collapse}
+ #documento-impressao .tabela-ficha th,#documento-impressao .tabela-ficha td{padding:3px 4px;border:1px solid #8c9caa;vertical-align:top;word-break:break-word}
+ #documento-impressao .tabela-ficha .valor-impresso{font-size:8pt;border:0;min-height:0}
+ #documento-impressao thead{display:table-header-group} #documento-impressao tr{break-inside:avoid}
+ #documento-impressao [style*="overflow"]{overflow:visible!important}
+ #documento-impressao .box-assinatura{border:0;padding:6px 0;margin:0;break-inside:avoid}
+ #documento-impressao .box-assinatura img{display:block!important;max-height:65px!important;max-width:100%;object-fit:contain;margin:auto}
+ #documento-impressao .linha-assinatura-impressao{font-size:9pt;margin:24px auto 0;max-width:330px}
+ .assinatura-paciente{break-inside:avoid;text-align:center;padding-top:25px;font-size:9pt}
+ .linha-paciente{width:75%;height:15mm;border-bottom:1px solid black;margin:auto auto 5px}
+ .assinatura-paciente p{margin:5px 0}
 }
+@media print {#documento-impressao .tabela-ficha{min-width:0!important}#documento-impressao .secao-ficha{overflow:visible!important}}

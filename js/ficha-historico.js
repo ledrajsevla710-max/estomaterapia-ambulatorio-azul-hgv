@@ -65,7 +65,7 @@ const FichaHistoricoService = {
       id: this.fichaAtualId || undefined,
       paciente_id: pacienteId,
       profissional_id: profissionalId,
-      data_admissao: getVal("hist-data-admissao") || new Date().toISOString().slice(0, 10),
+      data_admissao: getVal("hist-data-admissao") || dataLocal(),
       hora_admissao: getVal("hist-hora-admissao") || null,
 
       estado_mental: getVal("hist-estado-mental") || null,
@@ -139,14 +139,94 @@ const FichaHistoricoService = {
     let resposta;
 
     if (dados.id) {
+      if (this.pacienteAtualId !== pacienteId || this.profissionalAtualId !== userId) throw new Error("Este registro pertence a outro paciente ou profissional. Inicie um novo atendimento.");
       const { id, ...atualizacao } = dados;
       const { data, error } = await window.sb
         .from(TABELAS_DB.historico)
         .update(atualizacao)
         .eq("id", id)
+        .eq("paciente_id", pacienteId)
+        .eq("profissional_id", userId)
         .select()
         .single();
 
       if (error) {
         console.error("Erro ao atualizar histórico:", error.message);
         throw new Error("Não foi possível atualizar o Histórico de Enfermagem.");
+      }
+      resposta = data;
+    } else {
+      const { id, ...novo } = dados;
+      const { data, error } = await window.sb.from(TABELAS_DB.historico)
+        .insert(novo).select().single();
+      if (error) throw new Error("Não foi possível salvar o Histórico de Enfermagem.");
+      resposta = data;
+    }
+    this.fichaAtualId = resposta.id;
+    this.pacienteAtualId = resposta.paciente_id;
+    this.profissionalAtualId = resposta.profissional_id;
+    return resposta;
+  },
+
+  async carregarUltimoHistoricoDoPaciente(pacienteId) {
+    if (!pacienteId) return null;
+    const {data,error} = await window.sb.from(TABELAS_DB.historico).select("*")
+      .eq("paciente_id", pacienteId).order("data_admissao",{ascending:false})
+      .order("created_at",{ascending:false}).limit(1).maybeSingle();
+    if (error) throw new Error("Não foi possível carregar o histórico.");
+    if (data) this.preencherFormulario(data);
+    else this.limparFormulario();
+    return data;
+  },
+
+  preencherFormulario(ficha) {
+    this.limparFormulario(false);
+    this.fichaAtualId = ficha.id;
+    this.pacienteAtualId = ficha.paciente_id;
+    this.profissionalAtualId = ficha.profissional_id;
+    const campos = {
+      "data-admissao":"data_admissao", "hora-admissao":"hora_admissao",
+      "estado-mental":"estado_mental", "outras-doencas":"outras_doencas",
+      "medicacoes-uso":"medicacoes_uso", "medicacoes-descricao":"medicacoes_descricao",
+      "alergia":"alergia", "alergia-descricao":"alergia_descricao",
+      "estado-nutricional":"estado_nutricional","hidratacao":"hidratacao","higiene":"higiene","mobilidade":"mobilidade",
+      "plegia":"plegia_deficit_motor","plegia-descricao":"plegia_descricao",
+      "edema-mmii":"edema_mmii","edema-descricao":"edema_descricao","antecedentes-familiares":"antecedentes_familiares",
+      "peso":"peso","altura":"altura","imc":"imc","classificacao-imc":"classificacao_imc",
+      "pa":"pa","fc":"fc","fr":"fr","temperatura":"temperatura","glicemia":"glicemia_capilar",
+      "exames-anteriores":"exames_anteriores","exames-solicitados":"exames_solicitados",
+      "perilesao-preservada":"perilesao_preservada","perilesao-detalhes":"perilesao_detalhes",
+      "dor":"dor","infeccao":"infeccao","bordas":"bordas","perilesao-avaliacao":"perilesao_avaliacao","cultura":"cultura",
+      "desbridamento-anterior":"desbridamento_anterior","tratamento-anterior":"tratamento_anterior",
+      "realizado-por":"realizado_por","tempo-trat-anterior":"tempo_tratamento_anterior",
+      "freq-anterior":"frequencia_anterior","tratamento-atual":"tratamento_atual","freq-atual":"frequencia_atual",
+      "tempo-ferida":"tempo_ferida","numero-feridas":"numero_feridas","recebe-material-esf":"recebe_material_esf",
+      "observacoes":"observacoes","profissional-nome":"profissional_nome","profissional-coren":"profissional_coren"
+    };
+    Object.entries(campos).forEach(([id,chave])=>{
+      const el=document.getElementById("hist-"+id);
+      if (!el) return;
+      const valor=ficha[chave];
+      if(el.type==="checkbox") el.checked=valor===true;
+      else if(chave==="perilesao_preservada") el.value=valor==null?"":valor?"sim":"nao";
+      else el.value=valor??"";
+    });
+    const grupos={doencas:"doencas_preexistentes",drogas:"drogas",incontinencia:"incontinencia",
+      tecido:"tecido",localizacao:"localizacao_ferida",etiologia:"etiologia_ferida"};
+    for(const [nome,chave] of Object.entries(grupos)) this.marcarValores('input[name="hist_'+nome+'"]',ficha[chave]);
+    window.AssinaturaService?.carregarImagem("hist",ficha.assinatura_data_url || null);
+  },
+
+  limparFormulario() {
+    this.fichaAtualId=null; this.pacienteAtualId=null; this.profissionalAtualId=null;
+    document.getElementById("form-ficha-historico")?.reset();
+    const data=document.getElementById("hist-data-admissao");
+    if(data) data.value=dataLocal();
+    const cls=document.getElementById("hist-classificacao-imc"); 
+    if(cls) delete cls.dataset.editadoManualmente;
+    const perfil=window.PerfilProfissionalService?.perfilAtual;
+    if(perfil) window.PerfilProfissionalService.aplicarNaInterface(perfil);
+    window.AssinaturaService?.limpar("hist");
+  }
+};
+window.FichaHistoricoService=FichaHistoricoService;

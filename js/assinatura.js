@@ -17,6 +17,7 @@ const AssinaturaService = {
       canvas,
       ctx,
       desenhando: false,
+      geracao: 0,
       temAssinatura: false,
       ultimoX: 0,
       ultimoY: 0
@@ -39,9 +40,10 @@ const AssinaturaService = {
       ctx.strokeStyle = "#0f172a";
 
       if (imagemAnterior) {
+        const geracao=estado.geracao;
         const img = new Image();
         img.onload = () => {
-          ctx.drawImage(img, 0, 0, largura, altura);
+          if(estado.geracao===geracao)ctx.drawImage(img, 0, 0, largura, altura);
         };
         img.src = imagemAnterior;
       }
@@ -67,6 +69,7 @@ const AssinaturaService = {
     const iniciarTraco = (evento) => {
       evento.preventDefault();
       const { x, y } = obterCoordenadas(evento);
+      estado.geracao++;
       estado.desenhando = true;
       estado.ultimoX = x;
       estado.ultimoY = y;
@@ -97,9 +100,7 @@ const AssinaturaService = {
     canvas.addEventListener("pointermove", moverTraco);
     window.addEventListener("pointerup", encerrarTraco);
 
-    canvas.addEventListener("touchstart", iniciarTraco, { passive: false });
-    canvas.addEventListener("touchmove", moverTraco, { passive: false });
-    window.addEventListener("touchend", encerrarTraco, { passive: false });
+    canvas.addEventListener("pointercancel", encerrarTraco);
 
     this.instancias[chave] = estado;
     return estado;
@@ -111,6 +112,7 @@ const AssinaturaService = {
 
     const rect = estado.canvas.getBoundingClientRect();
     estado.ctx.clearRect(0, 0, rect.width || estado.canvas.width, rect.height || estado.canvas.height);
+    estado.geracao++;
     estado.temAssinatura = false;
     this.sincronizarPreviewImpressao(chave);
   },
@@ -126,8 +128,11 @@ const AssinaturaService = {
     const largura = rect.width > 0 ? rect.width : 520;
     const altura = rect.height > 0 ? rect.height : 130;
 
+    if(!/^data:image\/(png|jpeg|webp);base64,/i.test(dataUrl)) return;
+    const geracao=estado.geracao;
     const img = new Image();
     img.onload = () => {
+      if(estado.geracao!==geracao)return;
       estado.ctx.drawImage(img, 0, 0, largura, altura);
       estado.temAssinatura = true;
       this.sincronizarPreviewImpressao(chave);

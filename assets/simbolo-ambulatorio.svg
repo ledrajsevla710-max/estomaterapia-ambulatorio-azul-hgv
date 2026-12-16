@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-label="Símbolo provisório do Ambulatório Azul">
+ <rect width="80" height="80" rx="19" fill="#0c437d"/>
+ <path d="M40 8 59 27 40 46 21 27Z" fill="#d9efff"/>
+ <path d="m22 29 16 16-16 16L6 45Z" fill="#73c9ee"/>
+ <path d="m58 29 16 16-16 16-16-16Z" fill="#73c9ee"/>
+ <path d="M40 46 54 60 40 74 26 60Z" fill="#fff"/>
+ <path d="M40 18v18m-9-9h18" fill="none" stroke="#0c437d" stroke-width="5" stroke-linecap="round"/>
+</svg>
