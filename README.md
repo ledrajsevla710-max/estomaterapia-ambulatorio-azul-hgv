@@ -38,6 +38,16 @@ estomaterapia-ambulatorio-azul-hgv/
 
 ```
 
+## Atualização — impressão colorida das duas fichas (16/12/2026)
+
+- Ficha de avaliação e faturamento: A4 vertical; consumo e coberturas lado a lado, três colunas de mensuração de feridas, avaliação de enfermagem e assinaturas.
+- Histórico de enfermagem: A4 horizontal; identificação e dados clínicos à esquerda; avaliação, história da ferida e mapa anatômico à direita.
+- Timbre com as imagens coloridas do Governo do Piauí e HGV fornecidas pelo idealizador, cabeçalhos azuis, detalhes em verde e fundo branco. As marcas e o formato devem passar por validação institucional antes de uso oficial.
+- Mapa esquemático de corpo anterior/posterior e dorso/planta dos pés direito/esquerdo, para marcação manual no papel. Não inclui imagens de pacientes nem registra marcações digitais.
+- A impressão usa os valores informados na ficha, mantém os materiais existentes e preserva textos longos (podem ocupar páginas adicionais). Selecione papel A4 e impressão em cores; ative gráficos de fundo se necessário.
+- [Prévia das fichas com dados fictícios](https://ledrajsevla710-max.github.io/estomaterapia-ambulatorio-azul-hgv/demonstracao-impressao.html), sem autenticação, gravação ou conexão com o banco.
+- Testes de regressão: `node --test tests/impressao-colorida.test.cjs`. Esta revisão não modifica tabelas, cadastro, autorização, controle de materiais ou a ativação de fotografias clínicas.
+
 ## Nova versão — catálogo, impressão e planilhas
 - Página de entrada responsiva com fotografia da fachada fornecida para o projeto, timbre SESAPI e símbolo provisório do setor.
 - Catálogo paginado; pesquisa por nome ou Cartão SUS; identificação cadastrada uma única vez. O identificador do paciente é usado em ambas as fichas.

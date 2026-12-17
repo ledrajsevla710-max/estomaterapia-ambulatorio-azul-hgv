@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 242" role="img" aria-labelledby="t d">
+ <title id="t">Mapas esquemáticos do corpo e dos pés</title>
+ <desc id="d">Corpo em vista anterior e posterior, dorso e planta de ambos os pés para marcação manual no impresso.</desc>
+ <defs>
+  <g id="corpo" fill="#f1f7fc" stroke="#285d87" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+   <ellipse cx="50" cy="20" rx="14" ry="17"/>
+   <path d="M42 36 L41 42 Q31 44 24 49 Q17 54 14 67 L5 104 Q1 115 5 120 Q8 123 12 117 L23 89 L29 69 L29 99 Q27 114 30 128 L34 153 L33 184 Q32 193 26 199 Q23 203 29 205 L42 205 Q47 202 47 194 L50 147 L53 194 Q53 202 58 205 L71 205 Q77 203 74 199 Q68 193 67 184 L66 153 L70 128 Q73 114 71 99 L71 69 L77 89 L88 117 Q92 123 95 120 Q99 115 95 104 L86 67 Q83 54 76 49 Q69 44 59 42 L58 36"/>
+   <path d="M31 99 Q50 104 69 99 M30 128 Q50 132 70 128 M35 153 L47 153 M53 153 L65 153" fill="none" stroke="#83a9c8" stroke-width="1.1" stroke-dasharray="3 3"/>
+  </g>
+  <g id="pe" fill="#f1f7fc" stroke="#285d87" stroke-width="1.8" stroke-linejoin="round">
+   <path d="M33 54 Q17 69 23 95 Q30 116 33 136 Q31 158 37 178 Q42 193 59 192 Q79 190 79 174 Q76 150 81 129 Q91 107 91 85 Q91 64 77 54 Q57 43 33 54Z"/>
+   <ellipse cx="76" cy="23" rx="13" ry="19"/><ellipse cx="55" cy="24" rx="9" ry="15"/><ellipse cx="37" cy="29" rx="8" ry="13"/><ellipse cx="24" cy="38" rx="7" ry="11"/><ellipse cx="14" cy="49" rx="6" ry="9"/>
+  </g>
+  <g id="dorso"><use href="#pe"/><path d="M38 64 Q52 89 51 127 M57 60 Q67 85 62 126 M76 64 Q80 91 70 133" fill="none" stroke="#83a9c8" stroke-width="1.2"/></g>
+  <g id="planta"><use href="#pe"/><path d="M31 71 Q55 83 83 70 M42 151 Q57 140 76 151 M37 97 Q48 112 43 137" fill="none" stroke="#83a9c8" stroke-width="1.2" stroke-dasharray="4 3"/></g>
+ </defs>
+ <g font-family="Arial,Helvetica,sans-serif" fill="#123e61" text-anchor="middle" font-weight="bold">
+  <g transform="translate(10 3)"><use href="#corpo"/><path d="M42 22 Q50 25 58 22 M39 57 Q50 64 61 57 M50 72V98" fill="none" stroke="#83a9c8" stroke-width="1.2"/><text x="50" y="224" font-size="15">Anterior</text><text x="14" y="16" font-size="12">D</text><text x="86" y="16" font-size="12">E</text></g>
+  <g transform="translate(130 3)"><use href="#corpo"/><path d="M32 61 Q42 66 45 80 M68 61 Q58 66 55 80 M50 48V99" fill="none" stroke="#83a9c8" stroke-width="1.2"/><text x="50" y="224" font-size="15">Posterior</text><text x="14" y="16" font-size="12">E</text><text x="86" y="16" font-size="12">D</text></g>
+  <path d="M244 14V211" stroke="#d0e1ee" stroke-width="1.4"/>
+  <g transform="translate(254 12)"><g transform="translate(100 0) scale(-1 1)"><use href="#dorso"/></g><text x="50" y="215" font-size="14">Dorso D</text></g>
+  <g transform="translate(369 12)"><use href="#dorso"/><text x="50" y="215" font-size="14">Dorso E</text></g>
+  <g transform="translate(484 12)"><use href="#planta"/><text x="50" y="215" font-size="14">Planta D</text></g>
+  <g transform="translate(599 12)"><g transform="translate(100 0) scale(-1 1)"><use href="#planta"/></g><text x="50" y="215" font-size="14">Planta E</text></g>
+ </g>
+</svg>
