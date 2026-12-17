@@ -5,7 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Curativo Azul • Acesso profissional — HGV</title>
   <link rel="stylesheet" href="css/estilo.css" />
-  <link rel="icon" href="assets/simbolo-ambulatorio.svg" />
+  <meta name="theme-color" content="#103457" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Curativo Azul" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/icone-curativo-192.png" />
+  <link rel="icon" type="image/png" href="assets/icone-curativo-192.png" />
+  <link rel="stylesheet" href="css/instalacao.css?v=1" />
+  <script defer src="js/instalacao.js?v=1"></script>
 </head>
 <body class="login-page">
   <header class="topbar">
@@ -15,6 +23,17 @@
     </div></div>
     <span class="topbar-unidade">Setor de Curativos • Teresina, PI</span>
   </header>
+
+  <section class="app-install no-print" id="app-install" aria-label="Instalar Curativo Azul">
+    <div class="app-install-conteudo">
+      <img src="assets/icone-curativo-192.png" width="52" height="52" alt="" class="app-install-icone" />
+      <div class="app-install-texto"><strong>Curativo Azul no seu celular</strong><span>Instale gratuitamente e acesse pela tela inicial.</span></div>
+      <button type="button" id="app-install-btn" class="app-install-botao" aria-expanded="false" aria-controls="app-install-ajuda">
+        <span aria-hidden="true">↓</span> Instalar aplicativo
+      </button>
+    </div>
+    <p id="app-install-ajuda" class="app-install-ajuda" aria-live="polite" hidden></p>
+  </section>
 
   <main class="login-wrapper">
     <section class="login-intro" aria-label="Apresentação do sistema">

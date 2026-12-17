@@ -1,0 +1,16 @@
+/* Instalação PWA isolada; sem interferir nas fichas e na impressão. */
+.app-install{background:#f0f7ff;color:#103457;border:1px solid #c8e1f4;border-radius:14px;margin:0 0 18px;padding:12px 16px;box-shadow:0 4px 14px #164b7810;}
+.login-page>.app-install{margin:0;border-radius:0;border:0;border-bottom:1px solid #c8e1f4;padding:12px max(18px,calc((100vw - 1280px)/2));}
+.app-install-conteudo{display:flex;align-items:center;gap:13px;}
+.app-install-icone{display:block;border-radius:12px;flex:none;border:1px solid #c8e1f4;}
+.app-install-texto{display:grid;gap:2px;flex:1;min-width:0;}
+.app-install-texto strong{font-size:16px;line-height:1.25;font-weight:750;}
+.app-install-texto span{font-size:13px;line-height:1.4;color:#345a79;}
+.app-install-botao{background:#115995;color:#fff;font:inherit;font-weight:750;border:0;border-radius:10px;padding:11px 16px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;}
+.app-install-botao span{font-size:22px;line-height:1;}
+.app-install-botao:hover{background:#103457;}
+.app-install-botao:focus-visible{outline:3px solid #2c91d2;outline-offset:3px;}
+.app-install-ajuda{font-size:13px;line-height:1.6;margin-top:10px;border-top:1px solid #c8e1f4;padding-top:10px;color:#103457;}
+.app-install[hidden],.app-install-ajuda[hidden]{display:none!important}
+@media(max-width:540px){.app-install-conteudo{flex-wrap:wrap;gap:9px}.app-install-icone{width:44px;height:44px}.app-install-texto strong{font-size:15px}.app-install-texto span{font-size:12px}.app-install-botao{width:100%;margin-top:3px;}.app-install{padding:11px 13px}}
+@media print{.app-install{display:none!important}}
