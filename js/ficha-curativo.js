@@ -6,6 +6,7 @@
 
 const FichaCurativoService = {
   fichaAtualId: null,
+  cicloAtual: 1,
   colunasMensuracao: ["local", "c", "l", "p", "area", "t", "i", "m", "b", "perilesao", "cobertura"],
 
   coletarMensuracao(numeroFerida) {
@@ -91,6 +92,7 @@ const FichaCurativoService = {
 
     if(this.pacienteAtualId && this.pacienteAtualId!==pacienteId) throw new Error("A ficha pertence a outro paciente. Selecione o cadastro correto.");
     const dados = this.coletarDadosFormulario(pacienteId, userId, perfilProfissional);
+    dados.ciclo_atendimento=this.cicloAtual || 1;
     let resposta;
 
     if (dados.id) {
@@ -107,7 +109,7 @@ const FichaCurativoService = {
 
       if (error) {
         console.error("Erro ao atualizar ficha de curativo:", error.message);
-        throw new Error("Não foi possível atualizar a Ficha de Avaliação e Faturamento de Curativo.");
+        throw new Error(error.code==="P0001"?"Atendimento encerrado ou desatualizado. Selecione o paciente novamente.":"Não foi possível atualizar a Ficha de Avaliação e Faturamento de Curativo.");
       }
       resposta = data;
     } else {
@@ -119,7 +121,7 @@ const FichaCurativoService = {
 
       if (error) {
         console.error("Erro ao salvar ficha de curativo:", error.message);
-        throw new Error("Não foi possível salvar a Ficha de Avaliação e Faturamento de Curativo.");
+        throw new Error(error.code==="P0001"?"Atendimento encerrado ou desatualizado. Selecione o paciente novamente.":"Não foi possível salvar a Ficha de Avaliação e Faturamento de Curativo.");
       }
       resposta = data;
     }
@@ -127,6 +129,7 @@ const FichaCurativoService = {
     this.fichaAtualId = resposta.id;
     this.pacienteAtualId = resposta.paciente_id;
     this.profissionalAtualId = resposta.profissional_id;
+    this.cicloAtual = resposta.ciclo_atendimento || 1;
     return resposta;
   },
 
@@ -158,6 +161,7 @@ const FichaCurativoService = {
     this.fichaAtualId = ficha.id || null;
     this.pacienteAtualId = ficha.paciente_id;
     this.profissionalAtualId = ficha.profissional_id;
+    this.cicloAtual = ficha.ciclo_atendimento || 1;
     const setVal = (id, val) => {
       const el = document.getElementById(id);
       if (el) el.value = val != null ? val : "";
@@ -188,6 +192,7 @@ const FichaCurativoService = {
     this.fichaAtualId = null;
     this.pacienteAtualId = null;
     this.profissionalAtualId = null;
+    this.cicloAtual = 1;
     const form = document.getElementById("form-ficha-curativo");
     if (form) {
       form.reset();
@@ -218,3 +223,4 @@ const FichaCurativoService = {
 };
 
 window.FichaCurativoService = FichaCurativoService;
+

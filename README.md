@@ -126,3 +126,11 @@ O projeto voltou a responder. As quatro tabelas existentes e as políticas foram
 - Ícone v2: coração azul com curativo adesivo e pequeno símbolo médico de cruz branca sobre fundo coral. A identidade e as demais funcionalidades foram preservadas.
 
 - Ícone v3: curativo ampliado atravessando o coração na diagonal, para maior legibilidade no celular.
+
+
+### Alta, readmissão e reincidência
+- Na administração, a aba **Pacientes · Alta e readmissão** permite pesquisar por nome/CNS e filtrar em atendimento, alta ou reincidências. A alta registra a decisão já tomada pelo profissional responsável; o sistema não determina alta clínica.
+- O cadastro e CNS são os mesmos na readmissão. O ciclo incrementa, a resposta Sim/Não para reincidência é registrada e apenas Sim aumenta o contador. O histórico de transições registra horário do servidor, conta administrativa, observação opcional e ciclo.
+- Por padrão os cadastros existentes são considerados em atendimento no ciclo 1; não foram inferidas altas ou reincidências anteriores. Regularizar a situação com a equipe assistencial.
+- As fichas de ciclos encerrados continuam disponíveis para consulta e impressão, mas são protegidas contra novas gravações ou edições. Novas fichas após readmissão são vinculadas ao ciclo atual.
+- Migração `sql/08_ciclos_atendimento.sql`: aplicada no Supabase com RLS, auditoria imutável pelas contas do aplicativo, verificação administrativa no banco e proteção contra transições concorrentes. Teste transacional com dados exclusivamente fictícios, revertido, verificou alta, readmissão com/sem reincidência, bloqueio de gravações diretas/fora do ciclo, preservação das fichas e acesso não autorizado. Testes locais: `node tests/admin-pacientes.test.cjs` e `node tests/painel-perfil.test.cjs`. Validar o fluxo publicado com dados sintéticos antes do uso institucional.

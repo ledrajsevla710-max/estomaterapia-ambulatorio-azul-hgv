@@ -14,7 +14,7 @@ const PacientesService = {
   async listarPacientes(termo="", pagina=0, tamanho=20) {
     const consulta=termo.trim();
     let query=window.sb.from(TABELAS_DB.pacientes)
-      .select("id,nome_completo,cartao_sus,data_nascimento",{count:"exact"})
+      .select("id,nome_completo,cartao_sus,data_nascimento,situacao_atendimento,ciclo_atendimento,reincidencias",{count:"exact"})
       .order("nome_completo",{ascending:true}).order("id")
       .range(pagina*tamanho,(pagina+1)*tamanho-1);
     const numeros=this.limparCartaoSus(consulta);
@@ -152,3 +152,4 @@ const PacientesService = {
 };
 
 window.PacientesService = PacientesService;
+

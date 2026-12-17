@@ -6,6 +6,7 @@
 
 const FichaHistoricoService = {
   fichaAtualId: null,
+  cicloAtual: 1,
 
   coletarValoresMarcados(seletor) {
     return Array.from(document.querySelectorAll(`${seletor}:checked`)).map((el) => el.value);
@@ -137,6 +138,7 @@ const FichaHistoricoService = {
 
     if(this.pacienteAtualId && this.pacienteAtualId!==pacienteId) throw new Error("A ficha pertence a outro paciente. Selecione o cadastro correto.");
     const dados = this.coletarDadosFormulario(pacienteId, userId, perfilProfissional);
+    dados.ciclo_atendimento=this.cicloAtual || 1;
     let resposta;
 
     if (dados.id) {
@@ -153,19 +155,20 @@ const FichaHistoricoService = {
 
       if (error) {
         console.error("Erro ao atualizar histórico:", error.message);
-        throw new Error("Não foi possível atualizar o Histórico de Enfermagem.");
+        throw new Error(error.code==="P0001"?"Atendimento encerrado ou desatualizado. Selecione o paciente novamente.":"Não foi possível atualizar o Histórico de Enfermagem.");
       }
       resposta = data;
     } else {
       const { id, ...novo } = dados;
       const { data, error } = await window.sb.from(TABELAS_DB.historico)
         .insert(novo).select().single();
-      if (error) throw new Error("Não foi possível salvar o Histórico de Enfermagem.");
+      if (error) throw new Error(error.code==="P0001"?"Atendimento encerrado ou desatualizado. Selecione o paciente novamente.":"Não foi possível salvar o Histórico de Enfermagem.");
       resposta = data;
     }
     this.fichaAtualId = resposta.id;
     this.pacienteAtualId = resposta.paciente_id;
     this.profissionalAtualId = resposta.profissional_id;
+    this.cicloAtual = resposta.ciclo_atendimento || 1;
     return resposta;
   },
 
@@ -185,6 +188,7 @@ const FichaHistoricoService = {
     this.fichaAtualId = ficha.id;
     this.pacienteAtualId = ficha.paciente_id;
     this.profissionalAtualId = ficha.profissional_id;
+    this.cicloAtual = ficha.ciclo_atendimento || 1;
     const campos = {
       "data-admissao":"data_admissao", "hora-admissao":"hora_admissao",
       "estado-mental":"estado_mental", "outras-doencas":"outras_doencas",
@@ -219,7 +223,7 @@ const FichaHistoricoService = {
   },
 
   limparFormulario() {
-    this.fichaAtualId=null; this.pacienteAtualId=null; this.profissionalAtualId=null;
+    this.fichaAtualId=null; this.pacienteAtualId=null; this.profissionalAtualId=null; this.cicloAtual=1;
     const form=document.getElementById("form-ficha-historico");
     form?.reset();
     form?.querySelectorAll("input,select,textarea").forEach(el=>{
@@ -236,3 +240,4 @@ const FichaHistoricoService = {
   }
 };
 window.FichaHistoricoService=FichaHistoricoService;
+

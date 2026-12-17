@@ -27,19 +27,19 @@ const server=http.createServer((req,res)=>{
   await page.goto(base+"/ambulatorio.html");
   await page.getByText("1 paciente(s) cadastrado(s)").waitFor();
   await page.getByRole("button",{name:"Selecionar",exact:true}).click();
-  await page.getByText("1 ficha(s) registrada(s).").waitFor();
+  await page.waitForFunction(()=>document.getElementById("atendimentos-status").textContent==="1 ficha");
   assert.equal(await page.locator("#pac-nome").inputValue(),"Paciente Fictício");
   await page.locator("#btn-novo-historico").click();
   await page.locator("#hist-observacoes").fill("Observação exclusivamente fictícia");
   await page.locator("#btn-salvar-hist").click();
-  await page.getByText("2 ficha(s) registrada(s).").waitFor();
+  await page.waitForFunction(()=>document.getElementById("atendimentos-status").textContent==="2 fichas");
   assert.equal(await page.evaluate(()=>window.__testDb.historico_feridas.length),1);
   await page.locator("#btn-novo-curativo").click();
   await page.locator('[data-material-chave="gaze_esteril"]').fill("3 pacotes");
   await page.locator('[data-cobertura-chave="hidrocoloide"]').fill("2 unidades");
   await page.locator("#cur-avaliacao-enfermagem").fill("Registro fictício para teste de impressão.");
   await page.locator("#btn-salvar-cur").click();
-  await page.getByText("3 ficha(s) registrada(s).").waitFor();
+  await page.waitForFunction(()=>document.getElementById("atendimentos-status").textContent==="3 fichas");
   assert.equal(await page.evaluate(()=>window.__testDb.fichas_curativo.length),2);
   assert.equal(await page.evaluate(()=>window.__testDb.fichas_curativo[0].materiais_consumo.gaze_esteril),"2 pacotes");
   // Print with original field values preserved and a blank patient signature.
@@ -73,7 +73,7 @@ const server=http.createServer((req,res)=>{
   await page.locator("#campo-busca-paciente").fill("000000000000002");
   await page.getByText("1 paciente(s) encontrado(s)").waitFor();
   await page.getByRole("button",{name:"Selecionar",exact:true}).click();
-  await page.getByText("0 ficha(s) registrada(s).").waitFor();
+  await page.waitForFunction(()=>document.getElementById("atendimentos-status").textContent==="Nenhuma ficha.");
   assert.equal(await page.locator("#pac-nome").inputValue(),"Segundo Paciente Fictício");
   assert(await page.locator("#btn-novo-curativo").isEnabled());
   // Duplicate ID detected and not created.
@@ -90,3 +90,4 @@ const server=http.createServer((req,res)=>{
   console.log("PASS: catálogo, paciente, prevenção de duplicidade, histórico, novo curativo, impressão, CSV, mobile e ausência de erros JS.");
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;server.close();});
+

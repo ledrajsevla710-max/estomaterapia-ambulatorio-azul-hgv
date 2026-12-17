@@ -16,3 +16,12 @@
 .btn{text-decoration:none}
 
 body:not(.login-page) .login-footer{color:var(--texto-suave)}
+
+
+.admin-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.admin-tabs .btn{flex:1 1 200px}
+#admin-pacientes .request-row{align-items:center}
+#admin-pacientes .request-info{min-width:0;overflow-wrap:anywhere}
+#admin-paciente-detalhe h3{margin-top:24px;color:#143c62}
+#admin-pacientes-status:empty,#admin-transicao-status:empty{margin:0}
+#admin-pacientes [hidden]{display:none!important}
