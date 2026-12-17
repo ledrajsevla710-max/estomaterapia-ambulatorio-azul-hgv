@@ -26,7 +26,7 @@ test("manifesto com ícones PNG corretos e escopo relativo",()=>{
 });
 test("tela inicial e painel incluem banner, CSS, script e manifesto",()=>{
  for(const p of ["index.html","ambulatorio.html"]){const h=fs.readFileSync(path.join(root,p),"utf8");
- assert.match(h,/rel="manifest" href="manifest.webmanifest"/);assert.match(h,/id="app-install-btn"/);assert.match(h,/js\/instalacao\.js/);assert.match(h,/no-print/);}
+ assert.match(h,/rel="manifest" href="manifest\.webmanifest(?:\?v=\d+)?"/);assert.match(h,/id="app-install-btn"/);assert.match(h,/js\/instalacao\.js/);assert.match(h,/no-print/);}
  const h=fs.readFileSync(path.join(root,"index.html"),"utf8");
  assert.ok(h.indexOf('id="app-install"')<h.indexOf('class="login-wrapper"'));
  assert.match(h,/AuthService\.entrarComEmailSenha/);

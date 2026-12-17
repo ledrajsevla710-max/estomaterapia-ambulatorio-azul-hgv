@@ -122,3 +122,5 @@ O projeto voltou a responder. As quatro tabelas existentes e as políticas foram
 - Na tela inicial e no painel profissional, use **Instalar aplicativo**. No Android/Chrome, quando o navegador oferecer instalação, confirme na janela nativa; no iPhone/iPad, abra no Safari e use Compartilhar > Adicionar à Tela de Início.
 - Ícone próprio com coração azul, manifesto e modo independente (standalone). Não há APK nem publicação em loja.
 - O sistema permanece online, com o mesmo login e banco de dados. O service worker não armazena prontuários, respostas de API, fotos ou fichas em cache; offline, apenas informa que a conexão é necessária. Nenhuma alteração de banco, autorização, autenticação, cadastro ou impressão nesta revisão.
+
+- Ícone v2: coração azul com curativo adesivo e pequeno símbolo médico de cruz branca sobre fundo coral. A identidade e as demais funcionalidades foram preservadas.

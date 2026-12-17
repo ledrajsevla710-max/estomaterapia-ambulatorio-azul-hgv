@@ -11,19 +11,19 @@
   "theme_color": "#103457",
   "icons": [
     {
-      "src": "assets/icone-curativo-192.png",
+      "src": "assets/icone-curativo-v2-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "assets/icone-curativo-512.png",
+      "src": "assets/icone-curativo-v2-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "assets/icone-curativo-maskable.png",
+      "src": "assets/icone-curativo-v2-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
