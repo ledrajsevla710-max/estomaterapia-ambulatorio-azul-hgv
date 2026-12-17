@@ -36,7 +36,7 @@
   let buscaTimer=null,retornarFicha=null;
   const cadastrado=()=>Boolean(pc());
   const fichaDoPaciente=tipo=>cadastrado()&&servicos[tipo].pacienteAtualId===pc();
-  const confirmaTroca=()=> !(dirty||Object.values(fichaDirty).some(Boolean)) || window.confirm("Existem mudanças não salvas. Deseja descartá-las?");
+  const confirmaTroca=()=> !window.HGVFotoAtendimento?.enviando() && (!(dirty||Object.values(fichaDirty).some(Boolean)||window.HGVFotoAtendimento?.rascunho()) || window.confirm("Existem mudanças não salvas. Deseja descartá-las?"));
   confirmarSaida=confirmaTroca;
   limparPendencias=()=>{limparContextoPaciente();dirty=false;fichaDirty={historico:false,curativo:false};};
   function abrirPerfil(tipo=null) {
@@ -74,6 +74,7 @@
       canvas.style.pointerEvents=fichaDoPaciente(tipo)&&!ocupado&&(!s.fichaAtualId||s.profissionalAtualId===usuario.id)?"auto":"none";
     }
     const ativo=ImpressaoService.fichaAtiva, ficha=servicos[ativo];
+    window.HGVFotoAtendimento?.contexto({pacienteId:pc(),fichaId:servicos.curativo.fichaAtualId,autor:servicos.curativo.profissionalAtualId,userId:usuario.id,emCurativo:ativo==="curativo",disponivel:ativo==="curativo"&&!ocupado&&!dirty&&!fichaDirty.curativo&&fichaDoPaciente("curativo")});
     $("btn-imprimir-topo").disabled=ocupado||!fichaDoPaciente(ativo)||!ficha.fichaAtualId||dirty||fichaDirty[ativo];
     const situacao=!cadastrado()?"Selecione um paciente.":ficha.fichaAtualId&&ficha.profissionalAtualId!==usuario.id?
       "Somente leitura":dirty||fichaDirty[ativo]?"Alterações pendentes":!ficha.fichaAtualId?"Novo atendimento":"";
@@ -102,7 +103,7 @@
     limparFichas();
   }
   async function tarefa(fn) {
-    if(ocupado) return;
+    if(ocupado||window.HGVFotoAtendimento?.enviando()) return;
     ocupado=true; limparAlerta(); atualizarEstado();
     try {await fn();} catch(e){alerta(e.message||"Falha de conexão.","erro");}
     finally{ocupado=false;atualizarEstado();}
@@ -201,9 +202,9 @@
     });
   }
   function novaFicha(tipo) {
-    if(ocupado)return;
+    if(ocupado||window.HGVFotoAtendimento?.enviando())return;
     if(!cadastrado()){alerta("Selecione ou cadastre um paciente.","aviso");return;}
-    if(fichaDirty[tipo]&&!window.confirm("Descartar as mudanças ainda não salvas desta ficha?"))return;
+    if((fichaDirty[tipo]||(tipo==="curativo"&&window.HGVFotoAtendimento?.rascunho()))&&!window.confirm("Descartar as mudanças ainda não salvas desta ficha?"))return;
     ImpressaoService.cancelarPendente?.();servicos[tipo].limparFormulario(false);servicos[tipo].pacienteAtualId=pc();fichaDirty[tipo]=false;ImpressaoService.definirFichaAtiva(tipo);atualizarEstado();$("estado-ficha").scrollIntoView({behavior:"smooth"});
   }
   async function imprimir(tipo) {

@@ -67,6 +67,7 @@ const FichaCurativoService = {
       profissional_id: profissionalId,
       procedimento: getVal("cur-procedimento").trim() || "04.01.01.001-5 Curativo grau II com ou sem desbridamento",
       data_atendimento: getVal("cur-data-atendimento") || dataLocal(),
+      ...(window.HGV_FOTOS_ATIVADAS===true?{hora_atendimento:getVal("cur-hora-atendimento")||null}:{}),
       tipo_ferida: getVal("cur-tipo-ferida").trim() || null,
       estagio: getVal("cur-estagio").trim() || null,
 
@@ -165,6 +166,7 @@ const FichaCurativoService = {
 
     setVal("cur-procedimento", ficha.procedimento);
     setVal("cur-data-atendimento", ficha.data_atendimento);
+    setVal("cur-hora-atendimento", ficha.hora_atendimento?.slice(0,5));
     setVal("cur-tipo-ferida", ficha.tipo_ferida);
     setVal("cur-estagio", ficha.estagio);
 
@@ -206,6 +208,9 @@ const FichaCurativoService = {
     if (dataEl && !dataEl.value) {
       dataEl.value = dataLocal();
     }
+
+    const hora=document.getElementById("cur-hora-atendimento");
+    if(hora&&window.HGV_FOTOS_ATIVADAS===true)hora.value=new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Fortaleza",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date());
 
     if (window.PerfilProfissionalService && window.PerfilProfissionalService.perfilAtual) {
       window.PerfilProfissionalService.aplicarNaInterface(window.PerfilProfissionalService.perfilAtual);

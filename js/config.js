@@ -27,3 +27,6 @@ if (!window.supabase || typeof window.supabase.createClient !== "function") {
 window.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 function dataLocal(d = new Date()) { return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+
+// Desativado até avaliação institucional e homologação em projeto separado.
+window.HGV_FOTOS_ATIVADAS = false;

@@ -1,0 +1,9 @@
+#hgv-fotos-atendimento[hidden],#hgv-fotos-atendimento [hidden],#cur-hora-wrap[hidden]{display:none!important}
+#hgv-fotos-atendimento{border:1px solid #b8d1e4;border-radius:12px;padding:1rem;margin-top:1rem}
+#hgv-fotos-atendimento .barra-acoes{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:flex-start}
+#hgv-fotos-atendimento button{min-height:44px}
+#hgv-fotos-atendimento img{width:100%;max-width:420px;max-height:340px;object-fit:contain;display:block;border-radius:8px;background:#eef5fa}
+#hgv-fotos-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:.75rem;margin-top:.75rem}
+#hgv-fotos-lista figure{margin:0;padding:.65rem;border:1px solid #d1e1ee;border-radius:8px}
+#hgv-fotos-lista figcaption{font-size:.9rem;margin:.35rem 0}
+@media print{#hgv-fotos-atendimento{display:none!important}}

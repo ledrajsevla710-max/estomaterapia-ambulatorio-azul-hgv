@@ -105,3 +105,6 @@ O projeto voltou a responder. As quatro tabelas existentes e as políticas foram
 
 ### Identidade do projeto
 - Curativo Azul — gestão do atendimento em estomaterapia, Ambulatório Azul do HGV. Nome de trabalho; não há reivindicação de registro de marca. O endereço existente e os modelos de impressão institucionais foram preservados.
+
+## Proposta de validação institucional e documentação fotográfica
+Esta branch separada inclui a minuta de solicitação institucional em [docs/VALIDACAO-INSTITUCIONAL.md](docs/VALIDACAO-INSTITUCIONAL.md) e a proposta de fotografia privada vinculada à ficha de curativo, com horário do atendimento e timestamp de anexação do servidor. A função está desativada em config.js; a proposta SQL não foi aplicada ao banco. A consolidação em projeto institucional e uso com dados reais dependem de aprovação e homologação. Não se trata de autorização do HGV/SESAPI.

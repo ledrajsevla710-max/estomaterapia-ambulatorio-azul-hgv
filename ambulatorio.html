@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="css/estilo.css?rev=6" />
   <link rel="stylesheet" href="css/impressao.css" />
   <link rel="icon" href="assets/simbolo-ambulatorio.svg" />
-</head>
+<link rel="stylesheet" href="css/fotos-atendimento.css?rev=1"></head>
 <body>
   <header class="topbar topbar-clinica">
     <div class="topbar-titulo brand"><img src="assets/simbolo-ambulatorio.svg" alt="" width="48" height="48"><div>
@@ -635,6 +635,7 @@
               <label for="cur-data-atendimento">Data</label>
               <input type="date" id="cur-data-atendimento" />
             </div>
+            <div class="campo col-4" id="cur-hora-wrap" hidden><label for="cur-hora-atendimento">Horário do atendimento (PI)</label><input type="time" id="cur-hora-atendimento"></div>
             <div class="campo col-6">
               <label for="cur-tipo-ferida">Tipo de ferida</label>
               <input type="text" id="cur-tipo-ferida" />
@@ -830,19 +831,32 @@
           <button type="button" id="btn-imprimir-cur" class="btn btn-primario">Imprimir Ficha de Curativo</button>
         </div>
       </form>
+      <section id="hgv-fotos-atendimento" class="secao-ficha no-print" hidden aria-labelledby="hgv-fotos-titulo">
+        <h3 id="hgv-fotos-titulo">Fotografias do atendimento</h3>
+        <p id="hgv-fotos-msg" role="status" aria-live="polite"></p>
+        <div id="hgv-fotos-acoes" class="barra-acoes" hidden>
+          <button type="button" id="hgv-foto-camera-btn" class="btn btn-primario">Tirar foto</button>
+          <button type="button" id="hgv-foto-galeria-btn" class="btn btn-secundario">Galeria</button>
+        </div>
+        <input type="file" id="hgv-foto-camera" accept="image/*" capture="environment" hidden>
+        <input type="file" id="hgv-foto-galeria" accept="image/*" hidden>
+        <div id="hgv-foto-previa" hidden><img id="hgv-foto-imagem" alt="Prévia da fotografia selecionada"><div class="barra-acoes"><button type="button" id="hgv-foto-confirmar" class="btn btn-primario">Anexar à ficha</button><button type="button" id="hgv-foto-remover" class="btn btn-secundario">Descartar foto</button></div></div>
+        <div id="hgv-fotos-lista" aria-label="Fotografias registradas"></div>
+      </section>
     </section>
   <section id="controle-consumo" class="card no-print"><h2>Controle de consumo de materiais</h2><p>Totais das fichas salvas no período. Informe quantidade e unidade na ficha (ex.: 2 pacotes, 100 mL). Não representa saldo de estoque.</p><div class="grid"><div class="campo col-6"><label for="consumo-inicio">De</label><input type="date" id="consumo-inicio"></div><div class="campo col-6"><label for="consumo-fim">Até</label><input type="date" id="consumo-fim"></div></div><div class="atendimento-acoes"><button type="button" class="btn btn-primario" id="consumo-consultar">Consultar consumo</button><button type="button" class="btn btn-secundario" id="consumo-exportar" disabled>Baixar planilha (CSV)</button><button type="button" class="btn btn-secundario" id="consumo-detalhar" disabled>Baixar por atendimento (CSV)</button></div><p role="status" aria-live="polite"></p><div style="overflow-x:auto"><table class="tabela-ficha"><thead><tr><th>Grupo</th><th>Material / cobertura</th><th>Unidade</th><th>Quantidade</th><th>Registros</th></tr></thead><tbody></tbody></table></div></section></main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/config.js"></script>
+  <script src="js/config.js?rev=foto-proposta"></script>
   <script src="js/auth.js?rev=3"></script>
   <script src="js/perfil-profissional.js?rev=4"></script>
   <script src="js/pacientes.js?rev=3"></script>
   <script src="js/assinatura.js?rev=5"></script>
   <script src="js/ficha-historico.js?rev=5"></script>
-  <script src="js/ficha-curativo.js?rev=5"></script>
+  <script src="js/ficha-curativo.js?rev=foto-proposta"></script>
   <script src="js/impressao.js?rev=5"></script>
-  <script src="js/painel.js?rev=6"></script>
+  <script src="js/fotos-atendimento.js?rev=1"></script>
+  <script src="js/painel.js?rev=foto-proposta"></script>
 <script src="js/consumo.js?rev=2"></script>
   <p id="falha-acesso" class="falha-acesso" role="alert" hidden></p>
 </body>
