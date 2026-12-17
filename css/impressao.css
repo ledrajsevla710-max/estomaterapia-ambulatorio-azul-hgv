@@ -58,6 +58,22 @@
 #documento-impressao .linha-paciente{width:90%;height:12mm;border-bottom:1px solid var(--print-dark);margin:auto auto 1mm}
 #documento-impressao .assinatura-paciente p{margin:.7mm 0;color:var(--print-dark)}
 #documento-impressao .avaliacao-impressa .valor-impresso{min-height:12mm;line-height:1.35}
+/* Campos breves ocupam uma linha, como nas fichas físicas. Os relatos continuam livres para quebrar linha. */
+#documento-impressao :is(.identificacao-impressa,.historico-colunas) .campo:has(> .valor-impresso:not(.valor-multilinha)){display:block;line-height:1.25}
+#documento-impressao :is(.identificacao-impressa,.historico-colunas) .campo>label:has(+.valor-impresso:not(.valor-multilinha)){display:inline;margin-right:1.2mm}
+#documento-impressao :is(.identificacao-impressa,.historico-colunas) .campo>.valor-impresso:not(.valor-multilinha){display:inline;border:0;padding:0;min-height:0}
+#documento-impressao :is(.identificacao-impressa,.historico-colunas) .campo:has(> .valor-impresso:not(.valor-multilinha)){border-bottom:1px solid #c1d5e5;padding:.55mm 0}
+#documento-impressao .timbre{gap:4mm;padding-bottom:1.5mm}
+#documento-impressao .timbre .marca-governo{width:30mm;max-height:18mm}
+#documento-impressao .timbre .marca-hgv{width:16mm;max-height:18mm}
+#documento-impressao.hgv-historico .secao-ficha,#documento-impressao.hgv-historico .identificacao-impressa{padding:1.2mm 1.5mm;margin-bottom:1.4mm}
+#documento-impressao.hgv-historico :is(.card-titulo,h3){padding:.8mm 1.5mm;margin:-1.2mm -1.5mm 1mm}
+#documento-impressao.hgv-historico .historico-colunas .grid{gap:.7mm 1.5mm}
+#documento-impressao.hgv-historico .historico-colunas .valor-multilinha{min-height:2.6mm}
+#documento-impressao.hgv-historico .mapa-anatomico-impresso img{max-height:38mm}
+#documento-impressao.hgv-historico .linha-paciente{height:8mm}
+#documento-impressao.hgv-historico .linha-assinatura-impressao{margin-top:2.5mm}
+#documento-impressao .assinaturas-impresso .box-assinatura{margin-top:2mm!important}
 @media print{
  @page{size:A4 portrait;margin:9mm 10mm}
  @page hgv-curativo{size:A4 portrait;margin:9mm 10mm}

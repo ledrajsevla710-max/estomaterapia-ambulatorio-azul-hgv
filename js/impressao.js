@@ -23,7 +23,7 @@ const ImpressaoService = {
       const original=originais[i];
       if(original.type==="hidden"){el.remove();return;}
       const span=document.createElement("span");
-      span.className="valor-impresso";
+      span.className="valor-impresso"+(original.tagName==="TEXTAREA"?" valor-multilinha":"");
       if(original.type==="checkbox"||original.type==="radio"){
         span.className="marca-impresso";span.textContent=original.checked?"☑":"☐";
       }else if(original.tagName==="SELECT"){

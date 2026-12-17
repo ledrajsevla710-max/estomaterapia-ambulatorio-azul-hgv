@@ -25,10 +25,10 @@ test("mapa anatômico de impressão possui corpo anterior/posterior e quatro pé
 test("impressão usa A4, cores, duas colunas históricas e áreas de assinatura",()=>{
  const css=fs.readFileSync("css/impressao.css","utf8"),js=fs.readFileSync("js/impressao.js","utf8"),html=fs.readFileSync("ambulatorio.html","utf8");
  assert.match(css,/@page hgv-curativo\{size:A4 portrait/);assert.match(css,/@page hgv-historico\{size:A4 landscape/);assert.match(css,/print-color-adjust:exact/);assert.match(css,/historico-longo/);assert.match(js,/Assinatura do paciente ou responsável/);assert.match(js,/Avaliação de Enfermagem/);assert.match(js,/\.filter\(img=>!img.complete\)/);
- assert.match(html,/impressao.js\?rev=7/);assert.match(html,/css\/impressao.css\?rev=7/);assert.doesNotMatch(html,/HGV_FOTOS_ATIVADAS|fotos-atendimento.js/);
+ assert.match(html,/impressao.js\?rev=8/);assert.match(html,/css\/impressao.css\?rev=8/);assert.doesNotMatch(html,/HGV_FOTOS_ATIVADAS|fotos-atendimento.js/);
 });
 test("timbre utiliza os dois logotipos fornecidos e a prévia é fictícia e isolada",()=>{
  const js=fs.readFileSync("js/impressao.js","utf8"),demo=fs.readFileSync("demonstracao-impressao.html","utf8");
  for(const f of ["logotipo-governo-piaui.webp","logotipo-hgv.webp"]){assert.ok(js.includes("assets/"+f));const bin=fs.readFileSync("assets/"+f);assert.equal(bin.toString("ascii",0,4),"RIFF");assert.equal(bin.toString("ascii",8,12),"WEBP");}
- assert.match(demo,/connect-src 'none'/);assert.match(demo,/data-demonstracao="true"/);assert.match(demo,/Paciente fictício/);assert.match(js,/MODELO COM DADOS FICTÍCIOS/);assert.match(demo,/js\/impressao.js\?rev=7/);assert.doesNotMatch(demo,/supabase|https?:\/\/|src="js\/(?!impressao)/i);
+ assert.match(demo,/connect-src 'none'/);assert.match(demo,/data-demonstracao="true"/);assert.match(demo,/Paciente fictício/);assert.match(js,/MODELO COM DADOS FICTÍCIOS/);assert.match(demo,/js\/impressao.js\?rev=8/);assert.doesNotMatch(demo,/supabase|https?:\/\/|src="js\/(?!impressao)/i);
 });
