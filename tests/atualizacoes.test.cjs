@@ -26,13 +26,13 @@ test("versão atual: aviso e reconhecimento persistente",async()=>{
  const b=mock({seen:release.versao});await flush();assert.equal(b.section.hidden,true);
 });
 test("versão antiga: não recarrega até confirmação explícita",async()=>{
- const a=mock({local:"2026.12.17.1"});await flush();assert.equal(a.section.hidden,false);assert.match(a.nodes[2].textContent,/Nova atualização/);assert.equal(a.replacement,undefined);a.setAllow(false);a.nodes[5].events.click();assert.equal(a.replacement,undefined);a.setAllow(true);a.nodes[5].events.click();assert.match(a.replacement,/versao=2026.12.18.1/);assert.equal(a.confirmations,2);
+ const a=mock({local:"2026.12.17.1"});await flush();assert.equal(a.section.hidden,false);assert.match(a.nodes[2].textContent,/Nova atualização/);assert.equal(a.replacement,undefined);a.setAllow(false);a.nodes[5].events.click();assert.equal(a.replacement,undefined);a.setAllow(true);a.nodes[5].events.click();assert.match(a.replacement,/versao=2026.12.18.2/);assert.equal(a.confirmations,2);
 });
 test("detecta atualização nova ao voltar e ignora manifesto anterior à página",async()=>{
  const a=mock({seen:release.versao});await flush();assert.equal(a.section.hidden,true);
- a.setRemote({...release,versao:"2026.12.18.2"});await a.listeners.focus();assert.equal(a.section.hidden,false);a.nodes[6].events.click();assert.equal(a.section.hidden,true);await a.listeners.interval();assert.equal(a.section.hidden,true);
- a.setRemote({...release,versao:"2026.12.18.3"});await a.listeners.focus();assert.equal(a.section.hidden,false);
- const b=mock({local:"2026.12.18.2"});await flush();assert.equal(b.section.hidden,true);
+ a.setRemote({...release,versao:"2026.12.18.3"});await a.listeners.focus();assert.equal(a.section.hidden,false);a.nodes[6].events.click();assert.equal(a.section.hidden,true);await a.listeners.interval();assert.equal(a.section.hidden,true);
+ a.setRemote({...release,versao:"2026.12.18.4"});await a.listeners.focus();assert.equal(a.section.hidden,false);
+ const b=mock({local:"2026.12.18.3"});await flush();assert.equal(b.section.hidden,true);
 });
 test("telas principais incluem a versão corrente e aviso",()=>{
  for(const p of ["index.html","ambulatorio.html","cadastro-profissional.html","equipe.html","admin.html"]){
@@ -46,4 +46,21 @@ test("cadastro informa email existente e mantém consulta à solicitação",asyn
  const fonte=fs.readFileSync(path.join(root,"js/cadastro-profissional.js"),"utf8");
  await vm.runInNewContext(fonte,{document:{getElementById:$,querySelectorAll:()=>[]},Acessos:{usuario:async()=>null,mensagem:(_,t)=>{status=t}},window:{sb:{auth:{signUp:async()=>({error:{code:"user_already_exists",status:422}})}}},location:{href:"https://test.example/app/cadastro-profissional.html"},URL});
  await $("criar").onclick();await flush();assert.match(status,/já possui uma conta/);assert.match(status,/Entrar \/ consultar solicitação/);assert.equal($("senha").value,"");
+});
+
+test("cadastro retomado somente com autenticação correta; nova conta aguarda aprovação",async()=>{
+ for(const duplicada of [true,false]){
+  let status,login=0,rpc=0;
+  const els={};const $=id=>els[id]??=({value:"",hidden:false,reportValidity:()=>true});
+  $("email").value="teste@example.invalid";$("senha").value="SenhaFicticia123!";
+  const user={id:"test"};
+  const fonte=fs.readFileSync(path.join(root,"js/cadastro-profissional.js"),"utf8");
+  await vm.runInNewContext(fonte,{
+   document:{getElementById:$,querySelectorAll:()=>[]},
+   Acessos:{usuario:async()=>null,papel:async()=>null,entrar:async(email,senha)=>{assert.equal(email,"teste@example.invalid");assert.equal(senha,"SenhaFicticia123!");login++;return user},mensagem:(_,t)=>{status=t},estados:{pendente:"Pendente"}},
+   window:{sb:{auth:{signUp:async()=>duplicada?{error:{code:"user_already_exists"}}:{data:{session:{},user}}},from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:null,error:null})})})}),rpc:async()=>{rpc++;return{}}}},
+   location:{href:"https://test.example/app/cadastro-profissional.html"},URL
+  });
+  await $("criar").onclick();await flush();assert.equal(login,duplicada?1:0);assert.equal(rpc,0);assert.equal($("solicitar").hidden,false);assert.match(status,/solicitar acesso/);assert.equal($("painel").hidden,true);
+ }
 });

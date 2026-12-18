@@ -157,3 +157,5 @@ O projeto voltou a responder. As quatro tabelas existentes e as políticas foram
 - Em cada publicação relevante, incremente `versao.json` (formato AAAA.MM.DD.N), escreva a mensagem de release e altere `data-versao` no script de atualização das cinco telas (index, cadastro-profissional, ambulatorio, equipe e admin), no mesmo commit. Incremente também a revisão de scripts e estilos alterados no HTML.
 - Aviso dentro do aplicativo; não é Web Push em segundo plano. Usuários que já reconheceram a versão não voltam a receber o mesmo aviso no mesmo navegador.
 - Cadastro: mensagem específica para e-mail já cadastrado, limites temporários e senha inválida; nenhuma alteração nas autorizações ou nas contas existentes.
+
+- Revisão de cadastro: se a tentativa de criação identificar um e-mail existente, o sistema tenta retomar a conta **somente** com a mesma senha informada. Se autenticar, consulta o estado de solicitação e continua o cadastro; caso contrário, informa que já existe uma conta. Não há aprovação automática nem exclusão de contas. A consulta de solicitação pode ser repetida na própria tela.
