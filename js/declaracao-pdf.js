@@ -1,7 +1,7 @@
 /* PDF A4 de declarações, criado inteiramente no aparelho. Sem serviços externos. */
 (function(root){
 "use strict";
-const W=595.28,H=841.89,M=54, enc=new TextEncoder();
+const W=595.28,H=841.89,M=71, enc=new TextEncoder();
 const bytes=s=>enc.encode(s);
 const join=parts=>{const out=new Uint8Array(parts.reduce((n,v)=>n+v.length,0));let at=0;for(const v of parts){out.set(v,at);at+=v.length;}return out;};
 const extra={"€":128,"‚":130,"ƒ":131,"„":132,"…":133,"†":134,"‡":135,"ˆ":136,"‰":137,"Š":138,"‹":139,"Œ":140,"Ž":142,"‘":145,"’":146,"“":147,"”":148,"•":149,"–":150,"—":151,"˜":152,"™":153,"š":154,"›":155,"œ":156,"ž":158,"Ÿ":159};
@@ -18,15 +18,15 @@ function montar(doc,logos){
  function img(i,x,top,bw,bh){const l=logos[i],s=Math.min(bw/l.width,bh/l.height),w=l.width*s,h=l.height*s;op.push("q "+num(w)+" 0 0 "+num(h)+" "+num(x+(bw-w)/2)+" "+num(top-h)+" cm /I"+(i+1)+" Do Q");}
  op.push("0 0 0 rg");img(0,M,792,83,58);img(1,W-M-68,792,68,58);
  let y=786;for(const s of ["GOVERNO DO ESTADO DO PIAUÍ","SECRETARIA DE ESTADO DA SAÚDE","HOSPITAL GETÚLIO VARGAS - HGV","AMBULATÓRIO INTEGRADO GOV. DIRCEU MENDES ARCOVERDE"]){center(s,y,"F3",s.length>50?7.8:9);y-=12;}
- center(doc.titulo,678,"F3",15);center(doc.subtipo||"",657,"F2",10);
+ center(doc.titulo,704,"F3",15);center(doc.subtipo||"",683,"F2",10);
  const max=W-2*M;
  const blocks=[...doc.corpo.map(s=>({t:s,font:"F1",kind:"body"})),...(doc.info||[]).map(s=>({t:s,font:"F2",kind:"info"}))];
  let fs=12,layout=[],bodyH=0;
- for(;;){layout=blocks.map(b=>{const s=b.kind==="info"?Math.min(10,fs):fs,leading=s*1.48;return{...b,s,leading,lines:wrap(b.t,b.font,s,max)}});bodyH=layout.reduce((acc,b)=>acc+b.lines.length*b.leading+9,0);if(bodyH<=360||fs<=10.5)break;fs-=.5;}
- if(bodyH>360)throw Error("A declaração contém texto demais para uma folha A4. Reduza o texto ou desmarque a lista de datas.");
- y=617;for(const b of layout){for(const l of b.lines){text(l,M,y,b.font,b.s);y-=b.leading;}y-=9;}
+ for(;;){layout=blocks.map(b=>{const s=b.kind==="info"?Math.min(10,fs):fs,leading=s*1.48;return{...b,s,leading,lines:wrap(b.t,b.font,s,max)}});bodyH=layout.reduce((acc,b)=>acc+b.lines.length*b.leading+9,0);if(bodyH<=350||fs<=10.5)break;fs-=.5;}
+ if(bodyH>350)throw Error("A declaração contém texto demais para uma folha A4. Reduza o texto ou desmarque a lista de datas.");
+ y=643;for(const b of layout){for(const l of b.lines){text(l,M,y,b.font,b.s);y-=b.leading;}y-=9;}
  text(doc.emissao,W-M,y-17,"F1",12,"right");
- const signY=Math.min(205,y-76);
+ const signY=y-102;
  if(signY<126)throw Error("O texto ultrapassa o espaço de assinatura. Reduza o conteúdo.");
  op.push("0.65 w "+num(W/2-127)+" "+num(signY)+" m "+num(W/2+127)+" "+num(signY)+" l S");
  let sy=signY-16;for(const line of wrap(doc.assinante,"F3",10.5,max)){center(line,sy,"F3",10.5);sy-=14;}
