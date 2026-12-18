@@ -175,3 +175,7 @@ O projeto voltou a responder. As quatro tabelas existentes e as políticas foram
 ### Revisão de impressão e de notificações
 - O botão Imprimir / salvar PDF valida os dados diretamente, sem exigir a geração prévia. A prévia continua disponível. Erros ficam visíveis junto aos botões; dados e autorização continuam sendo conferidos antes de imprimir. Reconhece registros COREN-PI em formatos como PI seguido de número.
 - Ajustes de notificações ficam recolhidos no final do painel, em Configurações de notificações; o menu fecha depois de ativar ou desativar. As permissões do aparelho e a possibilidade de cancelar a inscrição são preservadas.
+
+### Revisão das declarações no celular
+- A escolha da enfermeira responsável fica no início do formulário técnico com botões contendo nome e COREN dos registros autorizados; nenhuma profissional é selecionada automaticamente. No perfil enfermeiro os dados continuam preenchidos pela própria conta.
+- A declaração autorizada é convertida em PDF A4 local, com os dois logotipos institucionais, identificação e espaço de assinatura manuscrita. Não depende de `window.print()` nem envia o conteúdo a um serviço de PDF externo. O usuário pode abrir o PDF para imprimir ou baixar pelo navegador. URLs locais são revogadas ao fechar ou alterar os dados.

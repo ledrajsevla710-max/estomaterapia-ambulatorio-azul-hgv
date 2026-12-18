@@ -7,7 +7,7 @@ test("enfermeiro imprime diretamente e erro de validação não bloqueia próxim
  const document={getElementById:id=>id==="documento-declaracao"?nodes.get(id)||null:$(id),createElement:make,body:make()};
  document.body.classList={add(){},remove(){}};
  const data="2026-12-18";
- const window={sb:{from:t=>({select(){return this},eq(){return this},order(){return this},range:async()=>({data:t==="h"?[{data_admissao:data,ciclo_atendimento:1}]:[{data_atendimento:data,ciclo_atendimento:1}]})})},addEventListener(){},print(){prints.push($("documento-declaracao").innerHTML);}};
+ const window={sb:{from:t=>({select(){return this},eq(){return this},order(){return this},range:async()=>({data:t==="h"?[{data_admissao:data,ciclo_atendimento:1}]:[{data_atendimento:data,ciclo_atendimento:1}]})})},addEventListener(){},DeclaracaoPDF:{limpar(){},async gerar(host){return host.innerHTML},mostrar(pdf){prints.push(pdf)}}};
  const Option=function(text,value){this.textContent=text;this.value=value;};
  vm.runInNewContext(fs.readFileSync(path.join(root,"js/declaracoes.js"),"utf8"),{document,window,Option,Intl,Date});
  const p={id:"test",nome_completo:"Paciente Teste",ciclo_atendimento:1}, perfil={nome_completo:"Enfermeira Teste",coren:"PI123456",cargo:"Enfermeira"};
@@ -18,5 +18,5 @@ test("enfermeiro imprime diretamente e erro de validação não bloqueia próxim
  assert.match($("decl-status").textContent,/Marque a confirmação/);assert.equal($("decl-imprimir").disabled,false);assert.equal(prints.length,0);
  $("decl-chegada").value="08:00";$("decl-saida").value="09:00";$("decl-form").events.input({target:$("decl-saida")});$("decl-confirmado").checked=true;$("decl-form").events.input({target:$("decl-confirmado")});
  assert.equal($("decl-imprimir").disabled,false);await $("decl-imprimir").events.click();
- assert.equal(prints.length,1);assert.match(prints[0],/ENFERMEIRA TESTE/);assert.match(prints[0],/COREN-PI 123456/);assert.equal($("decl-imprimir").disabled,false);
+ assert.equal(prints.length,1);assert.match(prints[0],/ENFERMEIRA TESTE/);assert.match(prints[0],/COREN-PI 123456/);assert.match($("decl-status").textContent,/PDF pronto/);assert.equal($("decl-imprimir").disabled,false);
 });

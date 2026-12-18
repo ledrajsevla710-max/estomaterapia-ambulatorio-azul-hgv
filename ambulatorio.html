@@ -15,8 +15,8 @@
   <link rel="icon" type="image/png" href="assets/icone-curativo-v3-192.png" />
   <link rel="stylesheet" href="css/instalacao.css?v=1" />
   <script defer src="js/instalacao.js?v=1"></script>
-  <link rel="stylesheet" href="css/declaracoes.css?rev=3" />
-<link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.18.5"></script><script defer src="js/notificacoes.js?v=2"></script></head>
+  <link rel="stylesheet" href="css/declaracoes.css?rev=4" />
+<link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.18.6"></script><script defer src="js/notificacoes.js?v=2"></script></head>
 <body>
   <header class="topbar topbar-clinica">
     <div class="topbar-titulo brand"><img src="assets/simbolo-ambulatorio.svg" alt="" width="48" height="48"><div>
@@ -857,6 +857,12 @@
 <dialog id="decl-dialog" aria-labelledby="decl-titulo">
   <div class="ca-decl-header"><div><h2 id="decl-titulo">Declaração de comparecimento</h2><p>Use fichas salvas, confira os dados e assine manualmente o documento impresso.</p></div><button type="button" class="btn btn-secundario" id="decl-fechar">Fechar</button></div>
   <form id="decl-form" autocomplete="off" novalidate>
+<fieldset id="decl-responsavel" class="ca-decl-responsavel"><legend>Enfermeira responsável</legend><p class="muted">Identificação preenchida automaticamente com a conta profissional. Assine e carimbe a declaração impressa.</p><div class="ca-decl-fields">
+      <label class="campo">Nome<input id="decl-assinante" maxlength="140" readonly></label>
+      <label class="campo">Cargo<input id="decl-cargo" maxlength="140" readonly></label>
+      <label class="campo">COREN-PI<input id="decl-coren" maxlength="50" readonly></label>
+    </div></fieldset>
+
     <div class="ca-decl-fields">
       <label class="campo">Tipo de declaração<select id="decl-tipo"><option value="paciente">Paciente</option><option value="acompanhante">Acompanhante / responsável</option><option value="periodo">Acompanhamento em período (INSS)</option></select></label>
       <label class="campo">Ciclo do atendimento<select id="decl-ciclo"></select></label>
@@ -878,18 +884,14 @@
       <label class="campo">Data final de curativo registrada<select id="decl-final"></select></label>
       <label class="campo">Frequência conforme o registro<input id="decl-frequencia" maxlength="140"></label>
     </div><label class="ca-decl-check"><input type="checkbox" id="decl-incluirdatas">Incluir datas registradas de comparecimento (até 18).</label><p class="muted">Não substitui laudo médico e não atesta incapacidade laboral.</p></fieldset>
-    <fieldset><legend>Profissional que assinará</legend><p class="muted">Identificação do próprio perfil autenticado. Caso precise corrigir os dados, altere o perfil profissional. Nenhuma assinatura é copiada da ficha.</p><div class="ca-decl-fields">
-      <label class="campo">Nome<input id="decl-assinante" maxlength="140"></label>
-      <label class="campo">Cargo<input id="decl-cargo" maxlength="140"></label>
-      <label class="campo">COREN-PI<input id="decl-coren" maxlength="50"></label>
-    </div></fieldset>
+    
     <fieldset><legend>Identificadores opcionais</legend><p class="muted">Inclua somente quando necessário e autorizado. Desligados por padrão.</p>
       <label class="ca-decl-check"><input type="checkbox" id="decl-incluircpf">Incluir CPF</label><label class="campo" id="decl-cpf-campo" hidden>CPF<input id="decl-cpf" inputmode="numeric" maxlength="18"></label>
       <label class="ca-decl-check"><input type="checkbox" id="decl-incluircns">Incluir CNS</label><label class="campo" id="decl-cns-campo" hidden>Cartão SUS<input id="decl-cns" inputmode="numeric" maxlength="20"></label>
       <label class="ca-decl-check"><input type="checkbox" id="decl-incluircid">Incluir CID documentado</label><div id="decl-cid-campo" hidden><label class="campo">CID<input id="decl-cid" maxlength="20"></label><label class="ca-decl-check"><input type="checkbox" id="decl-consentimentocid">Confirmo que a informação consta no registro e sua inclusão foi autorizada.</label></div>
     </fieldset>
     <label class="ca-decl-check"><input type="checkbox" id="decl-confirmado">Confirmo que os dados, datas, horários e informações correspondem aos registros e ao atendimento realizado; assinarei pessoalmente.</label>
-    <div class="ca-decl-actions"><p id="decl-status" class="ca-decl-status" role="status" aria-live="polite"></p><button class="btn btn-secundario" type="submit" id="decl-previa-btn">Gerar prévia</button><button class="btn btn-primario" type="button" id="decl-imprimir">Imprimir / salvar PDF</button></div>
+    <div class="ca-decl-actions"><p id="decl-status" class="ca-decl-status" role="status" aria-live="polite"></p><button class="btn btn-secundario" type="submit" id="decl-previa-btn">Gerar prévia</button><button class="btn btn-primario" type="button" id="decl-imprimir">Gerar PDF / imprimir</button><div id="decl-pdf-area" class="ca-decl-pdf-area" hidden aria-live="polite"><strong>PDF pronto</strong><div class="ca-decl-pdf-links"><a id="decl-pdf-abrir" class="btn btn-primario" target="_blank" rel="noopener">Abrir PDF para imprimir</a><a id="decl-pdf-baixar" class="btn btn-secundario" download="Declaracao_Curativo_Azul.pdf">Baixar PDF</a></div><p>Abra o PDF e use a opção de impressão do visualizador. Se não abrir no celular, toque em Baixar PDF.</p></div></div>
   </form>
   <div id="decl-previa" aria-label="Prévia da declaração"></div>
 </dialog>
@@ -903,7 +905,7 @@
   <script src="js/ficha-historico.js?rev=6"></script>
   <script src="js/ficha-curativo.js?rev=6"></script>
   <script src="js/impressao.js?rev=8"></script>
-  <script src="js/declaracoes.js?rev=2"></script>
+  <script src="js/declaracao-pdf.js?rev=1"></script><script src="js/declaracoes.js?rev=3"></script>
   <script src="js/painel.js?rev=8"></script>
 <script src="js/consumo.js?rev=2"></script>
   <p id="falha-acesso" class="falha-acesso" role="alert" hidden></p>

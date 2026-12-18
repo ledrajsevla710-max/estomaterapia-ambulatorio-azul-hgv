@@ -37,14 +37,14 @@ test("perfil técnico: catálogo, cadastro e declaração selecionável para ass
   await page.locator('[data-tecnico-campo="nome_completo"]').fill("Novo Paciente Fictício");
   await page.locator('[data-tecnico-campo="cartao_sus"]').fill("700000000000002");
   await page.getByRole("button",{name:"Salvar cadastro",exact:true}).click();await page.getByText("Cadastro salvo. Disponível também no painel da enfermeira.").waitFor();
-  await page.getByRole("button",{name:"Imprimir declaração",exact:true}).click();await page.locator("#decl-enfermeiro option").nth(2).waitFor({state:"attached"});
-  await page.selectOption("#decl-enfermeiro","n2");assert.equal(await page.inputValue("#decl-assinante"),"Enfermeira Fictícia B");assert.equal(await page.inputValue("#decl-coren"),"COREN-PI 234567");
+  await page.getByRole("button",{name:"Imprimir declaração",exact:true}).click();await page.locator("#decl-enfermeiros-opcoes button").nth(1).waitFor({state:"visible"});
+  await page.locator("#decl-enfermeiros-opcoes button").nth(1).click();assert.equal(await page.inputValue("#decl-assinante"),"Enfermeira Fictícia B");assert.equal(await page.inputValue("#decl-coren"),"COREN-PI 234567");
   await page.fill("#decl-chegada","08:00");await page.fill("#decl-saida","09:00");await page.check("#decl-confirmado");
   await page.getByRole("button",{name:"Gerar prévia"}).click();
   await page.locator("#decl-previa").getByText("ENFERMEIRA FICTÍCIA B").waitFor();
   assert.match(await page.locator("#decl-previa").innerText(),/Assinatura manuscrita e carimbo/);
   assert.doesNotMatch(await page.locator("#decl-previa").innerText(),/ENFERMEIRA FICTÍCIA A/);
-  await page.getByRole("button",{name:"Imprimir / salvar PDF"}).click();await page.waitForFunction(()=>window.__printed?.includes("ENFERMEIRA FICTÍCIA B"));
+  await page.getByRole("button",{name:"Gerar PDF / imprimir"}).click();await page.locator("#decl-pdf-area").waitFor({state:"visible"});assert.match(await page.locator("#decl-pdf-baixar").getAttribute("href"),/^blob:/);
   assert.equal(errors.length,0,errors.join("; "));
  }finally{await browser.close();}
 });

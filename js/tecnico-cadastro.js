@@ -52,43 +52,45 @@ form.onsubmit=e=>{e.preventDefault();if(!form.reportValidity())return;executar(a
 });};
 // Declarações: o técnico prepara; a enfermeira escolhida assina fisicamente.
 const dlg=el("dialog"), svc=window.DeclaracaoService;
-function encerrarDecl(){ticket++;contexto=null;grupos=[];carregandoDecl=false;imprimindoDecl=false;if(dlg.open)dlg.close();el("form").reset();el("previa").replaceChildren();document.getElementById("documento-declaracao")?.remove();document.body.classList.remove("ca-declaracao-imprimir");}
+function encerrarDecl(){window.DeclaracaoPDF?.limpar();el("enfermeiros-opcoes").replaceChildren();ticket++;contexto=null;grupos=[];carregandoDecl=false;imprimindoDecl=false;if(dlg.open)dlg.close();el("form").reset();el("previa").replaceChildren();document.getElementById("documento-declaracao")?.remove();document.body.classList.remove("ca-declaracao-imprimir");}
 function hoje(){const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Fortaleza",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day;}
 function options(select,values,format=x=>x,prefer=""){select.replaceChildren(new Option("Selecione",""));for(const v of values)select.add(new Option(format(v),String(v)));if(values.map(String).includes(String(prefer)))select.value=String(prefer);}
 const grupo=()=>grupos.find(g=>String(g.ciclo)===el("ciclo").value);
 const enfermeiro=()=>contexto?.enfermeiros.find(n=>n.id===el("enfermeiro").value);
 function botoesDecl(){el("previa-btn").disabled=carregandoDecl||imprimindoDecl;el("imprimir").disabled=carregandoDecl||imprimindoDecl;}
-function invalidar(){el("previa").replaceChildren();el("confirmado").checked=false;botoesDecl();}
+function invalidar(){window.DeclaracaoPDF?.limpar();el("previa").replaceChildren();el("confirmado").checked=false;botoesDecl();}
 function atualizarDatas(){const g=grupo()||{admissoes:[],curativos:[]},a=g.admissoes.filter(d=>d<=hoje()),c=g.curativos.filter(d=>d<=hoje()),dias=[...new Set([...a,...c])].sort();options(el("admissao"),a,svc.extenso,a[0]);options(el("final"),c,svc.extenso,c.at(-1));options(el("data"),dias,svc.extenso,dias.includes(hoje())?hoje():dias.at(-1));}
-function atualizarEnfermeiro(){const n=enfermeiro();el("assinante").value=n?.nome_completo||"";el("cargo").value=n?.cargo||"";el("coren").value=n?.coren||"";}
+function atualizarEnfermeiro(){const n=enfermeiro();el("assinante").value=n?.nome_completo||"";el("cargo").value=n?.cargo||"";el("coren").value=n?.coren||"";for(const b of el("enfermeiros-opcoes").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.enfermeiro===n?.id));}
+function selecionarEnfermeira(id){el("enfermeiro").value=id;atualizarEnfermeiro();invalidar();dmsg("Enfermeira selecionada. Confira as demais informações.");}
+function listarEnfermeiras(rows){const select=el("enfermeiro"),lista=el("enfermeiros-opcoes");select.replaceChildren(new Option("Selecione a enfermeira responsável",""));lista.replaceChildren();for(const n of rows){select.add(new Option(n.nome_completo+" — "+n.coren,n.id));const b=element("button","","");b.type="button";b.dataset.enfermeiro=n.id;b.setAttribute("aria-pressed","false");b.append(element("strong",n.nome_completo),element("small","COREN: "+n.coren));b.onclick=()=>selecionarEnfermeira(n.id);lista.append(b);}if(!rows.length)lista.append(element("p","Nenhuma enfermeira autorizada com registro profissional disponível."));}
 function alternar(){const tipo=el("tipo").value;el("dia").hidden=tipo==="periodo";el("acomp").hidden=tipo!=="acompanhante";el("periodo").hidden=tipo!=="periodo";for(const k of ["cpf","cns"])el(k+"-campo").hidden=!el("incluir"+k).checked;invalidar();}
 function ler(){
  const d={};for(const k of ["tipo","paciente","data","chegada","saida","atendimento","acompanhante","parentesco","admissao","final","frequencia","assinante","coren","cargo","emissao","cpf","cns","cid"])d[k]=el(k).value;
  for(const k of ["confirmado","necessidade","incluirDatas","incluirCpf","incluirCns"])d[k]=el(k.toLowerCase()).checked;
  d.incluirCid=false;d.consentimentoCid=false;return d;
 }
-function conferir(){if(carregandoDecl)throw Error("Aguarde a consulta das datas e enfermeiras.");if(!contexto||contexto.paciente.id!==paciente?.id)throw Error("Abra novamente a declaração para consultar o paciente.");if(!enfermeiro())throw Error("Selecione a enfermeira responsável.");const d=ler();svc.validar(d,grupo(),enfermeiro(),contexto.paciente,hoje());return d;}
+function conferir(){if(carregandoDecl)throw Error("Aguarde a consulta das datas e enfermeiras.");if(!contexto||contexto.paciente.id!==paciente?.id)throw Error("Abra novamente a declaração para consultar o paciente.");if(!enfermeiro()){el("responsavel")?.scrollIntoView?.({block:"start",behavior:"smooth"});el("enfermeiros-opcoes")?.querySelector?.("button")?.focus?.();throw Error("Selecione a enfermeira responsável no início da declaração.");}const d=ler();svc.validar(d,grupo(),enfermeiro(),contexto.paciente,hoje());return d;}
 $("tecnico-declaracao").onclick=async()=>{
  if(!paciente?.id||busy)return;
  encerrarDecl();const id=paciente.id, tok=++ticket;
- dlg.showModal();dmsg("Consultando datas e enfermeiras autorizadas…");carregandoDecl=true;botoesDecl();
+ dlg.showModal();dlg.scrollTop=0;el("enfermeiros-opcoes").append(element("p","Consultando enfermeiras autorizadas…"));dmsg("Consultando datas e enfermeiras autorizadas…");carregandoDecl=true;botoesDecl();
  try{
   const c=await rpc("declaracao",{id});if(tok!==ticket||paciente?.id!==id||!dlg.open)return;
   contexto=c;grupos=svc.grupos(c.historico,c.curativos);
   el("paciente").value=c.paciente.nome_completo;el("emissao").value=hoje();el("cns").value=c.paciente.cartao_sus||"";
   el("atendimento").value="atendimento de estomaterapia / realização de curativo";el("frequencia").value="Conforme os registros de atendimento";el("tipo").value="paciente";
   options(el("ciclo"),grupos.map(g=>g.ciclo),v=>"Ciclo "+v,grupos[0]?.ciclo);
-  el("enfermeiro").replaceChildren(new Option("Selecione a enfermeira responsável",""));for(const n of c.enfermeiros)el("enfermeiro").add(new Option(n.nome_completo+" — "+n.coren,n.id));
+  listarEnfermeiras(c.enfermeiros||[]);
   atualizarDatas();atualizarEnfermeiro();alternar();
   dmsg(!c.enfermeiros.length?"Nenhuma enfermeira com identificação aprovada disponível.":!grupos.length?"Não há atendimento ou admissão registrada. A declaração precisa de uma data salva.":"Selecione a enfermeira responsável e confira os dados.");
  }catch(e){if(tok===ticket)dmsg(e.message);}finally{if(tok===ticket){carregandoDecl=false;botoesDecl();}}
 };
 el("fechar").onclick=()=>encerrarDecl();dlg.addEventListener("close",()=>{if(!dlg.open&&contexto)encerrarDecl();});
 el("tipo").onchange=alternar;el("ciclo").onchange=()=>{atualizarDatas();invalidar();};el("enfermeiro").onchange=()=>{atualizarEnfermeiro();invalidar();};for(const k of ["cpf","cns"])el("incluir"+k).onchange=alternar;
-el("form").addEventListener("input",e=>{if(e.target!==el("confirmado"))invalidar();});
+el("form").addEventListener("input",e=>{window.DeclaracaoPDF?.limpar();if(e.target!==el("confirmado"))invalidar();});
 el("form").onsubmit=e=>{e.preventDefault();try{const d=conferir();el("previa").innerHTML=svc.render(d,grupo());dmsg("Prévia pronta. A enfermeira selecionada deverá conferir, carimbar e assinar.");}catch(e){el("previa").replaceChildren();dmsg(e.message);}finally{botoesDecl();}};
 el("imprimir").onclick=async()=>{
- if(carregandoDecl||imprimindoDecl)return;imprimindoDecl=true;botoesDecl();
+ if(carregandoDecl||imprimindoDecl)return;imprimindoDecl=true;botoesDecl();window.DeclaracaoPDF?.limpar();
  try{
   const d=conferir(), id=paciente.id, ass=enfermeiro().id, tok=ticket;
   const c=await rpc("preparar_declaracao",{id,enfermeiro_id:ass});if(tok!==ticket||paciente?.id!==id||!dlg.open)return;
@@ -96,8 +98,8 @@ el("imprimir").onclick=async()=>{
   const atual=conferir();if(JSON.stringify(d)!==JSON.stringify(atual)||enfermeiro().id!==ass)throw Error("Os dados foram alterados; confira e imprima novamente.");
   document.getElementById("documento-declaracao")?.remove();
   const host=document.createElement("div");host.id="documento-declaracao";host.innerHTML=svc.render(atual,grupo());document.body.append(host);
-  await Promise.all([...host.querySelectorAll("img")].map(i=>i.decode()));if(tok!==ticket||!dlg.open||paciente?.id!==id)throw Error("Contexto alterado.");
-  document.body.classList.add("ca-declaracao-imprimir");window.print();
+  if(!window.DeclaracaoPDF)throw Error("Atualize o aplicativo para gerar o PDF.");dmsg("Preparando PDF...");const pdf=await window.DeclaracaoPDF.gerar(host);if(tok!==ticket||!dlg.open||paciente?.id!==id||enfermeiro()?.id!==ass||JSON.stringify(atual)!==JSON.stringify(conferir()))throw Error("Contexto alterado. Confira os dados e gere o PDF novamente.");
+  window.DeclaracaoPDF.mostrar(pdf);host.remove();dmsg("PDF pronto. Abra para imprimir ou baixe o documento.");
  }catch(e){document.getElementById("documento-declaracao")?.remove();document.body.classList.remove("ca-declaracao-imprimir");dmsg(e.message||"Não foi possível imprimir.");}
  finally{imprimindoDecl=false;botoesDecl();}
 };

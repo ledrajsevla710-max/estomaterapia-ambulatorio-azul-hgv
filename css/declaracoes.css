@@ -56,3 +56,17 @@
 
 #decl-dialog .ca-decl-actions .ca-decl-status{flex:0 0 100%;margin:0;color:#173857;background:#eef5fa;border-radius:7px;padding:7px 10px;min-height:0;overflow-wrap:anywhere}
 #decl-dialog .ca-decl-status:empty{display:none}
+
+#decl-dialog .ca-decl-responsavel{background:#eaf4fb;border:2px solid #2379b5;padding:14px;margin:0 0 16px}
+#decl-dialog .ca-decl-responsavel legend{color:#103457;font-size:1.08rem}
+#decl-dialog .ca-decl-responsavel p{margin:0 0 10px}
+#decl-dialog .ca-decl-enfermeiros{display:grid;gap:8px;margin:10px 0}
+#decl-dialog .ca-decl-enfermeiros button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;min-height:54px;padding:10px 12px;border:2px solid #b3cce1;border-radius:10px;background:#fff;color:#103457;font:inherit;cursor:pointer}
+#decl-dialog .ca-decl-enfermeiros button[aria-pressed="true"]{background:#115995;color:#fff;border-color:#115995}
+#decl-dialog .ca-decl-enfermeiros button:focus-visible{outline:3px solid #2379b5;outline-offset:2px}
+#decl-dialog .ca-decl-enfermeiros button small{font-size:.83rem}
+#decl-dialog .ca-decl-pdf-area{flex:0 0 100%;background:#e3f5e8;border:1px solid #8dc49b;border-radius:10px;padding:10px 12px;color:#204c31}
+#decl-dialog .ca-decl-pdf-links{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+#decl-dialog .ca-decl-pdf-links a{flex:1 1 135px;min-height:44px;text-align:center;display:flex;align-items:center;justify-content:center;text-decoration:none}
+#decl-dialog .ca-decl-pdf-area p{font-size:.86rem;margin:6px 0 0}
+@media(max-width:650px){#decl-dialog .ca-decl-header h2{font-size:1.18rem}#decl-dialog .ca-decl-actions{position:static}#decl-dialog .ca-decl-pdf-links{flex-direction:column}#decl-dialog .ca-decl-pdf-links a{flex:initial}}

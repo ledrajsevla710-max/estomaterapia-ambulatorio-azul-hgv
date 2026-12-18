@@ -1,6 +1,6 @@
 {
-  "versao": "2026.12.18.5",
+  "versao": "2026.12.18.6",
   "data": "2026-12-18",
   "titulo": "Curativo Azul atualizado",
-  "mensagem": "Impressão de declarações simplificada; configurações de notificações discretas no final da página."
+  "mensagem": "Seleção visível da enfermeira responsável no início da declaração e geração de PDF diretamente no celular."
 }
