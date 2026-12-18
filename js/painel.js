@@ -50,6 +50,7 @@
     $("perfil-nome").focus({preventScroll:true});
   }
   function atualizarEstado() {
+    window.DeclaracaoService?.atualizar();
     const paciente=PacientesService.pacienteSelecionado;
     $("atalhos-paciente").hidden=!cadastrado();
     $("perfil-pendente").hidden=perfilCompleto();
@@ -92,6 +93,7 @@
     atualizarEstado();
   }
   function limparContextoPaciente() {
+    window.DeclaracaoService?.apagar();
     // Invalida respostas antigas imediatamente, antes de buscar outro cadastro.
     versaoAtend++;atendPagina=0;atendTotal=0;retornarFicha=null;
     $("lista-atendimentos").replaceChildren();
@@ -218,6 +220,7 @@
     ImpressaoService.prepararEImprimir(tipo);
   }
 
+  window.DeclaracaoService?.configurar({paciente:()=>PacientesService.pacienteSelecionado, perfil, tabelas:TABELAS_DB, pode:()=>cadastrado()&&perfilCompleto()&&!ocupado&&!dirty, alerta, autorizar:async()=>{const u=await AuthService.obterUsuarioAtual();return u?.id===usuario.id&&await AuthService.verificarAutorizacao(usuario.id);}, dataPreferida:()=>fichaDoPaciente("curativo")&&servicos.curativo.fichaAtualId&&!fichaDirty.curativo?$("cur-data-atendimento").value:""});
   AssinaturaService.registrarCanvas("hist","canvas-assinatura-hist");
   AssinaturaService.registrarCanvas("cur","canvas-assinatura-cur");
   limparFichas();

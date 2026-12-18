@@ -15,6 +15,7 @@
   <link rel="icon" type="image/png" href="assets/icone-curativo-v3-192.png" />
   <link rel="stylesheet" href="css/instalacao.css?v=1" />
   <script defer src="js/instalacao.js?v=1"></script>
+  <link rel="stylesheet" href="css/declaracoes.css?rev=1" />
 </head>
 <body>
   <header class="topbar topbar-clinica">
@@ -202,7 +203,7 @@
 
     <section class="card no-print" id="historico-atendimentos">
       <div class="section-heading"><div><h2 class="card-titulo">Atendimento do paciente</h2><p id="paciente-atendimento" class="paciente-atendimento">Selecione ou cadastre um paciente.</p><p class="muted" id="atendimentos-status" role="status"></p></div></div>
-      <div class="atendimento-acoes"><button type="button" id="btn-novo-historico" class="btn btn-secundario" disabled>+ Nova ficha de histórico</button><button type="button" id="btn-novo-curativo" class="btn btn-primario" disabled>+ Nova ficha de curativo</button></div>
+      <div class="atendimento-acoes"><button type="button" id="btn-novo-historico" class="btn btn-secundario" disabled>+ Nova ficha de histórico</button><button type="button" id="btn-novo-curativo" class="btn btn-primario" disabled>+ Nova ficha de curativo</button><button type="button" id="btn-declaracao" class="btn btn-secundario" disabled>Declaração</button></div>
       <div id="lista-atendimentos"></div>
       <div class="catalogo-paginacao"><button type="button" id="btn-atend-prev" class="btn btn-secundario" disabled>Anterior</button><span id="atend-pagina">Página 1</span><button type="button" id="btn-atend-next" class="btn btn-secundario" disabled>Próxima</button></div>
     </section>
@@ -237,6 +238,7 @@
     </section>
 
     <div id="estado-ficha" class="estado-ficha no-print" role="status">Selecione um paciente.</div>
+    <div class="barra-acoes no-print"><button type="button" id="btn-declaracao-ficha" class="btn btn-secundario" disabled>Declaração de comparecimento</button></div>
     <!-- Abas de seleção das duas fichas -->
     <div class="abas no-print" role="tablist">
       <button type="button" class="aba-btn ativa" data-ficha="historico" role="tab" aria-selected="true">
@@ -851,6 +853,47 @@
     </section>
   <section id="controle-consumo" class="card no-print"><h2>Controle de consumo de materiais</h2><p>Totais das fichas salvas no período. Informe quantidade e unidade na ficha (ex.: 2 pacotes, 100 mL). Não representa saldo de estoque.</p><div class="grid"><div class="campo col-6"><label for="consumo-inicio">De</label><input type="date" id="consumo-inicio"></div><div class="campo col-6"><label for="consumo-fim">Até</label><input type="date" id="consumo-fim"></div></div><div class="atendimento-acoes"><button type="button" class="btn btn-primario" id="consumo-consultar">Consultar consumo</button><button type="button" class="btn btn-secundario" id="consumo-exportar" disabled>Baixar planilha (CSV)</button><button type="button" class="btn btn-secundario" id="consumo-detalhar" disabled>Baixar por atendimento (CSV)</button></div><p role="status" aria-live="polite"></p><div style="overflow-x:auto"><table class="tabela-ficha"><thead><tr><th>Grupo</th><th>Material / cobertura</th><th>Unidade</th><th>Quantidade</th><th>Registros</th></tr></thead><tbody></tbody></table></div></section></main>
 
+<dialog id="decl-dialog" aria-labelledby="decl-titulo">
+  <div class="ca-decl-header"><div><h2 id="decl-titulo">Declaração de comparecimento</h2><p>Use fichas salvas, confira os dados e assine manualmente o documento impresso.</p></div><button type="button" class="btn btn-secundario" id="decl-fechar">Fechar</button></div>
+  <form id="decl-form" autocomplete="off" novalidate>
+    <div class="ca-decl-fields">
+      <label class="campo">Tipo de declaração<select id="decl-tipo"><option value="paciente">Paciente</option><option value="acompanhante">Acompanhante / responsável</option><option value="periodo">Acompanhamento em período (INSS)</option></select></label>
+      <label class="campo">Ciclo do atendimento<select id="decl-ciclo"></select></label>
+      <label class="campo">Paciente<input id="decl-paciente" readonly></label>
+      <label class="campo">Emissão<input id="decl-emissao" type="date" readonly></label>
+    </div>
+    <fieldset id="decl-dia"><legend>Comparecimento no dia</legend><div class="ca-decl-fields">
+      <label class="campo">Data registrada<select id="decl-data"></select></label>
+      <label class="campo">Atendimento<input id="decl-atendimento" maxlength="140"></label>
+      <label class="campo">Horário de chegada<input type="time" id="decl-chegada"></label>
+      <label class="campo">Horário de saída<input type="time" id="decl-saida"></label>
+    </div></fieldset>
+    <fieldset id="decl-acomp" hidden><legend>Acompanhante / responsável</legend><div class="ca-decl-fields">
+      <label class="campo">Nome do acompanhante<input id="decl-acompanhante" maxlength="140"></label>
+      <label class="campo">Parentesco ou vínculo<input id="decl-parentesco" maxlength="80"></label>
+    </div><label class="ca-decl-check"><input type="checkbox" id="decl-necessidade">Confirmo que o acompanhamento foi necessário e verificado neste atendimento.</label></fieldset>
+    <fieldset id="decl-periodo" hidden><legend>Período do tratamento</legend><div class="ca-decl-fields">
+      <label class="campo">Data de admissão registrada<select id="decl-admissao"></select></label>
+      <label class="campo">Data final de curativo registrada<select id="decl-final"></select></label>
+      <label class="campo">Frequência conforme o registro<input id="decl-frequencia" maxlength="140"></label>
+    </div><label class="ca-decl-check"><input type="checkbox" id="decl-incluirdatas">Incluir datas registradas de comparecimento (até 18).</label><p class="muted">Não substitui laudo médico e não atesta incapacidade laboral.</p></fieldset>
+    <fieldset><legend>Profissional que assinará</legend><p class="muted">Identificação do próprio perfil autenticado. Caso precise corrigir os dados, altere o perfil profissional. Nenhuma assinatura é copiada da ficha.</p><div class="ca-decl-fields">
+      <label class="campo">Nome<input id="decl-assinante" maxlength="140"></label>
+      <label class="campo">Cargo<input id="decl-cargo" maxlength="140"></label>
+      <label class="campo">COREN-PI<input id="decl-coren" maxlength="50"></label>
+    </div></fieldset>
+    <fieldset><legend>Identificadores opcionais</legend><p class="muted">Inclua somente quando necessário e autorizado. Desligados por padrão.</p>
+      <label class="ca-decl-check"><input type="checkbox" id="decl-incluircpf">Incluir CPF</label><label class="campo" id="decl-cpf-campo" hidden>CPF<input id="decl-cpf" inputmode="numeric" maxlength="18"></label>
+      <label class="ca-decl-check"><input type="checkbox" id="decl-incluircns">Incluir CNS</label><label class="campo" id="decl-cns-campo" hidden>Cartão SUS<input id="decl-cns" inputmode="numeric" maxlength="20"></label>
+      <label class="ca-decl-check"><input type="checkbox" id="decl-incluircid">Incluir CID documentado</label><div id="decl-cid-campo" hidden><label class="campo">CID<input id="decl-cid" maxlength="20"></label><label class="ca-decl-check"><input type="checkbox" id="decl-consentimentocid">Confirmo que a informação consta no registro e sua inclusão foi autorizada.</label></div>
+    </fieldset>
+    <label class="ca-decl-check"><input type="checkbox" id="decl-confirmado">Confirmo que os dados, datas, horários e informações correspondem aos registros e ao atendimento realizado; assinarei pessoalmente.</label>
+    <p id="decl-status" class="ca-decl-status" role="status" aria-live="polite"></p>
+    <div class="ca-decl-actions"><button class="btn btn-secundario" type="submit" id="decl-previa-btn">Gerar prévia</button><button class="btn btn-primario" type="button" id="decl-imprimir" disabled>Imprimir / salvar PDF</button></div>
+  </form>
+  <div id="decl-previa" aria-label="Prévia da declaração"></div>
+</dialog>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/auth.js?rev=3"></script>
@@ -860,7 +903,8 @@
   <script src="js/ficha-historico.js?rev=6"></script>
   <script src="js/ficha-curativo.js?rev=6"></script>
   <script src="js/impressao.js?rev=8"></script>
-  <script src="js/painel.js?rev=7"></script>
+  <script src="js/declaracoes.js?rev=1"></script>
+  <script src="js/painel.js?rev=8"></script>
 <script src="js/consumo.js?rev=2"></script>
   <p id="falha-acesso" class="falha-acesso" role="alert" hidden></p>
 </body>

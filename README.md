@@ -134,3 +134,11 @@ O projeto voltou a responder. As quatro tabelas existentes e as políticas foram
 - Por padrão os cadastros existentes são considerados em atendimento no ciclo 1; não foram inferidas altas ou reincidências anteriores. Regularizar a situação com a equipe assistencial.
 - As fichas de ciclos encerrados continuam disponíveis para consulta e impressão, mas são protegidas contra novas gravações ou edições. Novas fichas após readmissão são vinculadas ao ciclo atual.
 - Migração `sql/08_ciclos_atendimento.sql`: aplicada no Supabase com RLS, auditoria imutável pelas contas do aplicativo, verificação administrativa no banco e proteção contra transições concorrentes. Teste transacional com dados exclusivamente fictícios, revertido, verificou alta, readmissão com/sem reincidência, bloqueio de gravações diretas/fora do ciclo, preservação das fichas e acesso não autorizado. Testes locais: `node tests/admin-pacientes.test.cjs` e `node tests/painel-perfil.test.cjs`. Validar o fluxo publicado com dados sintéticos antes do uso institucional.
+
+### Declaração de Comparecimento
+
+- No painel profissional, selecione o paciente e clique em **Declaração**, na ficha ou no atendimento. Escolha: comparecimento do paciente, acompanhante/responsável ou acompanhamento em período.
+- O documento utiliza o cadastro do paciente e a identificação do profissional autenticado. As datas de comparecimento devem existir nas fichas do ciclo selecionado. O modelo em período inclui a data de admissão, o intervalo efetivamente registrado e, opcionalmente, as datas e a frequência. Não substitui laudo médico nem atesta incapacidade laboral.
+- CPF, CNS e CID permanecem desmarcados por padrão. Só inclua informações necessárias e autorizadas. Confira os dados, gere a prévia, imprima em A4 ou salve em PDF e assine/carimbe manualmente. Nenhuma assinatura automática ou imagem de assinatura será usada.
+- Implementação: `js/declaracoes.js`, `css/declaracoes.css`, integração em `ambulatorio.html` e `js/painel.js`. Sem migrações, gravação de declarações ou alteração de permissões; as fichas existentes permanecem intactas.
+- Testes locais com dados fictícios: `node --test tests/*.test.cjs`. Validar o fluxo de impressão no navegador utilizado pela instituição e obter aprovação do modelo antes de emitir documentos oficiais.
