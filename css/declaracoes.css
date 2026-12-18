@@ -53,3 +53,6 @@
  #documento-declaracao .ca-declaracao-folha,.ca-declaracao-folha.ca-pdf-exemplo{page:ca-declaracao;width:100%;min-height:265mm;height:auto;padding:0;margin:0;break-inside:avoid}
  .ca-declaracao-folha.ca-pdf-exemplo:not(:last-child){break-after:page}
 }
+
+#decl-dialog .ca-decl-actions .ca-decl-status{flex:0 0 100%;margin:0;color:#173857;background:#eef5fa;border-radius:7px;padding:7px 10px;min-height:0;overflow-wrap:anywhere}
+#decl-dialog .ca-decl-status:empty{display:none}

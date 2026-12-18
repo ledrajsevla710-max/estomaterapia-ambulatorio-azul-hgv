@@ -3,11 +3,15 @@
  "use strict";
  const header=document.querySelector("header.topbar");
  if(!header||!window.sb)return;
- const area=document.createElement("section");area.className="ca-push no-print";area.hidden=true;
+ const area=document.createElement("details");area.className="ca-push no-print";area.hidden=true;area.open=false;
+ const summary=document.createElement("summary");summary.textContent="Configurações de notificações";
+ const painel=document.createElement("div");painel.className="ca-push-painel";
  const ativar=document.createElement("button");ativar.type="button";ativar.textContent="Ativar notificações no celular";
  const desativar=document.createElement("button");desativar.type="button";desativar.textContent="Desativar";desativar.hidden=true;
  const msg=document.createElement("p");msg.setAttribute("role","status");msg.setAttribute("aria-live","polite");
- area.append(ativar,desativar,msg);header.after(area);
+ painel.append(ativar,desativar,msg);area.append(summary,painel);
+ const anchor=document.querySelector("footer.login-footer")||document.querySelector("main");
+ if(anchor)anchor.after(area);else document.body.append(area);
  let reg=null,key=null,sub=null,busy=false;
  const suporte=("serviceWorker" in navigator)&&("PushManager" in window)&&("Notification" in window)&&window.isSecureContext;
  function erro(t){msg.textContent=t;}
@@ -40,7 +44,7 @@
    sub=await reg.pushManager.getSubscription();
    if(!sub){sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(key)});criada=true;}
    await invoke({action:"subscribe",subscription:sub.toJSON()});
-   desativar.hidden=false;ativar.textContent="Notificações ativadas";erro("Este aparelho está inscrito nos avisos de atualização.");
+   desativar.hidden=false;ativar.hidden=true;ativar.textContent="Notificações ativadas";erro("Este aparelho está inscrito nos avisos de atualização.");area.open=false;
   }catch(_){
    if(criada&&sub){try{await sub.unsubscribe();}catch(_){}sub=null;}
    erro("Não foi possível ativar agora. Verifique a conexão e a permissão do navegador; depois tente novamente.");
@@ -51,7 +55,7 @@
   try{
    const atual=await reg.pushManager.getSubscription();
    if(atual){try{await invoke({action:"unsubscribe",endpoint:atual.endpoint});}catch(_){}await atual.unsubscribe();}
-   sub=null;desativar.hidden=true;ativar.textContent="Ativar notificações no celular";erro("Notificações desativadas neste aparelho.");
+   sub=null;desativar.hidden=true;ativar.hidden=false;ativar.textContent="Ativar notificações no celular";erro("Notificações desativadas neste aparelho.");area.open=false;
   }catch(_){erro("Não foi possível desativar. Tente novamente.");}finally{locked(false);}
  });
  atualizar();

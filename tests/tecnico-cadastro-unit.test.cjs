@@ -11,7 +11,7 @@ test("cadastro e declaração do técnico: fluxo simulado com enfermeira selecio
  $("tecnico-admin").querySelectorAll=()=>[];
  $("decl-form").reset=()=>{for(const [id,e] of nodes)if(id.startsWith("decl-")){e.value="";e.checked=false;}};
  const patients=[{id:"p1",nome_completo:"Paciente fictício",data_nascimento:"1960-01-01",sus_parcial:"0001",situacao_atendimento:"em_atendimento",updated_at:"2026-12-18T12:00:00Z"}];
- const nurse={id:"n1",nome_completo:"Enfermeira fictícia",coren:"COREN-PI 123456",cargo:"Enfermeiro(a)"};
+ const nurse={id:"n1",nome_completo:"Enfermeira fictícia",coren:"PI123456",cargo:"Enfermeiro(a)"};
  let prepared=false;const body=make();body.classList={add(){},remove(){}};
  const window={sb:{auth:{getUser:async()=>({data:{user:{id:"test"}}}),onAuthStateChange(){}},rpc:async(n,a)=>{
  if(n==="hgv_equipe_contexto")return{data:{categoria:"tecnico",pacientes:[]}};
@@ -29,8 +29,8 @@ test("cadastro e declaração do técnico: fluxo simulado com enfermeira selecio
  assert.match($("tecnico-status").textContent,/Cadastro salvo/);
  await $("tecnico-declaracao").onclick();
  $("decl-enfermeiro").value=nurse.id;$("decl-enfermeiro").onchange();
- assert.equal($("decl-assinante").value,nurse.nome_completo);assert.equal($("decl-coren").value,nurse.coren);
+ assert.equal($("decl-assinante").value,nurse.nome_completo);assert.equal($("decl-coren").value,nurse.coren);assert.equal($("decl-imprimir").disabled,false);await $("decl-imprimir").onclick();assert.equal(prepared,false);assert.equal($("decl-imprimir").disabled,false);assert.match($("decl-status").textContent,/Marque a confirmação/);
  $("decl-tipo").value="paciente";$("decl-data").value="2026-12-18";$("decl-chegada").value="08:00";$("decl-saida").value="09:00";$("decl-confirmado").checked=true;
- $("decl-form").onsubmit({preventDefault(){}});assert.match($("decl-previa").innerHTML,/ENFERMEIRA FICTÍCIA/);assert.match($("decl-previa").innerHTML,/Assinatura manuscrita e carimbo/);
- await $("decl-imprimir").onclick();assert.equal(prepared,true);assert.equal(printed.length,1);assert.match(printed[0],/ENFERMEIRA FICTÍCIA/);
+ assert.equal($("decl-previa").innerHTML,"");assert.equal($("decl-imprimir").disabled,false);
+ await $("decl-imprimir").onclick();assert.equal(prepared,true);assert.equal(printed.length,1);assert.match(printed[0],/ENFERMEIRA FICTÍCIA/);assert.match(printed[0],/Assinatura manuscrita e carimbo/);assert.match(printed[0],/COREN-PI 123456/);
 });

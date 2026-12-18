@@ -171,3 +171,7 @@ O projeto voltou a responder. As quatro tabelas existentes e as políticas foram
 ### Cadastro administrativo pelo técnico
 - Técnicos com categoria aprovada podem consultar o catálogo, cadastrar e editar dados administrativos do paciente, sem permissão direta de leitura das tabelas clínicas. O cadastro é compartilhado com o painel de enfermeiros e as alterações são identificadas no registro de auditoria.
 - Declarações: o técnico seleciona paciente e enfermeiro autorizado com identificação profissional cadastrada; datas são obtidas dos atendimentos/admissões salvos por meio de RPC que não retorna avaliações, prescrição ou outros dados clínicos. A enfermeira responsável confere e assina/carimba fisicamente. No perfil enfermeiro o preenchimento automático da própria identificação permanece intacto.
+
+### Revisão de impressão e de notificações
+- O botão Imprimir / salvar PDF valida os dados diretamente, sem exigir a geração prévia. A prévia continua disponível. Erros ficam visíveis junto aos botões; dados e autorização continuam sendo conferidos antes de imprimir. Reconhece registros COREN-PI em formatos como PI seguido de número.
+- Ajustes de notificações ficam recolhidos no final do painel, em Configurações de notificações; o menu fecha depois de ativar ou desativar. As permissões do aparelho e a possibilidade de cancelar a inscrição são preservadas.

@@ -1,0 +1,22 @@
+const {test}=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
+const root=path.join(__dirname,"..");
+test("enfermeiro imprime diretamente e erro de validação não bloqueia próxima tentativa",async()=>{
+ const nodes=new Map(),prints=[];
+ const make=()=>({value:"",checked:false,hidden:false,disabled:false,children:[],events:{},innerHTML:"",textContent:"",isConnected:true,append(...items){for(const n of items){this.children.push(n);if(n.id)nodes.set(n.id,n)}},replaceChildren(...items){this.children=items;this.value=items[0]?.value??"";this.innerHTML="";},add(n){this.children.push(n)},addEventListener(k,fn){this.events[k]=fn},reset(){},showModal(){this.open=true},close(){this.open=false},querySelectorAll(){return[]},remove(){nodes.delete(this.id);this.isConnected=false;}});
+ const $=id=>{if(!nodes.has(id))nodes.set(id,make());return nodes.get(id);};
+ const document={getElementById:id=>id==="documento-declaracao"?nodes.get(id)||null:$(id),createElement:make,body:make()};
+ document.body.classList={add(){},remove(){}};
+ const data="2026-12-18";
+ const window={sb:{from:t=>({select(){return this},eq(){return this},order(){return this},range:async()=>({data:t==="h"?[{data_admissao:data,ciclo_atendimento:1}]:[{data_atendimento:data,ciclo_atendimento:1}]})})},addEventListener(){},print(){prints.push($("documento-declaracao").innerHTML);}};
+ const Option=function(text,value){this.textContent=text;this.value=value;};
+ vm.runInNewContext(fs.readFileSync(path.join(root,"js/declaracoes.js"),"utf8"),{document,window,Option,Intl,Date});
+ const p={id:"test",nome_completo:"Paciente Teste",ciclo_atendimento:1}, perfil={nome_completo:"Enfermeira Teste",coren:"PI123456",cargo:"Enfermeira"};
+ window.DeclaracaoService.configurar({paciente:()=>p,perfil:()=>perfil,pode:()=>true,alerta:()=>{},autorizar:async()=>true,tabelas:{historico:"h",curativo:"c"},dataPreferida:()=>data});
+ await $("btn-declaracao").events.click();
+ assert.equal($("decl-imprimir").disabled,false);assert.equal($("decl-coren").value,"123456");
+ await $("decl-imprimir").events.click();
+ assert.match($("decl-status").textContent,/Marque a confirmação/);assert.equal($("decl-imprimir").disabled,false);assert.equal(prints.length,0);
+ $("decl-chegada").value="08:00";$("decl-saida").value="09:00";$("decl-form").events.input({target:$("decl-saida")});$("decl-confirmado").checked=true;$("decl-form").events.input({target:$("decl-confirmado")});
+ assert.equal($("decl-imprimir").disabled,false);await $("decl-imprimir").events.click();
+ assert.equal(prints.length,1);assert.match(prints[0],/ENFERMEIRA TESTE/);assert.match(prints[0],/COREN-PI 123456/);assert.equal($("decl-imprimir").disabled,false);
+});

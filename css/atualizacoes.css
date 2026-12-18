@@ -11,10 +11,12 @@
 @media(max-width:540px){.ca-atualizacao-acoes{width:100%}.ca-atualizacao button{flex:1}}
 @media print{.ca-atualizacao{display:none!important}}
 
-.ca-push{display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:#f5f9fc;color:#103457;padding:8px 18px;border-bottom:1px solid #d5e5f1}
+.ca-push{max-width:1150px;margin:14px auto 20px;padding:0 18px;color:#48637a;font-size:13px}
 .ca-push[hidden],.ca-push button[hidden]{display:none!important}
+.ca-push summary{display:list-item;cursor:pointer;width:fit-content;color:#48637a;text-decoration:underline;text-underline-offset:3px;min-height:32px;padding:6px 0}
+.ca-push summary:focus-visible,.ca-push button:focus-visible{outline:3px solid #2379b5;outline-offset:2px}
+.ca-push-painel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;padding:12px;background:#f5f9fc;border:1px solid #d5e5f1;border-radius:9px}
 .ca-push button{font:inherit;font-size:13px;font-weight:700;color:#115995;border:1px solid #c8e1f4;background:white;border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer}
 .ca-push button:disabled{opacity:.6;cursor:default}
-.ca-push button:focus-visible{outline:3px solid #2379b5;outline-offset:2px}
 .ca-push p{font-size:13px;margin:0;flex:1 1 220px}
 @media print{.ca-push{display:none!important}}

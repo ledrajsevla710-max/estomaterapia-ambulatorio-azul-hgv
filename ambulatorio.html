@@ -15,8 +15,8 @@
   <link rel="icon" type="image/png" href="assets/icone-curativo-v3-192.png" />
   <link rel="stylesheet" href="css/instalacao.css?v=1" />
   <script defer src="js/instalacao.js?v=1"></script>
-  <link rel="stylesheet" href="css/declaracoes.css?rev=2" />
-<link rel="stylesheet" href="css/atualizacoes.css?v=2"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.18.4"></script><script defer src="js/notificacoes.js?v=1"></script></head>
+  <link rel="stylesheet" href="css/declaracoes.css?rev=3" />
+<link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.18.5"></script><script defer src="js/notificacoes.js?v=2"></script></head>
 <body>
   <header class="topbar topbar-clinica">
     <div class="topbar-titulo brand"><img src="assets/simbolo-ambulatorio.svg" alt="" width="48" height="48"><div>
@@ -889,8 +889,7 @@
       <label class="ca-decl-check"><input type="checkbox" id="decl-incluircid">Incluir CID documentado</label><div id="decl-cid-campo" hidden><label class="campo">CID<input id="decl-cid" maxlength="20"></label><label class="ca-decl-check"><input type="checkbox" id="decl-consentimentocid">Confirmo que a informação consta no registro e sua inclusão foi autorizada.</label></div>
     </fieldset>
     <label class="ca-decl-check"><input type="checkbox" id="decl-confirmado">Confirmo que os dados, datas, horários e informações correspondem aos registros e ao atendimento realizado; assinarei pessoalmente.</label>
-    <p id="decl-status" class="ca-decl-status" role="status" aria-live="polite"></p>
-    <div class="ca-decl-actions"><button class="btn btn-secundario" type="submit" id="decl-previa-btn">Gerar prévia</button><button class="btn btn-primario" type="button" id="decl-imprimir" disabled>Imprimir / salvar PDF</button></div>
+    <div class="ca-decl-actions"><p id="decl-status" class="ca-decl-status" role="status" aria-live="polite"></p><button class="btn btn-secundario" type="submit" id="decl-previa-btn">Gerar prévia</button><button class="btn btn-primario" type="button" id="decl-imprimir">Imprimir / salvar PDF</button></div>
   </form>
   <div id="decl-previa" aria-label="Prévia da declaração"></div>
 </dialog>
@@ -904,7 +903,7 @@
   <script src="js/ficha-historico.js?rev=6"></script>
   <script src="js/ficha-curativo.js?rev=6"></script>
   <script src="js/impressao.js?rev=8"></script>
-  <script src="js/declaracoes.js?rev=1"></script>
+  <script src="js/declaracoes.js?rev=2"></script>
   <script src="js/painel.js?rev=8"></script>
 <script src="js/consumo.js?rev=2"></script>
   <p id="falha-acesso" class="falha-acesso" role="alert" hidden></p>
