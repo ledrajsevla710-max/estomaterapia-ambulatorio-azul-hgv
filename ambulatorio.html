@@ -16,7 +16,20 @@
   <link rel="stylesheet" href="css/instalacao.css?v=1" />
   <script defer src="js/instalacao.js?v=1"></script>
   <link rel="stylesheet" href="css/declaracoes.css?rev=4" />
-<link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.18.6"></script><script defer src="js/notificacoes.js?v=2"></script></head>
+<link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.18.7"></script><script defer src="js/notificacoes.js?v=2"></script><style>
+@media screen {
+#ca-nav-toggle{display:inline-flex;align-items:center;gap:.5rem}
+#ca-menu{position:fixed;inset:0 auto 0 0;width:min(320px,88vw);max-height:100dvh;overflow:auto;background:#103457;color:white;z-index:1000;padding:20px;box-shadow:0 0 0 100vmax #0006}
+#ca-menu[hidden]{display:none}
+#ca-menu button,#ca-menu a{display:block;width:100%;text-align:left;padding:12px;margin:5px 0;border:1px solid #ffffff40;border-radius:8px;background:transparent;color:white;font:inherit;text-decoration:none;cursor:pointer;box-sizing:border-box}
+#ca-menu button[aria-current="page"]{background:#ffffff25}
+#ca-menu a[hidden]{display:none}
+#btn-sair.btn-sair-fixo{position:static!important;inset:auto!important}
+.ca-view-hidden{display:none!important}
+.ca-quick{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+}
+@media print{#ca-menu,#ca-nav-toggle,.ca-quick{display:none!important}}
+</style></head>
 <body>
   <header class="topbar topbar-clinica">
     <div class="topbar-titulo brand"><img src="assets/simbolo-ambulatorio.svg" alt="" width="48" height="48"><div>
@@ -24,7 +37,7 @@
       <p>Ambulatório Azul · Hospital Getúlio Vargas (HGV)</p>
     </div></div>
 
-    <button type="button" id="btn-sair" class="btn btn-claro btn-sair-fixo">Sair</button>
+    <button type="button" id="ca-nav-toggle" class="btn btn-claro no-print" aria-controls="ca-menu" aria-expanded="false">☰ Menu</button><nav id="ca-menu" class="no-print" aria-label="Menu principal" hidden><button id="ca-close" type="button">Fechar menu ×</button><h2>Curativo Azul</h2><button type="button" data-ca-view="inicio">Painel inicial</button><button type="button" data-ca-view="catalogo">Catálogo de pacientes</button><button type="button" data-ca-view="cadastro">Novo cadastro de paciente</button><button type="button" data-ca-view="atendimento">Atendimentos e declarações</button><button type="button" data-ca-view="consumo">Controle de materiais</button><a href="equipe.html">Equipe e anotações</a><button type="button" id="ca-perfil">Meu perfil / COREN</button><button type="button" id="ca-sair">Sair</button></nav><button type="button" id="btn-sair" class="btn btn-claro btn-sair-fixo">Sair</button>
     <div class="topbar-acoes">
       <span id="badge-profissional" class="badge-profissional">Carregando profissional...</span>
       <button type="button" id="btn-toggle-perfil" class="btn btn-claro">Perfil / COREN</button>
@@ -738,7 +751,16 @@
                     <td>Ácidos Graxos Essenciais (AGE)</td>
                     <td><input type="text" data-cobertura-chave="age" /></td>
                   </tr>
-                  <tr>
+                  <tr><td>UrgoTul</td><td><input type="text" data-cobertura-chave="urgotul" aria-label="Quantidade de UrgoTul" placeholder="Ex.: 2 unidades"></td></tr>
+<tr><td>UrgoClean</td><td><input type="text" data-cobertura-chave="urgoclean" aria-label="Quantidade de UrgoClean" placeholder="Ex.: 2 unidades"></td></tr>
+<tr><td>UrgoClean Ag</td><td><input type="text" data-cobertura-chave="urgoclean_ag" aria-label="Quantidade de UrgoClean Ag" placeholder="Ex.: 2 unidades"></td></tr>
+<tr><td>UrgoStart</td><td><input type="text" data-cobertura-chave="urgostart" aria-label="Quantidade de UrgoStart" placeholder="Ex.: 2 unidades"></td></tr>
+<tr><td>UrgoTul Ag</td><td><input type="text" data-cobertura-chave="urgotul_ag" aria-label="Quantidade de UrgoTul Ag" placeholder="Ex.: 2 unidades"></td></tr>
+<tr><td>DAC (confirmar apresentação)</td><td><input type="text" data-cobertura-chave="dac" aria-label="Quantidade de DAC (confirmar apresentação)" placeholder="Ex.: 2 unidades"></td></tr>
+<tr><td>Aquacel Ag+ Extra</td><td><input type="text" data-cobertura-chave="aquacel_ag_extra" aria-label="Quantidade de Aquacel Ag+ Extra" placeholder="Ex.: 2 unidades"></td></tr>
+<tr><td>Hidrofibra</td><td><input type="text" data-cobertura-chave="hidrofibra" aria-label="Quantidade de Hidrofibra" placeholder="Ex.: 2 unidades"></td></tr>
+<tr><td>Espuma de poliuretano</td><td><input type="text" data-cobertura-chave="espuma_poliuretano" aria-label="Quantidade de Espuma de poliuretano" placeholder="Ex.: 2 unidades"></td></tr>
+<tr><td>Carvão ativado com prata</td><td><input type="text" data-cobertura-chave="carvao_prata" aria-label="Quantidade de Carvão ativado com prata" placeholder="Ex.: 2 unidades"></td></tr><tr>
                     <td>Outras coberturas</td>
                     <td><input type="text" data-cobertura-chave="outras_coberturas" /></td>
                   </tr>
@@ -909,7 +931,26 @@
   <script src="js/painel.js?rev=8"></script>
 <script src="js/consumo.js?rev=2"></script>
   <p id="falha-acesso" class="falha-acesso" role="alert" hidden></p>
-</body>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+ const $=id=>document.getElementById(id), main=$("painel-principal"), menu=$("ca-menu"), toggle=$("ca-nav-toggle");
+ if(!main||!menu||!toggle)return;
+ const groups={inicio:[...main.querySelectorAll(":scope > .dashboard-hero,:scope > .app-install")],catalogo:[$("catalogo-pacientes")],cadastro:[$("identificacao-paciente")],atendimento:[$("historico-atendimentos"),$("estado-ficha"),$("estado-ficha")?.nextElementSibling,...main.querySelectorAll(":scope > .abas,:scope > .ficha-painel")],consumo:[$("controle-consumo")]};
+ let current="inicio";
+ function close(){menu.hidden=true;toggle.setAttribute("aria-expanded","false");}
+ function show(name){if(!groups[name])return;current=name;for(const [key,nodes] of Object.entries(groups))for(const node of nodes)node?.classList.toggle("ca-view-hidden",key!==name);for(const b of menu.querySelectorAll("[data-ca-view]")){if(b.dataset.caView===name)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}close();}
+ toggle.addEventListener("click",()=>{menu.hidden=!menu.hidden;toggle.setAttribute("aria-expanded",String(!menu.hidden));if(!menu.hidden)menu.querySelector("button")?.focus();});
+ $("ca-close").addEventListener("click",()=>{close();toggle.focus();});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!menu.hidden){close();toggle.focus();}});
+ menu.addEventListener("click",e=>{const b=e.target.closest("[data-ca-view]");if(b){if(b.dataset.caView==="cadastro"){$("btn-novo-paciente").click();}else{show(b.dataset.caView);window.scrollTo(0,0);}}});
+ const map={"catalogo-pacientes":"catalogo","identificacao-paciente":"cadastro","historico-atendimentos":"atendimento","estado-ficha":"atendimento"};
+ document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(a&&map[a.hash.slice(1)])show(map[a.hash.slice(1)]);},true);
+ for(const [id,view] of Object.entries(map)){const node=$(id);if(!node)continue;const original=node.scrollIntoView.bind(node);node.scrollIntoView=(...args)=>{show(view);return original(...args);};}
+ $("ca-perfil").addEventListener("click",()=>{close();$("btn-toggle-perfil").click();});
+ $("ca-sair").addEventListener("click",()=>{close();$("btn-sair").click();});
+ show("inicio");
+});
+</script></body>
 </html>
 
 
