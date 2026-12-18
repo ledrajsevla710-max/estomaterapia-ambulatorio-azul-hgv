@@ -159,3 +159,11 @@ O projeto voltou a responder. As quatro tabelas existentes e as políticas foram
 - Cadastro: mensagem específica para e-mail já cadastrado, limites temporários e senha inválida; nenhuma alteração nas autorizações ou nas contas existentes.
 
 - Revisão de cadastro: se a tentativa de criação identificar um e-mail existente, o sistema tenta retomar a conta **somente** com a mesma senha informada. Se autenticar, consulta o estado de solicitação e continua o cadastro; caso contrário, informa que já existe uma conta. Não há aprovação automática nem exclusão de contas. A consulta de solicitação pode ser repetida na própria tela.
+
+### Notificações em segundo plano
+
+- Cada profissional autorizado pode ativar ou desativar os avisos no seu aparelho. Em iOS, é necessário instalar o PWA na tela inicial em uma versão compatível; no Android, o navegador e o sistema devem permitir notificações.
+- O worker mostra apenas um aviso genérico de atualização, sem conteúdo clínico. Tocar no aviso abre a entrada ou retorna ao Curativo Azul, sem recarregar registros em edição.
+- A função Edge `curativo-atualizacoes` valida sessão/autorizações e mantém assinaturas em esquema privado protegido por RLS. As chaves VAPID e o token de agendamento ficam no Vault, e somente service_role executa a RPC interna. URLs de push são limitadas a provedores conhecidos.
+- O agendamento Supabase Cron verifica o manifesto público a cada 30 minutos e envia apenas versões posteriores às últimas registradas em cada assinatura. Assinaturas expiradas (404/410) são removidas; falhas temporárias são tentadas novamente. Não envie dados de pacientes nem mensagens personalizadas por esse canal.
+- A entrega depende de permissões, conexão e políticas do dispositivo. Necessário teste real em aparelho inscrito antes de afirmar entrega ponta a ponta.
