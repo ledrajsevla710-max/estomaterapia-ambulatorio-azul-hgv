@@ -1,0 +1,12 @@
+/* Aviso público de versão: nunca contém informações clínicas. */
+.ca-atualizacao{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 18px;background:#e8f4ff;border-bottom:2px solid #2379b5;color:#103457;font-size:15px;line-height:1.45}
+.ca-atualizacao[hidden]{display:none!important}
+.ca-atualizacao-texto{flex:1 1 240px;min-width:0}
+.ca-atualizacao-texto strong{display:block;font-size:16px}
+.ca-atualizacao-texto p{margin:2px 0 0}
+.ca-atualizacao-acoes{display:flex;flex-wrap:wrap;gap:8px}
+.ca-atualizacao button{min-height:44px;padding:9px 14px;border:1px solid #115995;border-radius:9px;color:#fff;background:#115995;font:inherit;font-weight:700;cursor:pointer}
+.ca-atualizacao button.ca-secundario{color:#103457;background:#fff}
+.ca-atualizacao button:focus-visible{outline:3px solid #2379b5;outline-offset:3px}
+@media(max-width:540px){.ca-atualizacao-acoes{width:100%}.ca-atualizacao button{flex:1}}
+@media print{.ca-atualizacao{display:none!important}}

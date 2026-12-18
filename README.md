@@ -150,3 +150,10 @@ O projeto voltou a responder. As quatro tabelas existentes e as políticas foram
 - Anotações ficam vinculadas ao paciente/ciclo, ao autor aprovado (nome, COREN e categoria) e ao enfermeiro responsável; permitem registrar procedimentos, materiais e quantidades, características/queixas e intercorrências. O enfermeiro consulta as anotações na área de equipe. Não há alteração ou remoção de anotações salvas; correções são novas entradas.
 - A ficha clínica existente, cadastro amplo, declarações e operações privativas continuam restritas aos enfermeiros no banco. Não há acesso direto pelos técnicos às tabelas clínicas antigas. A anotação técnica não constitui prescrição, diagnóstico ou laudo.
 - Migração `sql/09_equipe_enfermagem.sql` aplicada com sucesso. `tests/equipe-db.sql` confirmou aprovação, bloqueio de autopromoção e acesso direto, vínculo, anotação, consulta pelo enfermeiro e revogação, em transação com contas e pacientes fictícios revertida. Os registros de materiais da nova anotação são texto e ainda não alimentam automaticamente o relatório de consumo; anexos de fotos não estão disponíveis nesse módulo. Confirmar fluxo com equipe institucional e validar navegador antes de uso clínico.
+
+## Avisos de atualização — 18/12/2026
+
+- As cinco telas principais verificam `versao.json` ao abrir, voltar ao aplicativo, recuperar conexão e a cada dois minutos enquanto visíveis. O aviso não armazena dados pessoais, não interrompe atendimentos e jamais recarrega automaticamente.
+- Em cada publicação relevante, incremente `versao.json` (formato AAAA.MM.DD.N), escreva a mensagem de release e altere `data-versao` no script de atualização das cinco telas (index, cadastro-profissional, ambulatorio, equipe e admin), no mesmo commit. Incremente também a revisão de scripts e estilos alterados no HTML.
+- Aviso dentro do aplicativo; não é Web Push em segundo plano. Usuários que já reconheceram a versão não voltam a receber o mesmo aviso no mesmo navegador.
+- Cadastro: mensagem específica para e-mail já cadastrado, limites temporários e senha inválida; nenhuma alteração nas autorizações ou nas contas existentes.

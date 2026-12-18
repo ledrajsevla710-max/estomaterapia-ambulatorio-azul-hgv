@@ -17,7 +17,17 @@
    if($("senha").value.length<12)throw Error("Escolha uma senha com pelo menos 12 caracteres.");
    const {data,error}=await window.sb.auth.signUp({email:$("email").value.trim(),password:$("senha").value,options:{emailRedirectTo:new URL("cadastro-profissional.html",location.href).href}});
    $("senha").value="";
-   if(error)throw Error("Não foi possível criar a conta. Se já possui conta, entre ou consulte o suporte.");
+   if(error){
+     const codigo=error.code, mensagem=(error.message||"").toLowerCase();
+     if(codigo==="user_already_exists"||codigo==="email_exists"||mensagem.includes("already registered"))
+       throw Error("Este e-mail já possui uma conta. Use Entrar / consultar solicitação com a senha cadastrada.");
+     if(codigo==="over_email_send_rate_limit"||codigo==="over_request_rate_limit"||error.status===429)
+       throw Error("Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.");
+     if(codigo==="weak_password") throw Error("Escolha uma senha mais forte, com pelo menos 12 caracteres.");
+     if(codigo==="email_address_invalid"||codigo==="validation_failed") throw Error("Confira o e-mail informado e os requisitos da senha.");
+     if(codigo==="signup_disabled") throw Error("O cadastro de novas contas está temporariamente indisponível. Consulte a administração.");
+     throw Error("Não foi possível criar a conta. Confira sua conexão e tente novamente ou consulte o suporte.");
+   }
    if(data.session){await mostrar(data.user);}else msg("Confira seu e-mail de confirmação. Depois, volte e entre para enviar a solicitação.");
  });};
  $("solicitar").onsubmit=e=>{e.preventDefault();tarefa(async()=>{
