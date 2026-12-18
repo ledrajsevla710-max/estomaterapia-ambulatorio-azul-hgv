@@ -167,3 +167,7 @@ O projeto voltou a responder. As quatro tabelas existentes e as políticas foram
 - A função Edge `curativo-atualizacoes` valida sessão/autorizações e mantém assinaturas em esquema privado protegido por RLS. As chaves VAPID e o token de agendamento ficam no Vault, e somente service_role executa a RPC interna. URLs de push são limitadas a provedores conhecidos.
 - O agendamento Supabase Cron verifica o manifesto público a cada 30 minutos e envia apenas versões posteriores às últimas registradas em cada assinatura. Assinaturas expiradas (404/410) são removidas; falhas temporárias são tentadas novamente. Não envie dados de pacientes nem mensagens personalizadas por esse canal.
 - A entrega depende de permissões, conexão e políticas do dispositivo. Necessário teste real em aparelho inscrito antes de afirmar entrega ponta a ponta.
+
+### Cadastro administrativo pelo técnico
+- Técnicos com categoria aprovada podem consultar o catálogo, cadastrar e editar dados administrativos do paciente, sem permissão direta de leitura das tabelas clínicas. O cadastro é compartilhado com o painel de enfermeiros e as alterações são identificadas no registro de auditoria.
+- Declarações: o técnico seleciona paciente e enfermeiro autorizado com identificação profissional cadastrada; datas são obtidas dos atendimentos/admissões salvos por meio de RPC que não retorna avaliações, prescrição ou outros dados clínicos. A enfermeira responsável confere e assina/carimba fisicamente. No perfil enfermeiro o preenchimento automático da própria identificação permanece intacto.

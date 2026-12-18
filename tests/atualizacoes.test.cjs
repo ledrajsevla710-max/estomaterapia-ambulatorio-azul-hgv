@@ -26,13 +26,13 @@ test("versão atual: aviso e reconhecimento persistente",async()=>{
  const b=mock({seen:release.versao});await flush();assert.equal(b.section.hidden,true);
 });
 test("versão antiga: não recarrega até confirmação explícita",async()=>{
- const a=mock({local:"2026.12.17.1"});await flush();assert.equal(a.section.hidden,false);assert.match(a.nodes[2].textContent,/Nova atualização/);assert.equal(a.replacement,undefined);a.setAllow(false);a.nodes[5].events.click();assert.equal(a.replacement,undefined);a.setAllow(true);a.nodes[5].events.click();assert.match(a.replacement,/versao=2026.12.18.3/);assert.equal(a.confirmations,2);
+ const a=mock({local:"2026.12.17.1"});await flush();assert.equal(a.section.hidden,false);assert.match(a.nodes[2].textContent,/Nova atualização/);assert.equal(a.replacement,undefined);a.setAllow(false);a.nodes[5].events.click();assert.equal(a.replacement,undefined);a.setAllow(true);a.nodes[5].events.click();assert.match(a.replacement,/versao=2026.12.18.4/);assert.equal(a.confirmations,2);
 });
 test("detecta atualização nova ao voltar e ignora manifesto anterior à página",async()=>{
  const a=mock({seen:release.versao});await flush();assert.equal(a.section.hidden,true);
- a.setRemote({...release,versao:"2026.12.18.4"});await a.listeners.focus();assert.equal(a.section.hidden,false);a.nodes[6].events.click();assert.equal(a.section.hidden,true);await a.listeners.interval();assert.equal(a.section.hidden,true);
- a.setRemote({...release,versao:"2026.12.18.5"});await a.listeners.focus();assert.equal(a.section.hidden,false);
- const b=mock({local:"2026.12.18.4"});await flush();assert.equal(b.section.hidden,true);
+ a.setRemote({...release,versao:"2026.12.18.5"});await a.listeners.focus();assert.equal(a.section.hidden,false);a.nodes[6].events.click();assert.equal(a.section.hidden,true);await a.listeners.interval();assert.equal(a.section.hidden,true);
+ a.setRemote({...release,versao:"2026.12.18.6"});await a.listeners.focus();assert.equal(a.section.hidden,false);
+ const b=mock({local:"2026.12.18.5"});await flush();assert.equal(b.section.hidden,true);
 });
 test("telas principais incluem a versão corrente e aviso",()=>{
  for(const p of ["index.html","ambulatorio.html","cadastro-profissional.html","equipe.html","admin.html"]){

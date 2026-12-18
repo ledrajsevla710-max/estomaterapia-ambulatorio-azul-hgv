@@ -1,0 +1,111 @@
+(async function(){
+"use strict";
+const $=id=>document.getElementById(id), el=k=>$("decl-"+k), admin=$("tecnico-admin"), form=$("tecnico-form"), list=$("tecnico-lista"), status=$("tecnico-status");
+if(!admin||!form||!window.sb)return;
+let pagina=0,termo="",paciente=null,contexto=null,grupos=[],busy=false,ticket=0,temMais=false;
+const campos=[...form.querySelectorAll("[data-tecnico-campo]")];
+const msg=t=>status.textContent=t;
+const dmsg=t=>el("status").textContent=t;
+function element(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;}
+async function rpc(acao,dados={}){
+ const {data,error}=await window.sb.rpc("hgv_tecnico_cadastro",{p_acao:acao,p_dados:dados});
+ if(error){
+  if(error.code==="23505")throw Error("O Cartão SUS já está cadastrado. Pesquise e selecione o cadastro existente.");
+  if((error.message||"").includes("desatualizado"))throw Error("O cadastro mudou. Abra novamente o registro para não sobrescrever informações.");
+  if((error.message||"").includes("CNS deve"))throw Error("Informe um Cartão SUS com 15 dígitos.");
+  if((error.message||"").includes("Data de nascimento"))throw Error("Confira a data de nascimento.");
+  throw Error("Não foi possível concluir. Confira a autorização, conexão e campos.");
+ }
+ return data;
+}
+async function executar(fn){if(busy)return;busy=true;
+ const nodes=[...admin.querySelectorAll("button,input,select")];const old=nodes.map(n=>n.disabled);nodes.forEach(n=>n.disabled=true);
+ try{await fn();}catch(e){msg(e.message||"Falha na operação.");}finally{busy=false;nodes.forEach((n,i)=>{if(n!==$("tecnico-anterior")&&n!==$("tecnico-proximo"))n.disabled=old[i]});$("tecnico-anterior").disabled=pagina===0;$("tecnico-proximo").disabled=!temMais;}
+}
+function preencher(p){paciente=p;form.reset();for(const campo of campos){
+ const k=campo.dataset.tecnicoCampo, v=p?.[k]??(k==="cidade"?"Teresina":k==="estado"?"PI":"");
+ if(campo.tagName==="SELECT"&&v&&!Array.from(campo.options).some(o=>o.value===v))campo.add(new Option(v,v));
+ campo.value=v;
+ }
+ form.hidden=false;$("tecnico-form-titulo").textContent=p?.id?"Cadastro de "+p.nome_completo:"Novo paciente";$("tecnico-declaracao").hidden=!p?.id;
+}
+function fechar(){paciente=null;form.reset();form.hidden=true;encerrarDecl();}
+async function carregar(){
+ const rows=await rpc("listar",{termo,pagina});list.replaceChildren();
+ for(const p of rows.slice(0,20)){
+  const row=element("article","","request-row");
+  row.append(element("strong",p.nome_completo),element("p","Nascimento: "+(p.data_nascimento?p.data_nascimento.split("-").reverse().join("/"):"não informado")+" · SUS: "+(p.sus_parcial||"não informado")+" · "+(p.situacao_atendimento==="alta"?"Alta":"Em atendimento")));
+  const b=element("button","Abrir cadastro","btn btn-secundario");b.type="button";b.onclick=()=>executar(async()=>{encerrarDecl();preencher(await rpc("obter",{id:p.id}));msg("Cadastro selecionado.");});row.append(b);list.append(row);
+ }
+ if(!rows.length)list.append(element("p","Nenhum paciente encontrado."));
+ temMais=rows.length>20;$("tecnico-anterior").disabled=pagina===0;$("tecnico-proximo").disabled=!temMais;
+}
+$("tecnico-buscar").onsubmit=e=>{e.preventDefault();executar(async()=>{termo=$("tecnico-termo").value.trim();pagina=0;fechar();await carregar();msg("");});};
+$("tecnico-anterior").onclick=()=>executar(async()=>{pagina=Math.max(0,pagina-1);fechar();await carregar();});
+$("tecnico-proximo").onclick=()=>executar(async()=>{pagina++;fechar();await carregar();});
+$("tecnico-novo").onclick=()=>{encerrarDecl();preencher(null);msg("Preencha o nome e os dados disponíveis. Verifique se o paciente já tem cadastro.");};
+$("tecnico-cancelar").onclick=()=>{fechar();msg("");};
+form.onsubmit=e=>{e.preventDefault();if(!form.reportValidity())return;executar(async()=>{
+ const dados=Object.fromEntries(campos.map(c=>[c.dataset.tecnicoCampo,c.value.trim()]));
+ const salvo=await rpc("salvar",{id:paciente?.id||null,updated_at:paciente?.updated_at||null,campos:dados});
+ preencher(salvo);termo=salvo.nome_completo;$("tecnico-termo").value=termo;pagina=0;await carregar();msg("Cadastro salvo. Disponível também no painel da enfermeira.");
+});};
+// Declarações: o técnico prepara; a enfermeira escolhida assina fisicamente.
+const dlg=el("dialog"), svc=window.DeclaracaoService;
+function encerrarDecl(){ticket++;contexto=null;grupos=[];if(dlg.open)dlg.close();el("form").reset();el("previa").replaceChildren();document.getElementById("documento-declaracao")?.remove();document.body.classList.remove("ca-declaracao-imprimir");}
+function hoje(){const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Fortaleza",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day;}
+function options(select,values,format=x=>x,prefer=""){select.replaceChildren(new Option("Selecione",""));for(const v of values)select.add(new Option(format(v),String(v)));if(values.map(String).includes(String(prefer)))select.value=String(prefer);}
+const grupo=()=>grupos.find(g=>String(g.ciclo)===el("ciclo").value);
+const enfermeiro=()=>contexto?.enfermeiros.find(n=>n.id===el("enfermeiro").value);
+function invalidar(){el("previa").replaceChildren();el("imprimir").disabled=true;el("confirmado").checked=false;}
+function atualizarDatas(){const g=grupo()||{admissoes:[],curativos:[]},a=g.admissoes.filter(d=>d<=hoje()),c=g.curativos.filter(d=>d<=hoje()),dias=[...new Set([...a,...c])].sort();options(el("admissao"),a,svc.extenso,a[0]);options(el("final"),c,svc.extenso,c.at(-1));options(el("data"),dias,svc.extenso,dias.includes(hoje())?hoje():dias.at(-1));}
+function atualizarEnfermeiro(){const n=enfermeiro();el("assinante").value=n?.nome_completo||"";el("cargo").value=n?.cargo||"";el("coren").value=n?.coren||"";}
+function alternar(){const tipo=el("tipo").value;el("dia").hidden=tipo==="periodo";el("acomp").hidden=tipo!=="acompanhante";el("periodo").hidden=tipo!=="periodo";for(const k of ["cpf","cns"])el(k+"-campo").hidden=!el("incluir"+k).checked;invalidar();}
+function ler(){
+ const d={};for(const k of ["tipo","paciente","data","chegada","saida","atendimento","acompanhante","parentesco","admissao","final","frequencia","assinante","coren","cargo","emissao","cpf","cns","cid"])d[k]=el(k).value;
+ for(const k of ["confirmado","necessidade","incluirDatas","incluirCpf","incluirCns"])d[k]=el(k.toLowerCase()).checked;
+ d.incluirCid=false;d.consentimentoCid=false;return d;
+}
+function conferir(){if(!contexto||contexto.paciente.id!==paciente?.id||!enfermeiro())throw Error("Selecione a enfermeira responsável.");const d=ler();svc.validar(d,grupo(),enfermeiro(),contexto.paciente,hoje());return d;}
+$("tecnico-declaracao").onclick=async()=>{
+ if(!paciente?.id||busy)return;
+ encerrarDecl();const id=paciente.id, tok=++ticket;
+ dlg.showModal();dmsg("Consultando datas e enfermeiras autorizadas…");el("previa-btn").disabled=true;
+ try{
+  const c=await rpc("declaracao",{id});if(tok!==ticket||paciente?.id!==id||!dlg.open)return;
+  contexto=c;grupos=svc.grupos(c.historico,c.curativos);
+  el("paciente").value=c.paciente.nome_completo;el("emissao").value=hoje();el("cns").value=c.paciente.cartao_sus||"";
+  el("atendimento").value="atendimento de estomaterapia / realização de curativo";el("frequencia").value="Conforme os registros de atendimento";
+  options(el("ciclo"),grupos.map(g=>g.ciclo),v=>"Ciclo "+v,grupos[0]?.ciclo);
+  el("enfermeiro").replaceChildren(new Option("Selecione a enfermeira responsável",""));for(const n of c.enfermeiros)el("enfermeiro").add(new Option(n.nome_completo+" — "+n.coren,n.id));
+  atualizarDatas();atualizarEnfermeiro();alternar();
+  el("previa-btn").disabled=!grupos.length||!c.enfermeiros.length;
+  dmsg(!c.enfermeiros.length?"Nenhuma enfermeira com identificação aprovada disponível.":!grupos.length?"Não há atendimento ou admissão registrada. A declaração precisa de uma data salva.":"Selecione a enfermeira responsável e confira os dados.");
+ }catch(e){if(tok===ticket)dmsg(e.message);}
+};
+el("fechar").onclick=()=>encerrarDecl();dlg.addEventListener("close",()=>{if(contexto)encerrarDecl();});
+el("tipo").onchange=alternar;el("ciclo").onchange=()=>{atualizarDatas();invalidar();};el("enfermeiro").onchange=()=>{atualizarEnfermeiro();invalidar();};for(const k of ["cpf","cns"])el("incluir"+k).onchange=alternar;
+el("form").addEventListener("input",e=>{if(e.target!==el("confirmado"))invalidar();});
+el("form").onsubmit=e=>{e.preventDefault();try{const d=conferir();el("previa").innerHTML=svc.render(d,grupo());el("imprimir").disabled=false;dmsg("Prévia pronta. A enfermeira selecionada deverá conferir, carimbar e assinar.");}catch(e){dmsg(e.message);}};
+el("imprimir").onclick=async()=>{
+ el("imprimir").disabled=true;
+ try{
+  const d=conferir(), id=paciente.id, ass=enfermeiro().id, tok=ticket;
+  const c=await rpc("preparar_declaracao",{id,enfermeiro_id:ass});if(tok!==ticket||paciente?.id!==id||!dlg.open)return;
+  contexto=c;grupos=svc.grupos(c.historico,c.curativos);
+  const atual=conferir();if(JSON.stringify(d)!==JSON.stringify(atual)||enfermeiro().id!==ass)throw Error("Os dados foram alterados; gere uma nova prévia.");
+  document.getElementById("documento-declaracao")?.remove();
+  const host=document.createElement("div");host.id="documento-declaracao";host.innerHTML=svc.render(atual,grupo());document.body.append(host);
+  await Promise.all([...host.querySelectorAll("img")].map(i=>i.decode()));if(tok!==ticket||!dlg.open||paciente?.id!==id)throw Error("Contexto alterado.");
+  document.body.classList.add("ca-declaracao-imprimir");window.print();
+ }catch(e){document.getElementById("documento-declaracao")?.remove();document.body.classList.remove("ca-declaracao-imprimir");dmsg(e.message||"Não foi possível imprimir.");}
+ finally{el("imprimir").disabled=false;}
+};
+window.addEventListener("afterprint",()=>{document.getElementById("documento-declaracao")?.remove();document.body.classList.remove("ca-declaracao-imprimir");});
+window.sb.auth.onAuthStateChange?.((event)=>{if(event==="SIGNED_OUT"){fechar();admin.hidden=true;list.replaceChildren();}});
+try{
+ const {data,error}=await window.sb.auth.getUser();if(error||!data?.user)return;
+ const {data:c,error:err}=await window.sb.rpc("hgv_equipe_contexto",{p_paciente:null});if(err||c?.categoria!=="tecnico")return;
+ admin.hidden=false;await carregar();
+}catch(e){if(!admin.hidden)msg(e.message);}
+})();
