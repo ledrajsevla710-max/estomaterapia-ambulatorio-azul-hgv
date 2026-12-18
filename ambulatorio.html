@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="css/instalacao.css?v=1" />
   <script defer src="js/instalacao.js?v=1"></script>
   <link rel="stylesheet" href="css/declaracoes.css?rev=4" />
-<link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.18.8"></script><script defer src="js/notificacoes.js?v=2"></script><style>
+<link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.18.9"></script><script defer src="js/notificacoes.js?v=2"></script><style>
 @media screen {
 #ca-nav-toggle{display:inline-flex;align-items:center;gap:.5rem}
 #ca-menu{position:fixed;inset:0 auto 0 0;width:min(320px,88vw);max-height:100dvh;overflow:auto;background:#103457;color:white;z-index:1000;padding:20px;box-shadow:0 0 0 100vmax #0006}
@@ -48,7 +48,18 @@ body .topbar.topbar-clinica{display:grid;grid-template-columns:minmax(0,1fr) aut
 #ca-menu{box-sizing:border-box}
 #ca-menu h2{font-size:20px;color:white}
 }
-</style></head>
+</style><style>@media screen{
+#ca-menu{background:#fff;color:#17334b;padding:18px;box-shadow:0 0 0 100vmax #102b4666}
+#ca-menu h2{color:#103457;margin:12px 0 18px}
+#ca-menu button,#ca-menu a{color:#17334b;background:transparent;border:0;border-radius:9px;padding:13px 10px;font-size:15px}
+#ca-menu button[aria-current="page"]{background:#dcecf8;color:#145681;font-weight:600}
+#ca-menu .ca-group{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#64748b;margin:20px 10px 5px}
+#ca-menu button:disabled{opacity:.45}
+.ca-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.ca-shortcuts button{background:#fff;border:1px solid #d6e2ed;border-radius:14px;min-height:86px;padding:12px;color:#103457;font:inherit;font-weight:600;cursor:pointer}
+.ca-shortcuts button span{display:block;font-size:23px;margin-bottom:6px;color:#17618c}
+.ca-home-title{font-size:18px;color:#103457;margin:20px 0 8px}
+}</style></head>
 <body>
   <header class="topbar topbar-clinica">
     <div class="topbar-titulo brand"><img src="assets/simbolo-ambulatorio.svg" alt="" width="48" height="48"><div>
@@ -56,13 +67,13 @@ body .topbar.topbar-clinica{display:grid;grid-template-columns:minmax(0,1fr) aut
       <p>Ambulatório Azul · Hospital Getúlio Vargas (HGV)</p>
     </div></div>
 
-    <button type="button" id="ca-nav-toggle" class="btn btn-claro no-print" aria-controls="ca-menu" aria-expanded="false">☰ Menu</button><nav id="ca-menu" class="no-print" aria-label="Menu principal" hidden><button id="ca-close" type="button">Fechar menu ×</button><h2>Curativo Azul</h2><button type="button" data-ca-view="inicio">Painel inicial</button><button type="button" data-ca-view="catalogo">Catálogo de pacientes</button><button type="button" data-ca-view="cadastro">Novo cadastro de paciente</button><button type="button" data-ca-view="atendimento">Atendimentos e declarações</button><button type="button" data-ca-view="consumo">Controle de materiais</button><a href="equipe.html">Equipe e anotações</a><a href="cadastro-profissional.html">Cadastro profissional</a><button type="button" id="ca-print">Imprimir ficha ativa</button><a id="ca-admin" href="admin.html" hidden>Administração</a><button type="button" id="ca-perfil">Meu perfil / COREN</button><button type="button" id="ca-sair">Sair</button></nav><button type="button" id="btn-sair" class="btn btn-claro btn-sair-fixo">Sair</button>
+    <button type="button" id="ca-nav-toggle" class="btn btn-claro no-print" aria-controls="ca-menu" aria-expanded="false">☰ Menu</button><nav id="ca-menu" class="no-print" aria-label="Menu principal" hidden><button id="ca-close" type="button">Fechar menu ×</button><h2>Curativo Azul</h2><button type="button" data-ca-view="inicio">Painel inicial</button><p class="ca-group">Gestão de pacientes</p><button type="button" data-ca-view="catalogo">Catálogo de pacientes</button><button type="button" data-ca-view="cadastro">Novo cadastro de paciente</button><button type="button" data-ca-view="atendimento">Atendimentos e declarações</button><p class="ca-group">Gestão ambulatorial</p><button type="button" data-ca-view="consumo">Controle de materiais</button><p class="ca-group">Configurações</p><a href="cadastro-profissional.html">Cadastro profissional</a><button type="button" id="ca-print">Imprimir ficha ativa</button><a id="ca-admin" href="admin.html" hidden>Administração</a><button type="button" id="ca-perfil">Meu perfil / COREN</button><button type="button" id="ca-sair">Sair</button></nav><button type="button" id="btn-sair" class="btn btn-claro btn-sair-fixo">Sair</button>
     <div class="topbar-acoes">
       <span id="badge-profissional" class="badge-profissional">Carregando profissional...</span>
       <button type="button" id="btn-toggle-perfil" class="btn btn-claro">Perfil / COREN</button>
       <button type="button" id="btn-imprimir-topo" class="btn btn-claro">Imprimir Ficha Ativa</button>
       <a class="btn btn-claro" href="cadastro-profissional.html">Cadastro profissional</a>
-      <a class="btn btn-claro" href="equipe.html">Equipe e anotações</a>
+      
       <a class="btn btn-claro" id="link-admin" href="admin.html" hidden>Administração</a>
     </div>
   </header>
@@ -82,7 +93,7 @@ body .topbar.topbar-clinica{display:grid;grid-template-columns:minmax(0,1fr) aut
       <div><p>Setor de Curativos · Estomaterapia</p><h2>Painel de atendimento</h2></div>
       <a class="btn btn-hero" href="#catalogo-pacientes">Abrir catálogo</a>
     </section>
-    <div id="alerta-global" class="alerta" role="alert"></div>
+    <section id="ca-home-shortcuts" class="no-print"><h2 class="ca-home-title">Acesso rápido</h2><div class="ca-shortcuts"><button type="button" data-ca-short="cadastro"><span aria-hidden="true">＋</span>Novo paciente</button><button type="button" data-ca-short="catalogo"><span aria-hidden="true">⌕</span>Buscar paciente</button><button type="button" data-ca-short="atendimento"><span aria-hidden="true">▤</span>Atendimentos</button><button type="button" data-ca-short="consumo"><span aria-hidden="true">▦</span>Controle de coberturas</button></div></section><div id="alerta-global" class="alerta" role="alert"></div>
 
     <!-- Catálogo de pacientes -->
     <section class="card no-print" id="catalogo-pacientes">
@@ -954,7 +965,7 @@ body .topbar.topbar-clinica{display:grid;grid-template-columns:minmax(0,1fr) aut
 document.addEventListener("DOMContentLoaded",()=>{
  const $=id=>document.getElementById(id), main=$("painel-principal"), menu=$("ca-menu"), toggle=$("ca-nav-toggle");
  if(!main||!menu||!toggle)return;
- const groups={inicio:[...main.querySelectorAll(":scope > .dashboard-hero,:scope > .app-install")],catalogo:[$("catalogo-pacientes")],cadastro:[$("identificacao-paciente")],atendimento:[$("historico-atendimentos"),$("estado-ficha"),$("estado-ficha")?.nextElementSibling,...main.querySelectorAll(":scope > .abas,:scope > .ficha-painel")],consumo:[$("controle-consumo")]};
+ const groups={inicio:[...main.querySelectorAll(":scope > .dashboard-hero,:scope > .app-install"),$("ca-home-shortcuts")],catalogo:[$("catalogo-pacientes")],cadastro:[$("identificacao-paciente")],atendimento:[$("historico-atendimentos"),$("estado-ficha"),$("estado-ficha")?.nextElementSibling,...main.querySelectorAll(":scope > .abas,:scope > .ficha-painel")],consumo:[$("controle-consumo")]};
  let current="inicio";
  function close(){menu.hidden=true;toggle.setAttribute("aria-expanded","false");}
  function show(name){if(!groups[name])return;current=name;for(const [key,nodes] of Object.entries(groups))for(const node of nodes)node?.classList.toggle("ca-view-hidden",key!==name);for(const b of menu.querySelectorAll("[data-ca-view]")){if(b.dataset.caView===name)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}close();}
@@ -970,6 +981,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  const observer=new MutationObserver(sync);observer.observe($("link-admin"),{attributes:true,attributeFilter:["hidden"]});observer.observe($("btn-imprimir-topo"),{attributes:true,attributeFilter:["disabled"]});sync();
  $("ca-perfil").addEventListener("click",()=>{close();$("btn-toggle-perfil").click();});
  $("ca-sair").addEventListener("click",()=>{close();$("btn-sair").click();});
+ $("ca-home-shortcuts").addEventListener("click",e=>{const b=e.target.closest("[data-ca-short]");if(b){if(b.dataset.caShort==="cadastro")$("btn-novo-paciente").click();else show(b.dataset.caShort);}});
  show("inicio");
 });
 </script></body>
