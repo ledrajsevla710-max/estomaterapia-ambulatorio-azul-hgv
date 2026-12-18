@@ -20,3 +20,5 @@
 .ca-push button:disabled{opacity:.6;cursor:default}
 .ca-push p{font-size:13px;margin:0;flex:1 1 220px}
 @media print{.ca-push{display:none!important}}
+
+.ca-push:not([open]) .ca-push-painel{display:none!important}
