@@ -1,7 +1,7 @@
 // ============================================================================
 // ESTOMATERAPIA - AMBULATÓRIO AZUL (HOSPITAL GETÚLIO VARGAS - TERESINA/PI)
 // Arquivo: js/auth.js
-// Controle de autenticação, sessão do enfermeiro e proteção de rotas
+// Controle de autenticação, sessão profissional e proteção de rotas
 // ============================================================================
 
 const AuthService = {
@@ -62,6 +62,9 @@ const AuthService = {
       await this.sair();
       return null;
     }
+    const {data,error}=await window.sb.from("profissionais_autorizados").select("categoria").eq("user_id",sessao.user.id).maybeSingle();
+    if(error||!data?.categoria) { await this.sair(); return null; }
+    if(data.categoria!=="enfermeiro"){window.location.replace("equipe.html");return null;}
     return sessao.user;
   },
 
@@ -91,3 +94,4 @@ const AuthService = {
 };
 
 window.AuthService = AuthService;
+

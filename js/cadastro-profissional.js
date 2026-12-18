@@ -22,10 +22,11 @@
  });};
  $("solicitar").onsubmit=e=>{e.preventDefault();tarefa(async()=>{
    if(!usuario)throw Error("Entre antes de solicitar.");
-   const {error}=await window.sb.rpc("hgv_solicitar_acesso",{p_nome:$("nome").value,p_coren:$("coren").value,p_unidade:$("unidade").value});
+   const {error}=await window.sb.rpc("hgv_solicitar_categoria",{p_categoria:$("categoria").value,p_nome:$("nome").value,p_coren:$("coren").value,p_unidade:$("unidade").value});
    if(error)throw Error("Não foi possível registrar a solicitação. Confira se o e-mail está confirmado ou se você já enviou um pedido.");
    await mostrar(usuario);
  });};
  $("sair").onclick=async()=>{await tarefa(async()=>{const {error}=await window.sb.auth.signOut({scope:"local"});if(error)throw Error("Não foi possível encerrar a sessão. Tente novamente.");location.replace("index.html?saida=1");});};
  await tarefa(async()=>mostrar(await Acessos.usuario()));
 })();
+
