@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="css/instalacao.css?v=1" />
   <script defer src="js/instalacao.js?v=1"></script>
   <link rel="stylesheet" href="css/declaracoes.css?rev=4" />
-<link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.18.7"></script><script defer src="js/notificacoes.js?v=2"></script><style>
+<link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.18.8"></script><script defer src="js/notificacoes.js?v=2"></script><style>
 @media screen {
 #ca-nav-toggle{display:inline-flex;align-items:center;gap:.5rem}
 #ca-menu{position:fixed;inset:0 auto 0 0;width:min(320px,88vw);max-height:100dvh;overflow:auto;background:#103457;color:white;z-index:1000;padding:20px;box-shadow:0 0 0 100vmax #0006}
@@ -29,6 +29,25 @@
 .ca-quick{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
 }
 @media print{#ca-menu,#ca-nav-toggle,.ca-quick{display:none!important}}
+</style><style>
+@media screen {
+body .topbar.topbar-clinica{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 16px}
+.topbar-clinica .topbar-titulo{min-width:0;margin:0;gap:10px}
+.topbar-clinica .topbar-titulo img{width:40px;height:40px}
+.topbar-clinica .topbar-titulo h1{font-size:19px;margin:0}
+.topbar-clinica .topbar-titulo p{font-size:12px;line-height:1.35;margin:3px 0 0}
+#ca-nav-toggle{grid-column:2;grid-row:1;width:auto;min-width:44px;min-height:44px;padding:8px 12px;justify-content:center}
+.topbar-clinica .topbar-acoes{grid-column:1/-1;display:block;margin:0;padding:0}
+.topbar-clinica #badge-profissional{display:block;width:100%;box-sizing:border-box;font-size:12px;padding:6px 10px;white-space:normal}
+.topbar-clinica #btn-sair,.topbar-clinica .topbar-acoes>button,.topbar-clinica .topbar-acoes>a{display:none!important}
+#painel-principal{padding-top:12px}
+#historico-atendimentos .atendimento-acoes{display:flex;flex-wrap:wrap;gap:8px}
+#historico-atendimentos .atendimento-acoes button{flex:1 1 140px;min-height:44px}
+#painel-principal .abas{position:static!important;display:flex;gap:8px;flex-wrap:wrap}
+#painel-principal .abas .aba-btn{flex:1 1 140px;min-height:48px;font-size:13px;line-height:1.35}
+#ca-menu{box-sizing:border-box}
+#ca-menu h2{font-size:20px;color:white}
+}
 </style></head>
 <body>
   <header class="topbar topbar-clinica">
@@ -37,7 +56,7 @@
       <p>Ambulatório Azul · Hospital Getúlio Vargas (HGV)</p>
     </div></div>
 
-    <button type="button" id="ca-nav-toggle" class="btn btn-claro no-print" aria-controls="ca-menu" aria-expanded="false">☰ Menu</button><nav id="ca-menu" class="no-print" aria-label="Menu principal" hidden><button id="ca-close" type="button">Fechar menu ×</button><h2>Curativo Azul</h2><button type="button" data-ca-view="inicio">Painel inicial</button><button type="button" data-ca-view="catalogo">Catálogo de pacientes</button><button type="button" data-ca-view="cadastro">Novo cadastro de paciente</button><button type="button" data-ca-view="atendimento">Atendimentos e declarações</button><button type="button" data-ca-view="consumo">Controle de materiais</button><a href="equipe.html">Equipe e anotações</a><button type="button" id="ca-perfil">Meu perfil / COREN</button><button type="button" id="ca-sair">Sair</button></nav><button type="button" id="btn-sair" class="btn btn-claro btn-sair-fixo">Sair</button>
+    <button type="button" id="ca-nav-toggle" class="btn btn-claro no-print" aria-controls="ca-menu" aria-expanded="false">☰ Menu</button><nav id="ca-menu" class="no-print" aria-label="Menu principal" hidden><button id="ca-close" type="button">Fechar menu ×</button><h2>Curativo Azul</h2><button type="button" data-ca-view="inicio">Painel inicial</button><button type="button" data-ca-view="catalogo">Catálogo de pacientes</button><button type="button" data-ca-view="cadastro">Novo cadastro de paciente</button><button type="button" data-ca-view="atendimento">Atendimentos e declarações</button><button type="button" data-ca-view="consumo">Controle de materiais</button><a href="equipe.html">Equipe e anotações</a><a href="cadastro-profissional.html">Cadastro profissional</a><button type="button" id="ca-print">Imprimir ficha ativa</button><a id="ca-admin" href="admin.html" hidden>Administração</a><button type="button" id="ca-perfil">Meu perfil / COREN</button><button type="button" id="ca-sair">Sair</button></nav><button type="button" id="btn-sair" class="btn btn-claro btn-sair-fixo">Sair</button>
     <div class="topbar-acoes">
       <span id="badge-profissional" class="badge-profissional">Carregando profissional...</span>
       <button type="button" id="btn-toggle-perfil" class="btn btn-claro">Perfil / COREN</button>
@@ -946,6 +965,9 @@ document.addEventListener("DOMContentLoaded",()=>{
  const map={"catalogo-pacientes":"catalogo","identificacao-paciente":"cadastro","historico-atendimentos":"atendimento","estado-ficha":"atendimento"};
  document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(a&&map[a.hash.slice(1)])show(map[a.hash.slice(1)]);},true);
  for(const [id,view] of Object.entries(map)){const node=$(id);if(!node)continue;const original=node.scrollIntoView.bind(node);node.scrollIntoView=(...args)=>{show(view);return original(...args);};}
+ $("ca-print").addEventListener("click",()=>{close();$("btn-imprimir-topo").click();});
+ const sync=()=>{$("ca-admin").hidden=$("link-admin").hidden;$("ca-print").disabled=$("btn-imprimir-topo").disabled;};
+ const observer=new MutationObserver(sync);observer.observe($("link-admin"),{attributes:true,attributeFilter:["hidden"]});observer.observe($("btn-imprimir-topo"),{attributes:true,attributeFilter:["disabled"]});sync();
  $("ca-perfil").addEventListener("click",()=>{close();$("btn-toggle-perfil").click();});
  $("ca-sair").addEventListener("click",()=>{close();$("btn-sair").click();});
  show("inicio");
