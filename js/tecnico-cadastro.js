@@ -35,7 +35,7 @@ async function carregar(){
  for(const p of rows.slice(0,20)){
   const row=element("article","","request-row");
   row.append(element("strong",p.nome_completo),element("p","Nascimento: "+(p.data_nascimento?p.data_nascimento.split("-").reverse().join("/"):"não informado")+" · SUS: "+(p.sus_parcial||"não informado")+" · "+(p.situacao_atendimento==="alta"?"Alta":"Em atendimento")));
-  const b=element("button","Abrir cadastro","btn btn-secundario");b.type="button";b.onclick=()=>executar(async()=>{encerrarDecl();preencher(await rpc("obter",{id:p.id}));msg("Cadastro selecionado.");});row.append(b);list.append(row);
+  const b=element("button","Abrir cadastro","btn btn-secundario");b.type="button";b.onclick=()=>executar(async()=>{encerrarDecl();preencher(await rpc("obter",{id:p.id}));msg("Cadastro selecionado.");});const actions=element("div","","equipe-actions");actions.append(b);if(p.situacao_atendimento!=="alta"){const atender=element("button","Selecionar para atendimento","btn btn-primario");atender.type="button";atender.onclick=()=>executar(async()=>{if(!window.EquipeAtendimento)throw Error("Aguarde a inicialização da área de atendimento e tente novamente.");const ok=await window.EquipeAtendimento.selecionar(p);msg(ok?"Paciente selecionado. Confira a supervisão na área de atendimento.":"Não foi possível selecionar agora. Confira a área de atendimento e tente novamente.");});actions.prepend(atender);}row.append(actions);list.append(row);
  }
  if(!rows.length)list.append(element("p","Nenhum paciente encontrado."));
  temMais=rows.length>20;$("tecnico-anterior").disabled=pagina===0;$("tecnico-proximo").disabled=!temMais;
