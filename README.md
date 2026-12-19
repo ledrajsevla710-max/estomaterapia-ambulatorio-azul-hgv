@@ -193,3 +193,6 @@ O projeto voltou a responder. As quatro tabelas existentes e as políticas foram
 - Testes com dados fictícios: `tests/admin-materiais-db.sql` (migração 16; substitui o teste histórico de consumo da equipe).
 - Voltar percorre os módulos sem encerrar a sessão; Sair exige confirmação. A entrada permite recuperar senha por e-mail; os painéis têm Alterar senha. A troca autenticada exige a senha atual, a nova senha tem ao menos 8 caracteres e a confirmação deve coincidir. Após salvar, solicita encerramento das sessões pelo Supabase.
 - Configurar em Supabase Authentication > URL Configuration a URL de redirecionamento `https://ledrajsevla710-max.github.io/estomaterapia-ambulatorio-azul-hgv/senha.html?modo=nova`, mantendo a URL inicial correta do projeto. O link de recuperação também é encaminhado da entrada para a tela de senha. Verificar SMTP, limites de envio e entrega com uma conta de teste autorizada; o código não garante o recebimento do e-mail.
+
+### Revisão de acesso — 19/12/2026
+- A tela inicial exige e-mail e senha; não redireciona automaticamente por token persistido. A sessão fica restrita à aba/janela e não é armazenada permanentemente. A mudança pode exigir novo login na primeira atualização. Voltar entre módulos mantém a sessão, e Sair encerra a sessão.

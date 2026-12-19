@@ -95,7 +95,7 @@ const AuthService = {
       return "E-mail ainda não confirmado. Verifique a caixa de entrada.";
     }
     if (msg.includes("password should be at least")) {
-      return "A senha deve ter pelo menos 6 caracteres.";
+      return "A senha não atende aos requisitos do serviço de autenticação.";
     }
     if (msg.includes("user already registered")) {
       return "Este e-mail já possui conta cadastrada.";
