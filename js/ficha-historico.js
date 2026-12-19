@@ -126,8 +126,7 @@ const FichaHistoricoService = {
       observacoes: getVal("hist-observacoes").trim() || null,
 
       profissional_nome: getVal("hist-profissional-nome").trim() || (perfilProfissional && perfilProfissional.nome_completo) || null,
-      profissional_coren: getVal("hist-profissional-coren").trim() || (perfilProfissional && perfilProfissional.coren) || null,
-      assinatura_data_url: window.AssinaturaService ? window.AssinaturaService.obterImagem("hist") : null
+      profissional_coren: getVal("hist-profissional-coren").trim() || (perfilProfissional && perfilProfissional.coren) || null
     };
   },
 

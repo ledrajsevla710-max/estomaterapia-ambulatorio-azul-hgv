@@ -80,8 +80,7 @@ const FichaCurativoService = {
 
       avaliacao_enfermagem: getVal("cur-avaliacao-enfermagem").trim() || null,
       profissional_nome: getVal("cur-profissional-nome").trim() || (perfilProfissional && perfilProfissional.nome_completo) || null,
-      profissional_coren: getVal("cur-profissional-coren").trim() || (perfilProfissional && perfilProfissional.coren) || null,
-      assinatura_data_url: window.AssinaturaService ? window.AssinaturaService.obterImagem("cur") : null
+      profissional_coren: getVal("cur-profissional-coren").trim() || (perfilProfissional && perfilProfissional.coren) || null
     };
   },
 

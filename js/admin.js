@@ -53,7 +53,7 @@
  window.addEventListener("pageshow",e=>{if(e.persisted){ocultarDados();location.reload();}});
  async function abrir(u){if(!u||await Acessos.papel(u.id)!=="administrador"){if(u){$("sair").hidden=false;msg("Esta conta não possui autorização administrativa.","erro");}return;}admin=u;AdminPacientes.limpar();$("admin-pacientes").hidden=true;$("admin-profissionais").hidden=false;$("entrada").hidden=true;$("sair").hidden=false;$("area-admin").hidden=false;await carregar();}
  $("form-admin").addEventListener("submit",e=>{e.preventDefault();tarefa(async()=>{await abrir(await Acessos.entrar($("email").value,$("senha").value));$("senha").value="";});});
- $("sair").onclick=async()=>{await tarefa(async()=>{const {error}=await window.sb.auth.signOut({scope:"local"});if(error)throw Error("Não foi possível encerrar a sessão. Tente novamente.");ocultarDados();location.replace("index.html?saida=1");});};
+ $("sair").onclick=async()=>{if(!window.confirm("Deseja realmente encerrar a sessão administrativa? As alterações não salvas serão descartadas."))return;await tarefa(async()=>{const {error}=await window.sb.auth.signOut({scope:"local"});if(error)throw Error("Não foi possível encerrar a sessão. Tente novamente.");ocultarDados();location.replace("index.html?saida=1");});};
  $("atualizar").onclick=() => tarefa(carregar);
  $("filtro").onchange=()=>{pagina=0;tarefa(carregar);};
  $("anterior").onclick=()=>{if(pagina>0)pagina--;tarefa(carregar);};$("proxima").onclick=()=>{pagina++;tarefa(carregar);};

@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="css/instalacao.css?v=1" />
   <script defer src="js/instalacao.js?v=1"></script>
   <link rel="stylesheet" href="css/declaracoes.css?rev=4" />
-<link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.18.10"></script><script defer src="js/notificacoes.js?v=2"></script><style>
+<link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.19.1"></script><script defer src="js/notificacoes.js?v=2"></script><style>
 @media screen {
 #ca-nav-toggle{display:inline-flex;align-items:center;gap:.5rem}
 #ca-menu{position:fixed;inset:0 auto 0 0;width:min(320px,88vw);max-height:100dvh;overflow:auto;background:#103457;color:white;z-index:1000;padding:20px;box-shadow:0 0 0 100vmax #0006}
@@ -59,7 +59,25 @@ body .topbar.topbar-clinica{display:grid;grid-template-columns:minmax(0,1fr) aut
 .ca-shortcuts button{background:#fff;border:1px solid #d6e2ed;border-radius:14px;min-height:86px;padding:12px;color:#103457;font:inherit;font-weight:600;cursor:pointer}
 .ca-shortcuts button span{display:block;font-size:23px;margin-bottom:6px;color:#17618c}
 .ca-home-title{font-size:18px;color:#103457;margin:20px 0 8px}
-}</style></head>
+}</style><style>
+@media screen{
+#ca-contexto{padding:14px 16px;border-left:4px solid #17618c}
+#ca-contexto small{color:#64748b}#ca-contexto .section-heading{gap:12px;flex-wrap:wrap}
+#ca-contexto strong{overflow-wrap:anywhere}#ca-contexto button{min-height:44px}
+.ca-shortcuts{grid-template-columns:repeat(auto-fit,minmax(136px,1fr))}
+#ca-menu #ca-sair{margin-top:10px;border-top:1px solid #d6e2ed;color:#9b3333}
+.box-assinatura{display:none!important}
+#ca-ficha-voltar{gap:8px;flex-wrap:wrap}
+#ca-historico .resultado-item{gap:8px}
+#ca-menu[hidden],#ca-contexto[hidden]{display:none!important}
+}
+@media print{body.ca-consumo-imprimir> :not(#ca-consumo-relatorio){display:none!important}
+body.ca-consumo-imprimir #ca-consumo-relatorio{display:block!important;color:#111;background:white;font:11pt Arial,sans-serif;page:ca-consumo}@page ca-consumo{size:A4 portrait;margin:12mm}
+#ca-consumo-relatorio table{width:100%;border-collapse:collapse}
+#ca-consumo-relatorio th,#ca-consumo-relatorio td{padding:6px;border:1px solid #888;text-align:left}
+#ca-consumo-relatorio h1{font-size:18pt}}
+@media screen{#ca-consumo-relatorio{display:none}}
+</style></head>
 <body>
   <header class="topbar topbar-clinica">
     <div class="topbar-titulo brand"><img src="assets/simbolo-ambulatorio.svg" alt="" width="48" height="48"><div>
@@ -67,12 +85,19 @@ body .topbar.topbar-clinica{display:grid;grid-template-columns:minmax(0,1fr) aut
       <p>Ambulatório Azul · Hospital Getúlio Vargas (HGV)</p>
     </div></div>
 
-    <button type="button" id="ca-nav-toggle" class="btn btn-claro no-print" aria-controls="ca-menu" aria-expanded="false">☰ Menu</button><nav id="ca-menu" class="no-print" aria-label="Menu principal" hidden><button id="ca-close" type="button">Fechar menu ×</button><h2>Curativo Azul</h2><button type="button" data-ca-view="inicio">Painel inicial</button><p class="ca-group">Gestão de pacientes</p><button type="button" data-ca-view="catalogo">Catálogo de pacientes</button><button type="button" data-ca-view="cadastro">Novo cadastro de paciente</button><button type="button" data-ca-view="atendimento">Atendimentos e declarações</button><p class="ca-group">Gestão ambulatorial</p><button type="button" data-ca-view="consumo">Controle de materiais</button><p class="ca-group">Configurações</p><a href="cadastro-profissional.html">Cadastro profissional</a><button type="button" id="ca-print">Imprimir ficha ativa</button><a id="ca-admin" href="admin.html" hidden>Administração</a><button type="button" id="ca-perfil">Meu perfil / COREN</button><button type="button" id="ca-sair">Sair</button></nav><button type="button" id="btn-sair" class="btn btn-claro btn-sair-fixo">Sair</button>
+    <button type="button" id="ca-nav-toggle" class="btn btn-claro no-print" aria-controls="ca-menu" aria-expanded="false">☰ Menu</button>
+<nav id="ca-menu" class="no-print" aria-label="Menu principal" hidden>
+<button id="ca-close" type="button">Fechar menu ×</button><h2>Curativo Azul</h2>
+<button type="button" data-ca-view="inicio">Painel inicial</button>
+<p class="ca-group">Gestão de pacientes</p><button type="button" data-ca-view="catalogo">Catálogo de pacientes</button><button type="button" data-ca-view="cadastro">Novo cadastro de paciente</button>
+<p class="ca-group">Assistência ambulatorial</p><button type="button" data-ca-view="atendimento">Novo atendimento</button><button type="button" data-ca-view="historico">Histórico de atendimentos</button><button type="button" data-ca-view="ficha">Ficha aberta</button><button type="button" data-ca-view="declaracoes">Declarações</button>
+<p class="ca-group">Gestão de materiais</p><button type="button" data-ca-view="individual">Consumo por paciente</button><button type="button" data-ca-view="consumo">Controle geral de materiais</button>
+<p class="ca-group">Minha conta</p><a id="ca-admin" href="admin.html" hidden>Administração</a><button type="button" id="ca-sair">Sair</button></nav><button type="button" id="btn-sair" class="btn btn-claro btn-sair-fixo">Sair</button>
     <div class="topbar-acoes">
       <span id="badge-profissional" class="badge-profissional">Carregando profissional...</span>
       <button type="button" id="btn-toggle-perfil" class="btn btn-claro">Perfil / COREN</button>
       <button type="button" id="btn-imprimir-topo" class="btn btn-claro">Imprimir Ficha Ativa</button>
-      <a class="btn btn-claro" href="cadastro-profissional.html">Cadastro profissional</a>
+      
       
       <a class="btn btn-claro" id="link-admin" href="admin.html" hidden>Administração</a>
     </div>
@@ -93,7 +118,7 @@ body .topbar.topbar-clinica{display:grid;grid-template-columns:minmax(0,1fr) aut
       <div><p>Setor de Curativos · Estomaterapia</p><h2>Painel de atendimento</h2></div>
       <a class="btn btn-hero" href="#catalogo-pacientes">Abrir catálogo</a>
     </section>
-    <section id="ca-home-shortcuts" class="no-print"><h2 class="ca-home-title">Acesso rápido</h2><div class="ca-shortcuts"><button type="button" data-ca-short="cadastro"><span aria-hidden="true">＋</span>Novo paciente</button><button type="button" data-ca-short="catalogo"><span aria-hidden="true">⌕</span>Buscar paciente</button><button type="button" data-ca-short="atendimento"><span aria-hidden="true">▤</span>Atendimentos</button><button type="button" data-ca-short="consumo"><span aria-hidden="true">▦</span>Controle de coberturas</button></div></section><div id="alerta-global" class="alerta" role="alert"></div>
+    <section id="ca-home-shortcuts" class="no-print"><h2 class="ca-home-title">Gestão de pacientes</h2><div class="ca-shortcuts"><button type="button" data-ca-short="cadastro"><span aria-hidden="true">＋</span>Novo paciente</button><button type="button" data-ca-short="catalogo"><span aria-hidden="true">⌕</span>Catálogo de pacientes</button></div><h2 class="ca-home-title">Assistência ambulatorial</h2><div class="ca-shortcuts"><button type="button" data-ca-short="atendimento"><span aria-hidden="true">＋</span>Novo atendimento</button><button type="button" data-ca-short="historico"><span aria-hidden="true">▤</span>Histórico</button><button type="button" data-ca-short="declaracoes"><span aria-hidden="true">▧</span>Declarações</button></div><h2 class="ca-home-title">Gestão de materiais</h2><div class="ca-shortcuts"><button type="button" data-ca-short="individual"><span aria-hidden="true">▦</span>Consumo por paciente</button><button type="button" data-ca-short="consumo"><span aria-hidden="true">▦</span>Controle geral</button></div></section><div id="alerta-global" class="alerta" role="alert"></div><section id="ca-contexto" class="card no-print" hidden><div class="section-heading"><div><small>Paciente selecionado</small><strong id="ca-paciente-nome" style="display:block;margin-top:4px">Nenhum paciente selecionado</strong></div><button type="button" class="btn btn-secundario" id="ca-trocar-paciente">Selecionar paciente</button></div></section>
 
     <!-- Catálogo de pacientes -->
     <section class="card no-print" id="catalogo-pacientes">
@@ -245,12 +270,11 @@ body .topbar.topbar-clinica{display:grid;grid-template-columns:minmax(0,1fr) aut
       </form>
     </section>
 
-    <section class="card no-print" id="historico-atendimentos">
-      <div class="section-heading"><div><h2 class="card-titulo">Atendimento do paciente</h2><p id="paciente-atendimento" class="paciente-atendimento">Selecione ou cadastre um paciente.</p><p class="muted" id="atendimentos-status" role="status"></p></div></div>
-      <div class="atendimento-acoes"><button type="button" id="btn-novo-historico" class="btn btn-secundario" disabled>+ Nova ficha de histórico</button><button type="button" id="btn-novo-curativo" class="btn btn-primario" disabled>+ Nova ficha de curativo</button><button type="button" id="btn-declaracao" class="btn btn-secundario" disabled>Declaração</button></div>
-      <div id="lista-atendimentos"></div>
+    <section class="card no-print" id="historico-atendimentos"><h2 class="card-titulo">Novo atendimento</h2><p id="paciente-atendimento" class="paciente-atendimento">Selecione ou cadastre um paciente.</p><div class="atendimento-acoes"><button type="button" id="btn-novo-historico" class="btn btn-secundario" disabled>Nova ficha de histórico de enfermagem</button><button type="button" id="btn-novo-curativo" class="btn btn-primario" disabled>Nova avaliação de curativo</button></div></section>
+<section class="card no-print" id="ca-historico"><h2 class="card-titulo">Histórico de atendimentos</h2><p class="muted" id="atendimentos-status" role="status">Selecione um paciente para consultar as fichas salvas.</p><div id="lista-atendimentos"></div>
       <div class="catalogo-paginacao"><button type="button" id="btn-atend-prev" class="btn btn-secundario" disabled>Anterior</button><span id="atend-pagina">Página 1</span><button type="button" id="btn-atend-next" class="btn btn-secundario" disabled>Próxima</button></div>
     </section>
+<section class="card no-print" id="ca-declaracoes"><h2 class="card-titulo">Declarações</h2><p>Emita a declaração de comparecimento, acompanhante ou acompanhamento em período a partir dos registros salvos; assine e carimbe no papel.</p><button type="button" id="btn-declaracao" class="btn btn-primario" disabled>Preparar declaração</button></section>
     <div id="perfil-pendente" class="perfil-pendente no-print" role="status" hidden>
       <div><strong>Identificação profissional pendente</strong><p>Informe seu nome e COREN antes de salvar a ficha.</p></div>
       <button type="button" id="btn-completar-perfil" class="btn btn-primario">Completar identificação</button>
@@ -281,8 +305,8 @@ body .topbar.topbar-clinica{display:grid;grid-template-columns:minmax(0,1fr) aut
       </form>
     </section>
 
-    <div id="estado-ficha" class="estado-ficha no-print" role="status">Selecione um paciente.</div>
-    <div class="barra-acoes no-print"><button type="button" id="btn-declaracao-ficha" class="btn btn-secundario" disabled>Declaração de comparecimento</button></div>
+    <div id="ca-ficha-voltar" class="barra-acoes no-print"><button type="button" class="btn btn-secundario" data-ca-short="atendimento">Novo atendimento</button><button type="button" class="btn btn-secundario" data-ca-short="historico">Ver histórico</button></div><div id="estado-ficha" class="estado-ficha no-print" role="status">Selecione um paciente.</div>
+    <div hidden class="no-print"><button type="button" id="btn-declaracao-ficha" disabled>Declaração de comparecimento</button></div>
     <!-- Abas de seleção das duas fichas -->
     <div class="abas no-print" role="tablist">
       <button type="button" class="aba-btn ativa" data-ficha="historico" role="tab" aria-selected="true">
@@ -663,13 +687,8 @@ body .topbar.topbar-clinica{display:grid;grid-template-columns:minmax(0,1fr) aut
           </div>
 
           <div class="box-assinatura">
-            <canvas id="canvas-assinatura-hist" class="canvas-assinatura"></canvas>
-            <img id="assinatura-img-hist" class="oculto" alt="Assinatura na ficha" style="max-height: 85px;" />
-            <div class="barra-acoes no-print" style="justify-content: flex-start; margin-top: 8px;">
-              <button type="button" id="btn-limpar-ass-hist" class="btn btn-secundario">Limpar Assinatura</button>
-            </div>
             <div id="legenda-assinatura-hist" class="linha-assinatura-impressao">
-              Enfermeiro(a) Responsável • Ambulatório Azul - HGV
+              Assinatura manuscrita e carimbo • Ambulatório Azul - HGV
             </div>
           </div>
         </div>
@@ -886,13 +905,8 @@ body .topbar.topbar-clinica{display:grid;grid-template-columns:minmax(0,1fr) aut
           </div>
 
           <div class="box-assinatura" style="margin-top: 12px;">
-            <canvas id="canvas-assinatura-cur" class="canvas-assinatura"></canvas>
-            <img id="assinatura-img-cur" class="oculto" alt="Assinatura na ficha de curativo" style="max-height: 85px;" />
-            <div class="barra-acoes no-print" style="justify-content: flex-start; margin-top: 8px;">
-              <button type="button" id="btn-limpar-ass-cur" class="btn btn-secundario">Limpar Assinatura</button>
-            </div>
             <div id="legenda-assinatura-cur" class="linha-assinatura-impressao">
-              Enfermeiro(a) Responsável • Ambulatório Azul - HGV
+              Assinatura manuscrita e carimbo • Ambulatório Azul - HGV
             </div>
           </div>
         </div>
@@ -904,7 +918,7 @@ body .topbar.topbar-clinica{display:grid;grid-template-columns:minmax(0,1fr) aut
         </div>
       </form>
     </section>
-  <section id="controle-consumo" class="card no-print"><h2>Controle de consumo de materiais</h2><p>Totais das fichas salvas no período. Informe quantidade e unidade na ficha (ex.: 2 pacotes, 100 mL). Não representa saldo de estoque.</p><div class="grid"><div class="campo col-6"><label for="consumo-inicio">De</label><input type="date" id="consumo-inicio"></div><div class="campo col-6"><label for="consumo-fim">Até</label><input type="date" id="consumo-fim"></div></div><div class="atendimento-acoes"><button type="button" class="btn btn-primario" id="consumo-consultar">Consultar consumo</button><button type="button" class="btn btn-secundario" id="consumo-exportar" disabled>Baixar planilha (CSV)</button><button type="button" class="btn btn-secundario" id="consumo-detalhar" disabled>Baixar por atendimento (CSV)</button></div><p role="status" aria-live="polite"></p><div style="overflow-x:auto"><table class="tabela-ficha"><thead><tr><th>Grupo</th><th>Material / cobertura</th><th>Unidade</th><th>Quantidade</th><th>Registros</th></tr></thead><tbody></tbody></table></div></section></main>
+  <section id="controle-consumo" class="card no-print"><h2 id="consumo-titulo">Controle geral de materiais</h2><p id="consumo-escopo" class="muted"></p><p>Totais das fichas salvas no período. Informe quantidade e unidade na ficha (ex.: 2 pacotes, 100 mL). Não representa saldo de estoque.</p><div class="grid"><div class="campo col-6"><label for="consumo-inicio">De</label><input type="date" id="consumo-inicio"></div><div class="campo col-6"><label for="consumo-fim">Até</label><input type="date" id="consumo-fim"></div></div><div class="atendimento-acoes"><button type="button" class="btn btn-primario" id="consumo-consultar">Consultar consumo</button><button type="button" class="btn btn-secundario" id="consumo-exportar" disabled>Baixar planilha (CSV)</button><button type="button" class="btn btn-secundario" id="consumo-detalhar" disabled>Baixar por atendimento (CSV)</button><button type="button" class="btn btn-secundario" id="consumo-imprimir" disabled>Imprimir relatório</button></div><p role="status" aria-live="polite"></p><div style="overflow-x:auto"><table class="tabela-ficha"><thead><tr><th>Grupo</th><th>Material / cobertura</th><th>Unidade</th><th>Quantidade</th><th>Registros</th></tr></thead><tbody></tbody></table></div></section></main>
 
 <dialog id="decl-dialog" aria-labelledby="decl-titulo">
   <div class="ca-decl-header"><div><h2 id="decl-titulo">Declaração de comparecimento</h2><p>Use fichas salvas, confira os dados e assine manualmente o documento impresso.</p></div><button type="button" class="btn btn-secundario" id="decl-fechar">Fechar</button></div>
@@ -953,39 +967,40 @@ body .topbar.topbar-clinica{display:grid;grid-template-columns:minmax(0,1fr) aut
   <script src="js/auth.js?rev=equipe1"></script>
   <script src="js/perfil-profissional.js?rev=4"></script>
   <script src="js/pacientes.js?rev=4"></script>
-  <script src="js/assinatura.js?rev=5"></script>
-  <script src="js/ficha-historico.js?rev=6"></script>
-  <script src="js/ficha-curativo.js?rev=6"></script>
-  <script src="js/impressao.js?rev=8"></script>
-  <script src="js/declaracao-pdf.js?rev=2"></script><script src="js/declaracoes.js?rev=3"></script>
-  <script src="js/painel.js?rev=8"></script>
-<script src="js/consumo.js?rev=2"></script>
+  <script src="js/ficha-historico.js?rev=7"></script>
+  <script src="js/ficha-curativo.js?rev=7"></script>
+  <script src="js/impressao.js?rev=9"></script>
+  <script src="js/declaracao-pdf.js?rev=3"></script><script src="js/declaracoes.js?rev=3"></script>
+  <script src="js/painel.js?rev=9"></script>
+<script src="js/consumo.js?rev=3"></script>
   <p id="falha-acesso" class="falha-acesso" role="alert" hidden></p>
 <script>
 document.addEventListener("DOMContentLoaded",()=>{
- const $=id=>document.getElementById(id), main=$("painel-principal"), menu=$("ca-menu"), toggle=$("ca-nav-toggle");
- if(!main||!menu||!toggle)return;
- const groups={inicio:[...main.querySelectorAll(":scope > .dashboard-hero,:scope > .app-install"),$("ca-home-shortcuts")],catalogo:[$("catalogo-pacientes")],cadastro:[$("identificacao-paciente")],atendimento:[$("historico-atendimentos"),$("estado-ficha"),$("estado-ficha")?.nextElementSibling,...main.querySelectorAll(":scope > .abas,:scope > .ficha-painel")],consumo:[$("controle-consumo")]};
- let current="inicio";
+ const $=id=>document.getElementById(id), main=$("painel-principal"), menu=$("ca-menu"), toggle=$("ca-nav-toggle"), context=$("ca-contexto");
+ const groups={inicio:[...main.querySelectorAll(":scope > .dashboard-hero,:scope > .app-install"),$("ca-home-shortcuts")],catalogo:[$("catalogo-pacientes")],cadastro:[$("identificacao-paciente")],atendimento:[$("historico-atendimentos")],historico:[$("ca-historico")],declaracoes:[$("ca-declaracoes")],ficha:[$("ca-ficha-voltar"),$("estado-ficha"),...main.querySelectorAll(":scope > .abas,:scope > .ficha-painel")],consumo:[$("controle-consumo")]};
+ const scoped=new Set(["atendimento","historico","declaracoes","ficha","individual"]);
+ let current="inicio", intended=null;
+ const patient=()=>window.PacientesService?.pacienteSelecionado;
+ function sync(){const p=patient();context.hidden=!scoped.has(current);$("ca-paciente-nome").textContent=p?.nome_completo||"Nenhum paciente selecionado";$("ca-trocar-paciente").textContent=p?.id?"Trocar paciente":"Selecionar paciente";$("ca-admin").hidden=$("link-admin").hidden;}
  function close(){menu.hidden=true;toggle.setAttribute("aria-expanded","false");}
- function show(name){if(!groups[name])return;current=name;for(const [key,nodes] of Object.entries(groups))for(const node of nodes)node?.classList.toggle("ca-view-hidden",key!==name);for(const b of menu.querySelectorAll("[data-ca-view]")){if(b.dataset.caView===name)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}close();}
+ function show(name){if(name!=="individual"&&!groups[name])return;current=name;const group=name==="individual"?"consumo":name;for(const [key,nodes] of Object.entries(groups))for(const node of nodes)node?.classList.toggle("ca-view-hidden",key!==group);
+ for(const b of menu.querySelectorAll("[data-ca-view]")){if(b.dataset.caView===name)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}
+ if(group==="consumo")window.dispatchEvent(new CustomEvent("ca-consumo-escopo",{detail:name==="individual"?"individual":"geral"}));
+ sync();close();}
+ function navigate(name){intended=null;if(name==="cadastro"){$("btn-novo-paciente").click();return;}if(scoped.has(name)&&!patient()?.id){intended=name;show("catalogo");}else show(name);window.scrollTo(0,0);}
  toggle.addEventListener("click",()=>{menu.hidden=!menu.hidden;toggle.setAttribute("aria-expanded",String(!menu.hidden));if(!menu.hidden)menu.querySelector("button")?.focus();});
  $("ca-close").addEventListener("click",()=>{close();toggle.focus();});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!menu.hidden){close();toggle.focus();}});
- menu.addEventListener("click",e=>{const b=e.target.closest("[data-ca-view]");if(b){if(b.dataset.caView==="cadastro"){$("btn-novo-paciente").click();}else{show(b.dataset.caView);window.scrollTo(0,0);}}});
- const map={"catalogo-pacientes":"catalogo","identificacao-paciente":"cadastro","historico-atendimentos":"atendimento","estado-ficha":"atendimento"};
- document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(a&&map[a.hash.slice(1)])show(map[a.hash.slice(1)]);},true);
- for(const [id,view] of Object.entries(map)){const node=$(id);if(!node)continue;const original=node.scrollIntoView.bind(node);node.scrollIntoView=(...args)=>{show(view);return original(...args);};}
- $("ca-print").addEventListener("click",()=>{close();$("btn-imprimir-topo").click();});
- const sync=()=>{$("ca-admin").hidden=$("link-admin").hidden;$("ca-print").disabled=$("btn-imprimir-topo").disabled;};
- const observer=new MutationObserver(sync);observer.observe($("link-admin"),{attributes:true,attributeFilter:["hidden"]});observer.observe($("btn-imprimir-topo"),{attributes:true,attributeFilter:["disabled"]});sync();
- $("ca-perfil").addEventListener("click",()=>{close();$("btn-toggle-perfil").click();});
+ menu.addEventListener("click",e=>{const b=e.target.closest("[data-ca-view]");if(b)navigate(b.dataset.caView);});
+ document.addEventListener("click",e=>{const b=e.target.closest("[data-ca-short]");if(b)navigate(b.dataset.caShort);});
+ $("ca-trocar-paciente").addEventListener("click",()=>{intended=current;show("catalogo");window.scrollTo(0,0);});
+ const map={"catalogo-pacientes":"catalogo","identificacao-paciente":"cadastro","historico-atendimentos":"atendimento","estado-ficha":"ficha"};
+ document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(a&&map[a.hash.slice(1)]){e.preventDefault();if(a.hash==="#identificacao-paciente"){intended=null;show("cadastro");window.scrollTo(0,0);}else navigate(map[a.hash.slice(1)]);}},true);
+ for(const [id,view] of Object.entries(map)){const node=$(id);const original=node.scrollIntoView.bind(node);node.scrollIntoView=(...args)=>{const destination=id==="historico-atendimentos"&&intended?intended:view;intended=null;show(destination);if(destination!==view){window.scrollTo(0,0);return;}return original(...args);};}
+ const observer=new MutationObserver(sync);observer.observe($("link-admin"),{attributes:true,attributeFilter:["hidden"]});observer.observe($("paciente-atendimento"),{childList:true,subtree:true});
  $("ca-sair").addEventListener("click",()=>{close();$("btn-sair").click();});
- $("ca-home-shortcuts").addEventListener("click",e=>{const b=e.target.closest("[data-ca-short]");if(b){if(b.dataset.caShort==="cadastro")$("btn-novo-paciente").click();else show(b.dataset.caShort);}});
+ window.addEventListener("ca-paciente-alterado",sync);
  show("inicio");
 });
 </script></body>
 </html>
-
-
-
