@@ -1,43 +1,51 @@
 /* PDF A4 de declarações, criado inteiramente no aparelho. Sem serviços externos. */
 (function(root){
 "use strict";
-const W=595.28,H=841.89,M=71, enc=new TextEncoder();
+const W=595.28,H=841.89,M=64, enc=new TextEncoder();
 const bytes=s=>enc.encode(s);
 const join=parts=>{const out=new Uint8Array(parts.reduce((n,v)=>n+v.length,0));let at=0;for(const v of parts){out.set(v,at);at+=v.length;}return out;};
 const extra={"€":128,"‚":130,"ƒ":131,"„":132,"…":133,"†":134,"‡":135,"ˆ":136,"‰":137,"Š":138,"‹":139,"Œ":140,"Ž":142,"‘":145,"’":146,"“":147,"”":148,"•":149,"–":150,"—":151,"˜":152,"™":153,"š":154,"›":155,"œ":156,"ž":158,"Ÿ":159};
 function hex(t){let result="";for(const ch of String(t??"").normalize("NFC")){const n=ch.codePointAt(0),v=extra[ch]??((n>=32&&n<=126||n>=160&&n<=255)?n:null);if(v===null)throw Error("Há um caractere não suportado no PDF. Confira o texto da declaração.");result+=v.toString(16).padStart(2,"0");}return "<"+result+">";}
-function width(t,font,size){let total=0;for(const ch of String(t).normalize("NFC")){const plain=ch.normalize("NFD")[0];let k=0.58;if(" ilI.,:;!'|".includes(plain))k=.30;else if("mMwW@%".includes(plain))k=.93;else if(/[A-Z]/.test(plain))k=.74;else if(/[0-9]/.test(plain))k=.57;else if("-–—".includes(plain))k=.64;total+=k;}return total*size*(font==="F3"?1.04:1);}
+// Standard PDF font advances, in 1/1000 em (WinAnsi), not approximate character counts.
+const advances={"F1":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,250,333,408,500,500,833,778,180,333,333,500,564,250,333,250,278,500,500,500,500,500,500,500,500,500,500,278,278,564,564,564,444,921,722,667,667,722,611,556,722,722,333,389,722,611,889,722,722,556,722,667,556,611,722,722,944,722,722,611,333,278,333,469,500,333,444,500,444,500,444,333,500,500,278,278,500,278,778,500,500,500,500,333,389,278,500,500,722,500,500,444,480,200,480,541,761,500,761,333,500,444,1000,500,500,333,1000,556,333,889,761,611,761,761,333,333,444,444,350,500,1000,333,980,389,333,722,761,444,722,250,333,500,500,500,500,200,500,333,760,276,500,564,333,760,333,400,564,300,300,333,500,453,250,333,300,310,500,750,750,750,444,722,722,722,722,722,722,889,667,611,611,611,611,333,333,333,333,722,722,722,722,722,722,722,564,722,722,722,722,722,722,556,500,444,444,444,444,444,444,667,444,444,444,444,444,278,278,278,278,500,500,500,500,500,500,500,564,500,500,500,500,500,500,500,500],"F2":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,761,222,556,333,1000,556,556,333,1000,667,333,1000,761,611,761,761,222,222,333,333,350,556,1000,333,1000,500,333,944,761,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],"F3":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,761,278,556,500,1000,556,556,333,1000,667,333,1000,761,611,761,761,278,278,500,500,350,556,1000,333,1000,556,333,944,761,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556]};
+function width(t,font,size){let total=0;for(const ch of String(t??"").normalize("NFC")){const n=ch.codePointAt(0),v=extra[ch]??n;total+=advances[font][v]??600;}return total*size/1000;}
 function wrap(text,font,size,max){const words=String(text??"").trim().split(/\s+/).filter(Boolean),lines=[];let line="";for(let w of words){if(width(w,font,size)>max){if(line){lines.push(line);line="";}while(width(w,font,size)>max){let head="";for(const ch of w){if(width(head+ch,font,size)>max)break;head+=ch;}if(!head)break;lines.push(head);w=w.slice(head.length);}}const candidate=line?line+" "+w:w;if(line&&width(candidate,font,size)>max){lines.push(line);line=w;}else line=candidate;}if(line)lines.push(line);return lines;}
 const num=n=>Number(n.toFixed(2));
 function montar(doc,logos){
  if(!doc?.titulo||!doc?.assinante||!doc?.coren||!doc?.corpo?.length)throw Error("Dados da declaração incompletos.");
  if(!Array.isArray(logos)||logos.length!==2||logos.some(x=>!x||!x.bytes?.length||!x.width||!x.height))throw Error("Não foi possível carregar o timbre da declaração.");
  const op=[];
- function text(str,x,y,font="F1",size=12,align="left"){if(!str)return;const w=width(str,font,size),at=align==="center"?x-w/2:align==="right"?x-w:x;op.push("BT /"+font+" "+size+" Tf 1 0 0 1 "+num(at)+" "+num(y)+" Tm "+hex(str)+" Tj ET");}
+ function text(str,x,y,font="F1",size=12,align="left",space=0){if(!str)return;const w=width(str,font,size),at=align==="center"?x-w/2:align==="right"?x-w:x;op.push("BT /"+font+" "+size+" Tf "+num(space)+" Tw 1 0 0 1 "+num(at)+" "+num(y)+" Tm "+hex(str)+" Tj ET");}
  function center(str,y,font,size){text(str,W/2,y,font,size,"center");}
  function img(i,x,top,bw,bh){const l=logos[i],s=Math.min(bw/l.width,bh/l.height),w=l.width*s,h=l.height*s;op.push("q "+num(w)+" 0 0 "+num(h)+" "+num(x+(bw-w)/2)+" "+num(top-h)+" cm /I"+(i+1)+" Do Q");}
- op.push("0 0 0 rg");img(0,W/2-126,801,100,51);img(1,W/2+42,801,84,51);
- let y=737;for(const s of ["GOVERNO DO ESTADO DO PIAUÍ","SECRETARIA DE ESTADO DA SAÚDE","HOSPITAL GETÚLIO VARGAS - HGV","AMBULATÓRIO INTEGRADO GOV. DIRCEU MENDES ARCOVERDE"]){center(s,y,"F3",s.length>50?7.8:9);y-=12;}
- center(doc.titulo,676,"F3",15);center(doc.subtipo||"",655,"F2",10);
- const max=W-2*M;
- const blocks=[...doc.corpo.map(s=>({t:s,font:"F1",kind:"body"})),...(doc.info||[]).map(s=>({t:s,font:"F2",kind:"info"}))];
- let fs=12,layout=[],bodyH=0;
- for(;;){layout=blocks.map(b=>{const s=b.kind==="info"?Math.min(10,fs):fs,leading=s*1.48;return{...b,s,leading,lines:wrap(b.t,b.font,s,max)}});bodyH=layout.reduce((acc,b)=>acc+b.lines.length*b.leading+9,0);if(bodyH<=320||fs<=10.5)break;fs-=.5;}
- if(bodyH>320)throw Error("A declaração contém texto demais para uma folha A4. Reduza o texto ou desmarque a lista de datas.");
- y=622;for(const b of layout){for(const l of b.lines){text(l,M,y,b.font,b.s);y-=b.leading;}y-=9;}
- text(doc.emissao,W-M,y-17,"F1",12,"right");
- const signY=y-102;
- if(signY<126)throw Error("O texto ultrapassa o espaço de assinatura. Reduza o conteúdo.");
- op.push("0.65 w "+num(W/2-127)+" "+num(signY)+" m "+num(W/2+127)+" "+num(signY)+" l S");
- let sy=signY-16;for(const line of wrap(doc.assinante,"F3",10.5,max)){center(line,sy,"F3",10.5);sy-=14;}
- for(const line of wrap(doc.cargo||"Enfermeiro(a)","F2",10,max)){center(line,sy,"F2",10);sy-=13;}
- if(sy-15<75)throw Error("A identificação profissional ultrapassa o espaço de assinatura.");
- center(doc.coren,sy,"F2",10);center("Assinatura manuscrita e carimbo",sy-15,"F2",8);
- op.push("0.16 0.36 0.57 RG 0.8 w "+M+" 66 m "+num(W-M)+" 66 l S");
- text("SECRETARIA DE ESTADO DA SAÚDE - SESAPI",M,53,"F3",8);
- text("Teresina - Piauí",M,41,"F2",8);
- text("HOSPITAL GETÚLIO VARGAS - HGV",W-M,53,"F3",8,"right");
- text("Ambulatório Azul · Serviço de Estomaterapia",W-M,41,"F2",8,"right");
+ // Separate the logo row from the institution text, so neither can overlap.
+ op.push("0 0 0 rg");img(0,W/2-154,790,127,61);img(1,W/2+35,790,100,61);
+ let y=711;for(const s of ["GOVERNO DO ESTADO DO PIAUÍ","SECRETARIA DE ESTADO DA SAÚDE","HOSPITAL GETÚLIO VARGAS - HGV","AMBULATÓRIO INTEGRADO GOV. DIRCEU MENDES ARCOVERDE"]){center(s,y,"F3",s.length>50?8.6:9.6);y-=13;}
+ op.push("0.15 0.34 0.53 RG 0.65 w "+M+" 659 m "+num(W-M)+" 659 l S");
+ center(doc.titulo,631,"F3",16);center(doc.subtipo||"",611,"F2",10.5);
+ const max=W-2*M, bodyTop=580;
+ const blocks=doc.blocks?.length?doc.blocks:[...doc.corpo.map(s=>({t:s,font:"F1",kind:"body"})),...(doc.info||[]).map(s=>({t:s,font:"F2",kind:"info"}))];
+ const nameLines=wrap(doc.assinante,"F3",11,max),cargoLines=wrap(doc.cargo||"Enfermeiro(a)","F2",10.5,max),corenLines=wrap(doc.coren,"F2",10.5,max);
+ const signatureTextHeight=18+nameLines.length*14+cargoLines.length*13+corenLines.length*13+12;
+ const minSignY=75+signatureTextHeight;
+ let fs=12.5,layout=[],bodyH=0;
+ for(;;){layout=blocks.map(b=>{const s=b.kind==="info"?10.5:fs,leading=s*1.42;return{...b,s,leading,lines:wrap(b.t,b.font,s,max)}});bodyH=layout.reduce((acc,b)=>acc+b.lines.length*b.leading+8,0);if(bodyTop-bodyH-89>=minSignY||fs<=11)break;fs-=.5;}
+ if(bodyTop-bodyH-89<minSignY)throw Error("A declaração contém texto demais para uma folha A4. Reduza o texto ou desmarque a lista de datas.");
+ y=bodyTop;
+ for(const b of layout){for(let i=0;i<b.lines.length;i++){const l=b.lines[i],gaps=(l.match(/ /g)||[]).length;const extraSpace=b.kind==="body"&&i<b.lines.length-1&&gaps?Math.max(0,(max-width(l,b.font,b.s))/gaps):0;text(l,M,y,b.font,b.s,"left",extraSpace<=5?extraSpace:0);y-=b.leading;}y-=8;}
+ const dateY=y-15;text(doc.emissao,W-M,dateY,"F1",12,"right");
+ const signY=Math.min(335,dateY-74);
+ if(signY<minSignY)throw Error("O texto ultrapassa o espaço de assinatura. Reduza o conteúdo.");
+ op.push("0 0 0 RG 0.7 w "+num(W/2-125)+" "+num(signY)+" m "+num(W/2+125)+" "+num(signY)+" l S");
+ let sy=signY-18;for(const line of nameLines){center(line,sy,"F3",11);sy-=14;}
+ for(const line of cargoLines){center(line,sy,"F2",10.5);sy-=13;}
+ for(const line of corenLines){center(line,sy,"F2",10.5);sy-=13;}
+ center("Assinatura manuscrita e carimbo",sy-2,"F2",8.5);
+ op.push("0.15 0.34 0.53 RG 0.65 w "+M+" 65 m "+num(W-M)+" 65 l S");
+ text("SECRETARIA DE ESTADO DA SAÚDE - SESAPI",M,51,"F3",8);
+ text("Teresina - Piauí",M,39,"F2",8);
+ text("HOSPITAL GETÚLIO VARGAS - HGV",W-M,51,"F3",8,"right");
+ text("Ambulatório Azul · Serviço de Estomaterapia",W-M,39,"F2",8,"right");
  const stream=bytes(op.join("\n")+"\n");
  const objs=[
   bytes("<< /Type /Catalog /Pages 2 0 R >>"),
@@ -52,7 +60,7 @@ function montar(doc,logos){
  const xref=offset;parts.push(bytes("xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n"+offsets.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size "+(objs.length+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF\n"));
  return join(parts);
 }
-function extrair(host){const get=s=>host.querySelector(s)?.textContent?.trim()||"",all=s=>[...host.querySelectorAll(s)].map(n=>n.textContent.trim()).filter(Boolean),assinatura=all(".ca-declaracao-assinatura p");return{titulo:get(".ca-declaracao-corpo h1"),subtipo:get(".ca-declaracao-subtipo"),corpo:all(".ca-declaracao-texto"),info:all(".ca-declaracao-info"),emissao:get(".ca-declaracao-data"),assinante:assinatura[0],cargo:assinatura[1],coren:assinatura[2]};}
+function extrair(host){const get=s=>host.querySelector(s)?.textContent?.trim()||"",all=s=>[...host.querySelectorAll(s)].map(n=>n.textContent.trim()).filter(Boolean),assinatura=all(".ca-declaracao-assinatura p");return{titulo:get(".ca-declaracao-corpo h1"),subtipo:get(".ca-declaracao-subtipo"),corpo:all(".ca-declaracao-texto"),info:all(".ca-declaracao-info"),blocks:[...host.querySelectorAll(".ca-declaracao-texto,.ca-declaracao-info")].map(n=>({t:n.textContent.trim(),kind:n.classList.contains("ca-declaracao-info")?"info":"body",font:n.classList.contains("ca-declaracao-info")?"F2":"F1"})).filter(b=>b.t),emissao:get(".ca-declaracao-data"),assinante:assinatura[0],cargo:assinatura[1],coren:assinatura[2]};}
 async function jpeg(img){
  if(!img.complete||!img.naturalWidth)await img.decode();
  if(!img.naturalWidth||!img.naturalHeight)throw Error("Não foi possível carregar o timbre.");
