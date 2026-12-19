@@ -73,7 +73,7 @@ const ImpressaoService = {
   },
   prepararDocumento(chave) {
     const curto=chave==="curativo"?"cur":"hist";
-    window.AssinaturaService?.sincronizarPreviewImpressao(curto);
+    // A assinatura é exclusivamente manual no documento impresso.
     const ficha=document.querySelector('[data-ficha-painel="'+chave+'"]');
     const id=document.getElementById("identificacao-paciente");
     if(!ficha||!id) throw new Error("Ficha não encontrada.");
@@ -93,6 +93,7 @@ const ImpressaoService = {
     const secoes=[...conteudo.querySelectorAll(".secao-ficha")];
     const porTitulo=(texto)=>secoes.find(s=>s.querySelector("h3")?.textContent.trim().startsWith(texto));
     const assinaturaProf=secoes.find(s=>s.querySelector(".box-assinatura"));
+    assinaturaProf?.querySelectorAll(".box-assinatura img, .box-assinatura canvas").forEach(el=>el.remove());
     if(chave==="historico"){
       const colunas=this.elemento("div","historico-colunas"),esq=this.elemento("div","historico-coluna"),dir=this.elemento("div","historico-coluna");
       esq.append(identificacao);
