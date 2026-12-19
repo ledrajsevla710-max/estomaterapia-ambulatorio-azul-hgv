@@ -13,7 +13,9 @@
       $("btn-sair").disabled=false;
     }
   });
-  const usuario=await AuthService.exigirAutenticacaoNoPainel();
+  let usuario;
+  try{usuario=await AuthService.exigirAutenticacaoNoPainel();}
+  catch(e){const box=$("falha-acesso");box.hidden=false;box.textContent=e.message+" Recarregue a página.";return;}
   if(!usuario) return;
   $("painel-principal").hidden=false;
   try {
@@ -53,6 +55,13 @@
   function atualizarEstado() {
     window.DeclaracaoService?.atualizar();
     const paciente=PacientesService.pacienteSelecionado;
+    if($("ca-transicao-enviar")){
+      $("ca-transicao-enviar").disabled=!paciente?.id||ocupado||dirty||Object.values(fichaDirty).some(Boolean);
+      $("ca-transicao-enviar").textContent=paciente?.situacao_atendimento==="alta"?"Registrar readmissão":"Registrar alta";
+      $("ca-transicao-reincidencia-campo").hidden=paciente?.situacao_atendimento!=="alta";
+      $("ca-transicao-reincidencia").required=paciente?.situacao_atendimento==="alta";
+      $("ca-transicao-resumo").textContent=paciente?.id?paciente.nome_completo+" · "+(paciente.situacao_atendimento==="alta"?"Alta":"Em atendimento")+" · Ciclo "+paciente.ciclo_atendimento+" · Reincidências: "+(paciente.reincidencias||0):"Selecione um paciente.";
+    }
     if(ultimoPaciente!==(paciente?.id||null)){ultimoPaciente=paciente?.id||null;window.dispatchEvent(new Event("ca-paciente-alterado"));}
     $("atalhos-paciente").hidden=!cadastrado();
     $("perfil-pendente").hidden=perfilCompleto();
@@ -205,9 +214,44 @@
       ImpressaoService.definirFichaAtiva(tipo);atualizarEstado();$("estado-ficha").scrollIntoView({behavior:"smooth"});
     });
   }
+  // Transições assistenciais no painel de enfermagem. O servidor valida categoria, versão e ciclo.
+  let versaoTransicao=0;
+  async function carregarTransicoes(){
+    const box=$("ca-transicao-historico"),id=pc(),token=++versaoTransicao;if(!box)return;
+    box.replaceChildren();if(!id)return;
+    try{
+      const {data,error}=await window.sb.from("paciente_transicoes").select("tipo,ciclo,reincidencia,observacao,registrado_em").eq("paciente_id",id).order("versao",{ascending:false}).limit(50);
+      if(token!==versaoTransicao||id!==pc())return;if(error)throw error;
+      for(const h of data||[]){const row=texto("article","","resultado-item"),info=texto("div","","paciente-info");info.append(texto("strong",(h.tipo==="alta"?"Alta":"Readmissão")+" · Ciclo "+h.ciclo),texto("span",new Date(h.registrado_em).toLocaleString("pt-BR")+(h.tipo==="readmissao"?" · Reincidência: "+(h.reincidencia?"Sim":"Não"):"")));if(h.observacao)info.append(texto("p",h.observacao));row.append(info);box.append(row);}
+      if(!data?.length)box.append(texto("p","Nenhuma alta ou readmissão registrada."));
+    }catch(e){if(token===versaoTransicao&&id===pc())box.append(texto("p","Não foi possível consultar o histórico."));}
+  }
+  if($("ca-transicao-form")){
+    window.addEventListener("ca-alta-aberta",carregarTransicoes);
+    window.addEventListener("ca-paciente-alterado",()=>{$("ca-transicao-form").reset();$("ca-transicao-status").textContent="";versaoTransicao++;$("ca-transicao-historico").replaceChildren();});
+    $("ca-transicao-form").addEventListener("submit",e=>{
+      e.preventDefault();const p=PacientesService.pacienteSelecionado;
+      if(!p?.id||ocupado||dirty||Object.values(fichaDirty).some(Boolean))return;
+      const readmitir=p.situacao_atendimento==="alta",reinc=$("ca-transicao-reincidencia").value,obs=$("ca-transicao-observacao").value.trim();
+      if(readmitir&&!["sim","nao"].includes(reinc))return;
+      if(!window.confirm((readmitir?"Registrar readmissão de ":"Registrar alta de ")+p.nome_completo+"? Confirme a decisão assistencial."))return;
+      tarefa(async()=>{
+        if(pc()!==p.id)return;
+        const {error}=await window.sb.rpc("hgv_registrar_transicao",{p_paciente:p.id,p_versao:p.versao_situacao,p_tipo:readmitir?"readmissao":"alta",p_reincidencia:readmitir?reinc==="sim":null,p_observacao:obs});
+        if(error)throw Error("Não foi possível registrar. Selecione o paciente novamente e confira a situação.");
+        // Limpa as fichas abertas e recarrega a situação do mesmo paciente, sem alterar registros anteriores.
+        try{
+          const atualizado=await PacientesService.obterPaciente(p.id);
+          PacientesService.selecionarPaciente(atualizado);dirty=false;limparFichas();atendPagina=0;
+          $("ca-transicao-form").reset();atualizarEstado();await Promise.all([carregarTransicoes(),carregarAtendimentos(),carregarCatalogo()]);
+          $("ca-transicao-status").textContent=readmitir?"Readmissão registrada.":"Alta registrada.";
+        }catch(err){limparContextoPaciente();throw Error("Transição registrada; selecione novamente o paciente para atualizar o painel.");}
+      });
+    });
+  }
   function novaFicha(tipo) {
     if(ocupado)return;
-    if(!emAtendimento()){alerta(cadastrado()?"Paciente de alta. Solicite a readmissão à administração.":"Selecione ou cadastre um paciente.","aviso");return;}
+    if(!emAtendimento()){alerta(cadastrado()?"Paciente de alta. Registre a readmissão na opção Alta e readmissão.":"Selecione ou cadastre um paciente.","aviso");return;}
     if(fichaDirty[tipo]&&!window.confirm("Descartar as mudanças ainda não salvas desta ficha?"))return;
     ImpressaoService.cancelarPendente?.();servicos[tipo].limparFormulario(false);servicos[tipo].pacienteAtualId=pc();servicos[tipo].cicloAtual=cicloPaciente();fichaDirty[tipo]=false;ImpressaoService.definirFichaAtiva(tipo);atualizarEstado();$("estado-ficha").scrollIntoView({behavior:"smooth"});
   }

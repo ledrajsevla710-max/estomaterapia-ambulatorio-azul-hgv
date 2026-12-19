@@ -35,23 +35,15 @@
  async function decidir(s,d,categoria){if(d==="aprovado"&&!categorias[categoria]){msg("Confirme a categoria profissional.","erro");return;}if(!confirm(labels[d]+" o acesso de "+s.nome_completo+"?"+(d==="aprovado"?" Confirme previamente identidade, COREN, categoria ("+categorias[categoria]+") e vínculo institucional.":"")))return;
    await tarefa(async()=>{const {error}=await window.sb.rpc("hgv_decidir_categoria",{p_user_id:s.user_id,p_decisao:d,p_categoria:categoria||null});if(error)throw Error("Não foi possível mudar a autorização. Atualize a lista e confira a situação.");pagina=0;await carregar();msg("Decisão registrada com sucesso.");});
  }
- function trocarAba(pacientes){
-   if(!admin||ocupado)return;
-   $("aba-pacientes").setAttribute("aria-pressed",String(pacientes));$("aba-profissionais").setAttribute("aria-pressed",String(!pacientes));
-   $("aba-pacientes").className="btn "+(pacientes?"btn-primario":"btn-secundario");$("aba-profissionais").className="btn "+(!pacientes?"btn-primario":"btn-secundario");
-   $("admin-pacientes").hidden=!pacientes;$("admin-profissionais").hidden=pacientes;
-   if(pacientes)AdminPacientes.mostrar(admin);else AdminPacientes.limpar();
- }
- $("aba-pacientes").onclick=()=>trocarAba(true);$("aba-profissionais").onclick=()=>trocarAba(false);
  function ocultarDados(){
-   AdminPacientes.limpar();admin=null;$("area-admin").hidden=true;
+   admin=null;$("area-admin").hidden=true;
    $("solicitacoes").replaceChildren();$("auditoria").replaceChildren();
  }
  window.sb.auth.onAuthStateChange?.((event,session)=>{
    if(event==="SIGNED_OUT"||(admin&&session?.user?.id&&session.user.id!==admin.id)){ocultarDados();$("entrada").hidden=false;}
  });
  window.addEventListener("pageshow",e=>{if(e.persisted){ocultarDados();location.reload();}});
- async function abrir(u){if(!u||await Acessos.papel(u.id)!=="administrador"){if(u){$("sair").hidden=false;msg("Esta conta não possui autorização administrativa.","erro");}return;}admin=u;AdminPacientes.limpar();$("admin-pacientes").hidden=true;$("admin-profissionais").hidden=false;$("entrada").hidden=true;$("sair").hidden=false;$("area-admin").hidden=false;await carregar();}
+ async function abrir(u){if(!u||await Acessos.papel(u.id)!=="administrador"){if(u){$("sair").hidden=false;msg("Esta conta não possui autorização administrativa.","erro");}return;}admin=u;$("admin-profissionais").hidden=false;$("entrada").hidden=true;$("sair").hidden=false;$("area-admin").hidden=false;await carregar();}
  $("form-admin").addEventListener("submit",e=>{e.preventDefault();tarefa(async()=>{await abrir(await Acessos.entrar($("email").value,$("senha").value));$("senha").value="";});});
  $("sair").onclick=async()=>{if(!window.confirm("Deseja realmente encerrar a sessão administrativa? As alterações não salvas serão descartadas."))return;await tarefa(async()=>{const {error}=await window.sb.auth.signOut({scope:"local"});if(error)throw Error("Não foi possível encerrar a sessão. Tente novamente.");ocultarDados();location.replace("index.html?saida=1");});};
  $("atualizar").onclick=() => tarefa(carregar);

@@ -2,9 +2,9 @@
 (() => {
  const user={id:"test-prof",email:"teste@example.invalid"};
  const profile={id:user.id,nome_completo:"Profissional de Teste",coren:"COREN-TESTE"};
- const initialPatient={id:"pac-01",nome_completo:"Paciente Fictício",cartao_sus:"000000000000001",data_nascimento:"1980-01-01",cidade:"Teresina",estado:"PI"};
+ const initialPatient={situacao_atendimento:"em_atendimento",ciclo_atendimento:1,reincidencias:0,versao_situacao:0,id:"pac-01",nome_completo:"Paciente Fictício",cartao_sus:"000000000000001",data_nascimento:"1980-01-01",cidade:"Teresina",estado:"PI"};
  const initialCur={id:"cur-01",paciente_id:"pac-01",profissional_id:user.id,data_atendimento:"2026-11-10",profissional_nome:profile.nome_completo,profissional_coren:profile.coren,materiais_consumo:{gaze_esteril:"2 pacotes"},coberturas_utilizadas:{hidrocoloide:"1 unidade"},created_at:"2026-11-10"};
- const db={profissionais_autorizados:[{user_id:user.id}],perfis_profissionais:[profile],pacientes:[initialPatient],historico_feridas:[],fichas_curativo:[initialCur]};
+ const db={profissionais_autorizados:[{user_id:user.id,categoria:"enfermeiro",papel:"profissional"}],solicitacoes_profissionais:[{user_id:user.id,categoria:"enfermeiro",estado:"aprovado"}],paciente_transicoes:[],auditoria_autorizacoes:[],perfis_profissionais:[profile],pacientes:[initialPatient],historico_feridas:[],fichas_curativo:[initialCur]};
  let seq=100;
  class Query {
   constructor(table){this.table=table;this.filters=[];this.sort=[];this.operation="select";}
@@ -42,5 +42,5 @@
    }catch(e){reject(e);}}
  }
  window.__testDb=db;
- window.supabase={createClient:()=>({from:t=>new Query(t),auth:{getSession:async()=>({data:{session:{user}},error:null}),getUser:async()=>({data:{user},error:null}),signOut:async()=>({error:null}),signInWithPassword:async()=>({data:{user,session:{user}},error:null})}})};
+ window.supabase={createClient:()=>({from:t=>new Query(t),rpc:async(name,args)=>{if(name!=="hgv_registrar_transicao")return {error:{message:"unexpected RPC"}};const p=db.pacientes.find(p=>p.id===args.p_paciente);if(!p||p.versao_situacao!==args.p_versao)return {error:{message:"stale"}};p.versao_situacao++;p.situacao_atendimento=args.p_tipo==="alta"?"alta":"em_atendimento";if(args.p_tipo==="readmissao"){p.ciclo_atendimento++;p.reincidencias+=Number(args.p_reincidencia);}db.paciente_transicoes.push({paciente_id:p.id,tipo:args.p_tipo,ciclo:p.ciclo_atendimento,versao:p.versao_situacao,reincidencia:args.p_reincidencia,observacao:args.p_observacao,registrado_em:new Date().toISOString()});return {error:null};},auth:{getSession:async()=>({data:{session:localStorage.getItem("test-signed-out")?null:{user}},error:null}),getUser:async()=>({data:{user},error:null}),signOut:async()=>{localStorage.setItem("test-signed-out","1");return {error:null}},signInWithPassword:async()=>{localStorage.removeItem("test-signed-out");return {data:{user,session:{user}},error:null}}}})};
 })();

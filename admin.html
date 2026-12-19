@@ -1,48 +1,18 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administração • Curativo Azul — HGV</title><link rel="stylesheet" href="css/estilo.css"><link rel="stylesheet" href="css/acessos.css?rev=alta-1"><link rel="icon" href="assets/simbolo-ambulatorio.svg"><link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.18.6"></script><script defer src="js/notificacoes.js?v=2"></script></head>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administração • Curativo Azul — HGV</title><link rel="stylesheet" href="css/estilo.css"><link rel="stylesheet" href="css/acessos.css?rev=alta-1"><link rel="icon" href="assets/simbolo-ambulatorio.svg"><link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.19.1"></script><script defer src="js/notificacoes.js?v=2"></script></head>
 <body>
 <header class="topbar"><div class="topbar-titulo brand"><img src="assets/simbolo-ambulatorio.svg" alt="" width="48" height="48"><div><h1>Administração</h1><p>Curativo Azul · Ambulatório Azul — HGV</p></div></div><div class="topbar-acoes"><a class="btn btn-claro" href="index.html">Início</a><button class="btn btn-claro" id="sair" hidden>Sair</button></div></header>
 <main class="container admin-container">
 <section class="card access-login" id="entrada"><img class="login-sesapi" src="assets/timbre-sesapi.webp" alt="SESAPI"><h2 class="card-titulo">Acesso administrativo</h2><p>Entre com a conta de administração autorizada.</p><form id="form-admin"><div class="campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div><div class="campo"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div><button type="submit" class="btn btn-primario">Entrar</button></form></section>
 <div id="mensagem" class="alerta" role="status" aria-live="polite"></div>
 <section id="area-admin" hidden>
-<nav class="admin-tabs" aria-label="Administração">
- <button type="button" id="aba-profissionais" class="btn btn-primario" aria-pressed="true">Profissionais</button>
- <button type="button" id="aba-pacientes" class="btn btn-secundario" aria-pressed="false">Pacientes · Alta e readmissão</button>
-</nav>
 <section id="admin-profissionais">
 <div class="card admin-intro"><div><h2>Solicitações de profissionais</h2><p>Confira identidade, registro no COREN, categoria e autorização institucional antes de conceder acesso.</p></div><button id="atualizar" class="btn btn-secundario">Atualizar lista</button></div>
 <div class="card"><label for="filtro">Situação</label><select id="filtro"><option value="pendente">Pendentes</option><option value="aprovado">Aprovadas</option><option value="rejeitado">Rejeitadas</option><option value="suspenso">Suspensas</option><option value="">Todas</option></select><p id="total" class="muted"></p><div id="solicitacoes"></div><div class="barra-acoes"><button id="anterior" class="btn btn-secundario">Anterior</button><button id="proxima" class="btn btn-secundario">Próxima</button></div></div>
 <div class="card"><h2 class="card-titulo">Últimas decisões</h2><p class="muted">Registro de mudanças de autorização. Até 20 decisões recentes.</p><div id="auditoria"></div></div>
 </section>
-<section id="admin-pacientes" hidden>
- <div class="card">
-  <h2 class="card-titulo">Pacientes</h2>
-  <form id="admin-busca-pacientes" autocomplete="off">
-   <div class="grid"><div class="campo col-6"><label for="admin-busca-termo">Nome ou Cartão SUS</label><input id="admin-busca-termo" type="search" placeholder="Pesquisar paciente"></div>
-   <div class="campo col-6"><label for="admin-busca-situacao">Situação</label><select id="admin-busca-situacao"><option value="">Todos</option><option value="em_atendimento">Em atendimento</option><option value="alta">Alta</option><option value="reincidencias">Com reincidência</option></select></div></div>
-   <button type="submit" class="btn btn-primario">Buscar</button>
-  </form>
-  <p id="admin-pacientes-status" class="muted" role="status"></p>
-  <div id="admin-pacientes-lista"></div>
-  <div class="barra-acoes" id="admin-pacientes-paginacao" hidden><button type="button" id="admin-pacientes-prev" class="btn btn-secundario">Anterior</button><span id="admin-pacientes-pagina"></span><button type="button" id="admin-pacientes-next" class="btn btn-secundario">Próxima</button></div>
- </div>
- <section id="admin-paciente-detalhe" class="card" hidden>
-  <div class="section-heading"><h2 id="admin-paciente-nome" class="card-titulo"></h2><button type="button" id="admin-paciente-fechar" class="btn btn-secundario">Fechar</button></div>
-  <p id="admin-paciente-resumo"></p>
-  <form id="admin-transicao" autocomplete="off">
-   <div id="admin-reincidencia-campo" class="campo" hidden><label for="admin-reincidencia">Houve reincidência?</label><select id="admin-reincidencia"><option value="">Selecione</option><option value="sim">Sim</option><option value="nao">Não</option></select></div>
-   <div class="campo"><label for="admin-transicao-observacao">Observação (opcional)</label><textarea id="admin-transicao-observacao" rows="2" maxlength="500"></textarea></div>
-   <button id="admin-transicao-enviar" type="submit" class="btn btn-primario">Registrar alta</button>
-  </form>
-  <p id="admin-transicao-status" role="alert" class="muted"></p>
-  <h3>Histórico de altas e readmissões</h3>
-  <div id="admin-paciente-historico"></div>
-  <div class="barra-acoes" id="admin-historico-paginacao" hidden><button type="button" id="admin-historico-prev" class="btn btn-secundario">Anterior</button><span id="admin-historico-pagina"></span><button type="button" id="admin-historico-next" class="btn btn-secundario">Próxima</button></div>
- </section>
-</section>
 </section>
 </main><footer class="login-footer">Suporte: <a href="mailto:jardelalves@id.uff.br">jardelalves@id.uff.br</a></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js"></script><script src="js/acessos.js"></script><script src="js/admin-pacientes.js?rev=1"></script><script src="js/admin.js?rev=modulos1"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js"></script><script src="js/acessos.js"></script><script src="js/admin.js?rev=acessos2"></script></body></html>
 
 

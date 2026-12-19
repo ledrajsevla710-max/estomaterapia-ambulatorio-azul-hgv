@@ -129,11 +129,11 @@ O projeto voltou a responder. As quatro tabelas existentes e as políticas foram
 
 
 ### Alta, readmissão e reincidência
-- Na administração, a aba **Pacientes · Alta e readmissão** permite pesquisar por nome/CNS e filtrar em atendimento, alta ou reincidências. A alta registra a decisão já tomada pelo profissional responsável; o sistema não determina alta clínica.
-- O cadastro e CNS são os mesmos na readmissão. O ciclo incrementa, a resposta Sim/Não para reincidência é registrada e apenas Sim aumenta o contador. O histórico de transições registra horário do servidor, conta administrativa, observação opcional e ciclo.
+- No painel da enfermeira, abra **Alta e readmissão** e selecione o paciente. A alta registra a decisão da enfermeira responsável; o sistema não determina alta clínica. O painel administrativo é exclusivo para gerenciamento de acessos profissionais.
+- O cadastro e CNS são os mesmos na readmissão. O ciclo incrementa, a resposta Sim/Não para reincidência é registrada e apenas Sim aumenta o contador. O histórico de transições registra horário do servidor, conta da enfermeira autorizada, observação opcional e ciclo.
 - Por padrão os cadastros existentes são considerados em atendimento no ciclo 1; não foram inferidas altas ou reincidências anteriores. Regularizar a situação com a equipe assistencial.
 - As fichas de ciclos encerrados continuam disponíveis para consulta e impressão, mas são protegidas contra novas gravações ou edições. Novas fichas após readmissão são vinculadas ao ciclo atual.
-- Migração `sql/08_ciclos_atendimento.sql`: aplicada no Supabase com RLS, auditoria imutável pelas contas do aplicativo, verificação administrativa no banco e proteção contra transições concorrentes. Teste transacional com dados exclusivamente fictícios, revertido, verificou alta, readmissão com/sem reincidência, bloqueio de gravações diretas/fora do ciclo, preservação das fichas e acesso não autorizado. Testes locais: `node tests/admin-pacientes.test.cjs` e `node tests/painel-perfil.test.cjs`. Validar o fluxo publicado com dados sintéticos antes do uso institucional.
+- Migração `sql/08_ciclos_atendimento.sql`: aplicada no Supabase com RLS, auditoria imutável pelas contas do aplicativo, verificação no banco, atualizada pela migração 14 para enfermeiras aprovadas e proteção contra transições concorrentes. Teste transacional com dados exclusivamente fictícios, revertido, verificou alta, readmissão com/sem reincidência, bloqueio de gravações diretas/fora do ciclo, preservação das fichas e acesso não autorizado. Testes locais: `node tests/admin-pacientes.test.cjs` e `node tests/painel-perfil.test.cjs`. Validar o fluxo publicado com dados sintéticos antes do uso institucional.
 
 ### Declaração de Comparecimento
 
@@ -145,10 +145,10 @@ O projeto voltou a responder. As quatro tabelas existentes e as políticas foram
 
 
 ### Equipe de enfermagem: técnicos e auxiliares (dezembro de 2026)
-- Cadastro e aprovação institucional incluem categoria profissional e COREN. As contas existentes mantêm as permissões anteriores; as solicitações sem categoria devem ter a categoria confirmada pela administração. O papel administrativo continua separado da categoria.
-- Na área de enfermeiros, **Equipe e anotações** permite buscar um paciente, vincular profissional técnico/auxiliar aprovado ao ciclo corrente e registrar a referência ao cuidado prescrito. O colaborador entra com seu próprio login e só acessa os pacientes atribuídos enquanto o ciclo e a supervisão estiverem ativos.
+- Cadastro e aprovação institucional incluem categoria profissional e COREN. As contas profissionais precisam de categoria aprovada; a conta exclusivamente administrativa não possui acesso assistencial. O papel administrativo continua separado da categoria.
+- Na área de enfermeiros, **Equipe e anotações** permite buscar um paciente, vincular profissional técnico/auxiliar aprovado ao ciclo corrente e registrar a referência ao cuidado prescrito. O colaborador entra com seu próprio login e acessa o cadastro administrativo; as anotações do atendimento exigem ciclo e supervisão ativos.
 - Anotações ficam vinculadas ao paciente/ciclo, ao autor aprovado (nome, COREN e categoria) e ao enfermeiro responsável; permitem registrar procedimentos, materiais e quantidades, características/queixas e intercorrências. O enfermeiro consulta as anotações na área de equipe. Não há alteração ou remoção de anotações salvas; correções são novas entradas.
-- A ficha clínica existente, cadastro amplo, declarações e operações privativas continuam restritas aos enfermeiros no banco. Não há acesso direto pelos técnicos às tabelas clínicas antigas. A anotação técnica não constitui prescrição, diagnóstico ou laudo.
+- A ficha clínica existente, declarações, alta e operações privativas continuam restritas aos enfermeiros no banco. Não há acesso direto pelos técnicos às tabelas clínicas antigas. A anotação técnica não constitui prescrição, diagnóstico ou laudo.
 - Migração `sql/09_equipe_enfermagem.sql` aplicada com sucesso. `tests/equipe-db.sql` confirmou aprovação, bloqueio de autopromoção e acesso direto, vínculo, anotação, consulta pelo enfermeiro e revogação, em transação com contas e pacientes fictícios revertida. Os registros de materiais da nova anotação são texto e ainda não alimentam automaticamente o relatório de consumo; anexos de fotos não estão disponíveis nesse módulo. Confirmar fluxo com equipe institucional e validar navegador antes de uso clínico.
 
 ## Avisos de atualização — 18/12/2026
@@ -168,14 +168,19 @@ O projeto voltou a responder. As quatro tabelas existentes e as políticas foram
 - O agendamento Supabase Cron verifica o manifesto público a cada 30 minutos e envia apenas versões posteriores às últimas registradas em cada assinatura. Assinaturas expiradas (404/410) são removidas; falhas temporárias são tentadas novamente. Não envie dados de pacientes nem mensagens personalizadas por esse canal.
 - A entrega depende de permissões, conexão e políticas do dispositivo. Necessário teste real em aparelho inscrito antes de afirmar entrega ponta a ponta.
 
-### Cadastro administrativo pelo técnico
-- Técnicos com categoria aprovada podem consultar o catálogo, cadastrar e editar dados administrativos do paciente, sem permissão direta de leitura das tabelas clínicas. O cadastro é compartilhado com o painel de enfermeiros e as alterações são identificadas no registro de auditoria.
-- Declarações: o técnico seleciona paciente e enfermeiro autorizado com identificação profissional cadastrada; datas são obtidas dos atendimentos/admissões salvos por meio de RPC que não retorna avaliações, prescrição ou outros dados clínicos. A enfermeira responsável confere e assina/carimba fisicamente. No perfil enfermeiro o preenchimento automático da própria identificação permanece intacto.
+### Cadastro administrativo pela equipe técnica
+- Técnicos e auxiliares com categoria aprovada podem consultar o catálogo, cadastrar e editar dados administrativos do paciente, sem permissão direta de leitura das tabelas clínicas. O cadastro é compartilhado com o painel de enfermeiros e as alterações são identificadas no registro de auditoria.
+- Declarações: exclusivas da enfermeira aprovada. As RPCs antigas de preparo são bloqueadas também no banco.
 
 ### Revisão de impressão e de notificações
 - O botão Imprimir / salvar PDF valida os dados diretamente, sem exigir a geração prévia. A prévia continua disponível. Erros ficam visíveis junto aos botões; dados e autorização continuam sendo conferidos antes de imprimir. Reconhece registros COREN-PI em formatos como PI seguido de número.
 - Ajustes de notificações ficam recolhidos no final do painel, em Configurações de notificações; o menu fecha depois de ativar ou desativar. As permissões do aparelho e a possibilidade de cancelar a inscrição são preservadas.
 
 ### Revisão das declarações no celular
-- A escolha da enfermeira responsável fica no início do formulário técnico com botões contendo nome e COREN dos registros autorizados; nenhuma profissional é selecionada automaticamente. No perfil enfermeiro os dados continuam preenchidos pela própria conta.
+- O nome e o COREN da própria enfermeira autorizada são preenchidos automaticamente.
 - A declaração autorizada é convertida em PDF A4 local, com os dois logotipos institucionais, identificação e espaço de assinatura manuscrita. Não depende de `window.print()` nem envia o conteúdo a um serviço de PDF externo. O usuário pode abrir o PDF para imprimir ou baixar pelo navegador. URLs locais são revogadas ao fechar ou alterar os dados.
+
+### Revisão de acesso e navegação — 19/12/2026
+- Migrações 13 e 14: cadastro e catálogo administrativo para técnicos e auxiliares aprovados; declarações e alta restritas a enfermeiras aprovadas; administrador sem aprovação profissional não acessa prontuários. Uma enfermeira administradora mantém os dois painéis separados.
+- O botão Voltar percorre os módulos e não executa logout; o login usa substituição do histórico e retoma uma sessão existente. O botão Sair mantém confirmação.
+- Teste de banco com registros fictícios e rollback: `tests/tecnico-cadastro-db.sql`.

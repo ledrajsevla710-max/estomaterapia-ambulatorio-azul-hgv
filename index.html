@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" href="assets/icone-curativo-v3-192.png" />
   <link rel="stylesheet" href="css/instalacao.css?v=1" />
   <script defer src="js/instalacao.js?v=1"></script>
-<link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.18.6"></script></head>
+<link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.19.1"></script></head>
 <body class="login-page">
   <header class="topbar">
     <div class="topbar-titulo brand"><img src="assets/simbolo-ambulatorio.svg" alt="" width="48" height="48"><div>
@@ -76,11 +76,10 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
-  <script src="js/auth.js?rev=equipe1"></script>
+  <script src="js/auth.js?rev=sessao2"></script>
   <script src="js/perfil-profissional.js"></script>
   <script>
     (async function inicializarEntrada() {
-      try { if (!new URLSearchParams(location.search).has("saida")) await AuthService.redirecionarSeJaLogadoNaEntrada(); } catch (_) { /* Mantém o formulário disponível para nova tentativa. */ }
 
       const alerta = document.getElementById("alerta-login");
       const formLogin = document.getElementById("form-login");
@@ -91,24 +90,37 @@
         alerta.className = `alerta ativo alerta-${tipo}`;
       }
 
+      let verificando=false, entrando=false;
+      const btn = document.getElementById("btn-entrar");
+      async function retomar() {
+        if(verificando||entrando)return;
+        verificando=true;btn.disabled=true;
+        try { await AuthService.redirecionarSeJaLogadoNaEntrada(); }
+        catch(_) { exibirAlerta("Não foi possível verificar a sessão. Confira a conexão e tente novamente.","erro"); }
+        finally { verificando=false;btn.disabled=entrando; }
+      }
+      window.addEventListener("pageshow",e=>{if(e.persisted)retomar();});
+
       formLogin.addEventListener("submit", async (e) => {
         e.preventDefault();
+        if(verificando||entrando)return;
+        entrando=true;
         alerta.className = "alerta";
-        const btn = document.getElementById("btn-entrar");
         btn.disabled = true;
 
         try {
           const email = document.getElementById("login-email").value;
           const senha = document.getElementById("login-senha").value;
-          await AuthService.entrarComEmailSenha(email, senha);
-          window.location.href = ROTAS_SISTEMA.painel;
+          const resultado=await AuthService.entrarComEmailSenha(email, senha);
+          document.getElementById("login-senha").value="";
+          window.location.replace(resultado.destino);
         } catch (erro) {
           exibirAlerta(erro.message || "Falha de conexão. Tente novamente.", "erro");
         } finally {
-          btn.disabled = false;
+          entrando=false;btn.disabled = verificando;
         }
       });
-
+      await retomar();
     })();
   </script>
 </body>

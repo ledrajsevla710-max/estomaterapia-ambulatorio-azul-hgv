@@ -8,6 +8,8 @@ insert into auth.users(id,email,email_confirmed_at) values
 insert into public.profissionais_autorizados(user_id,papel,categoria) values
 ('f8000000-0000-4000-8000-000000000001','administrador','enfermeiro'),
 ('f8000000-0000-4000-8000-000000000002','profissional','enfermeiro');
+insert into public.solicitacoes_profissionais(user_id,nome_completo,email,coren,unidade,estado,categoria) values
+('f8000000-0000-4000-8000-000000000002','ENFERMEIRO TESTE FICTÍCIO','equipe-teste-enf@example.invalid','COREN-PI 000000 ENF','TESTE','aprovado','enfermeiro');
 insert into public.perfis_profissionais(id,nome_completo,coren) values ('f8000000-0000-4000-8000-000000000002','ENFERMEIRO TESTE FICTÍCIO','COREN-PI 000000 ENF');
 insert into public.pacientes(id,nome_completo) values ('f8000000-0000-4000-8000-000000000011','PACIENTE TESTE FICTÍCIO'),('f8000000-0000-4000-8000-000000000012','PACIENTE NÃO ATRIBUÍDO FICTÍCIO');
 set local role authenticated;
