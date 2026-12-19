@@ -15,8 +15,8 @@
   <link rel="icon" type="image/png" href="assets/icone-curativo-v3-192.png" />
   <link rel="stylesheet" href="css/instalacao.css?v=1" />
   <script defer src="js/instalacao.js?v=1"></script>
-  <link rel="stylesheet" href="css/declaracoes.css?rev=4" />
-<link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.19.1"></script><script defer src="js/notificacoes.js?v=2"></script><style>
+  <link rel="stylesheet" href="css/declaracoes.css?rev=5" />
+<link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.19.2"></script><script defer src="js/notificacoes.js?v=2"></script><style>
 @media screen {
 #ca-nav-toggle{display:inline-flex;align-items:center;gap:.5rem}
 #ca-menu{position:fixed;inset:0 auto 0 0;width:min(320px,88vw);max-height:100dvh;overflow:auto;background:#103457;color:white;z-index:1000;padding:20px;box-shadow:0 0 0 100vmax #0006}
@@ -270,7 +270,7 @@ body.ca-consumo-imprimir #ca-consumo-relatorio{display:block!important;color:#11
       </form>
     </section>
 
-    <section class="card no-print" id="historico-atendimentos"><h2 class="card-titulo">Novo atendimento</h2><p id="paciente-atendimento" class="paciente-atendimento">Selecione ou cadastre um paciente.</p><div class="atendimento-acoes"><button type="button" id="btn-novo-historico" class="btn btn-secundario" disabled>Nova ficha de histórico de enfermagem</button><button type="button" id="btn-novo-curativo" class="btn btn-primario" disabled>Nova avaliação de curativo</button></div></section>
+    <section class="card no-print" id="historico-atendimentos"><h2 class="card-titulo">Novo atendimento</h2><p id="paciente-atendimento" class="paciente-atendimento">Selecione ou cadastre um paciente.</p><div class="atendimento-acoes"><button type="button" id="btn-novo-historico" class="btn btn-secundario" disabled>Nova ficha de histórico de enfermagem</button><button type="button" id="btn-novo-curativo" class="btn btn-primario" disabled>Nova avaliação de curativo</button></div><div class="barra-acoes"><button type="button" class="btn btn-secundario" id="ca-supervisao" disabled>Supervisão do atendimento</button></div></section>
 <section class="card no-print" id="ca-historico"><h2 class="card-titulo">Histórico de atendimentos</h2><p class="muted" id="atendimentos-status" role="status">Selecione um paciente para consultar as fichas salvas.</p><div id="lista-atendimentos"></div>
       <div class="catalogo-paginacao"><button type="button" id="btn-atend-prev" class="btn btn-secundario" disabled>Anterior</button><span id="atend-pagina">Página 1</span><button type="button" id="btn-atend-next" class="btn btn-secundario" disabled>Próxima</button></div>
     </section>
@@ -970,7 +970,7 @@ body.ca-consumo-imprimir #ca-consumo-relatorio{display:block!important;color:#11
   <script src="js/ficha-historico.js?rev=7"></script>
   <script src="js/ficha-curativo.js?rev=7"></script>
   <script src="js/impressao.js?rev=9"></script>
-  <script src="js/declaracao-pdf.js?rev=3"></script><script src="js/declaracoes.js?rev=3"></script>
+  <script src="js/declaracao-pdf.js?rev=4"></script><script src="js/declaracoes.js?rev=3"></script>
   <script src="js/painel.js?rev=9"></script>
 <script src="js/consumo.js?rev=3"></script>
   <p id="falha-acesso" class="falha-acesso" role="alert" hidden></p>
@@ -981,7 +981,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  const scoped=new Set(["atendimento","historico","declaracoes","ficha","individual"]);
  let current="inicio", intended=null;
  const patient=()=>window.PacientesService?.pacienteSelecionado;
- function sync(){const p=patient();context.hidden=!scoped.has(current);$("ca-paciente-nome").textContent=p?.nome_completo||"Nenhum paciente selecionado";$("ca-trocar-paciente").textContent=p?.id?"Trocar paciente":"Selecionar paciente";$("ca-admin").hidden=$("link-admin").hidden;}
+ function sync(){const p=patient();context.hidden=!scoped.has(current);$("ca-paciente-nome").textContent=p?.nome_completo||"Nenhum paciente selecionado";$("ca-trocar-paciente").textContent=p?.id?"Trocar paciente":"Selecionar paciente";$("ca-admin").hidden=$("link-admin").hidden;$("ca-supervisao").disabled=!p?.id||p.situacao_atendimento==="alta";}
  function close(){menu.hidden=true;toggle.setAttribute("aria-expanded","false");}
  function show(name){if(name!=="individual"&&!groups[name])return;current=name;const group=name==="individual"?"consumo":name;for(const [key,nodes] of Object.entries(groups))for(const node of nodes)node?.classList.toggle("ca-view-hidden",key!==group);
  for(const b of menu.querySelectorAll("[data-ca-view]")){if(b.dataset.caView===name)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}
@@ -998,6 +998,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(a&&map[a.hash.slice(1)]){e.preventDefault();if(a.hash==="#identificacao-paciente"){intended=null;show("cadastro");window.scrollTo(0,0);}else navigate(map[a.hash.slice(1)]);}},true);
  for(const [id,view] of Object.entries(map)){const node=$(id);const original=node.scrollIntoView.bind(node);node.scrollIntoView=(...args)=>{const destination=id==="historico-atendimentos"&&intended?intended:view;intended=null;show(destination);if(destination!==view){window.scrollTo(0,0);return;}return original(...args);};}
  const observer=new MutationObserver(sync);observer.observe($("link-admin"),{attributes:true,attributeFilter:["hidden"]});observer.observe($("paciente-atendimento"),{childList:true,subtree:true});
+ $("ca-supervisao").addEventListener("click",()=>{const p=patient();if(!p?.id||p.situacao_atendimento==="alta")return;try{sessionStorage.setItem("ca-supervisao-paciente",p.id);}catch(_){}location.href="equipe.html";});
  $("ca-sair").addEventListener("click",()=>{close();$("btn-sair").click();});
  window.addEventListener("ca-paciente-alterado",sync);
  show("inicio");
