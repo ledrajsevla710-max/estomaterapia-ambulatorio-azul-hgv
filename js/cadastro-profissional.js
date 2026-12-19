@@ -15,7 +15,7 @@
  }
  $("credenciais").onsubmit=e=>{e.preventDefault();tarefa(async()=>{await mostrar(await Acessos.entrar($("email").value,$("senha").value));$("senha").value="";});};
  $("criar").onclick=()=>{if(!$("credenciais").reportValidity())return;tarefa(async()=>{
-   if($("senha").value.length<12)throw Error("Escolha uma senha com pelo menos 12 caracteres.");
+   if($("senha").value.length<8)throw Error("Escolha uma senha com pelo menos 8 caracteres.");
    const email=$("email").value.trim(), senha=$("senha").value;
    const {data,error}=await window.sb.auth.signUp({email,password:senha,options:{emailRedirectTo:new URL("cadastro-profissional.html",location.href).href}});
    $("senha").value="";
@@ -29,7 +29,7 @@
      }
      if(codigo==="over_email_send_rate_limit"||codigo==="over_request_rate_limit"||error.status===429)
        throw Error("Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.");
-     if(codigo==="weak_password") throw Error("Escolha uma senha mais forte, com pelo menos 12 caracteres.");
+     if(codigo==="weak_password") throw Error("A senha não atende aos requisitos do serviço de autenticação. Escolha outra senha.");
      if(codigo==="email_address_invalid"||codigo==="validation_failed") throw Error("Confira o e-mail informado e os requisitos da senha.");
      if(codigo==="signup_disabled") throw Error("O cadastro de novas contas está temporariamente indisponível. Consulte a administração.");
      throw Error("Não foi possível criar a conta. Confira sua conexão e tente novamente ou consulte o suporte.");

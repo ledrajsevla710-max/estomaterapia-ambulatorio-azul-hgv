@@ -47,7 +47,7 @@ try{
 $("alterar").hidden=false;$("link-recuperar").hidden=modo==="nova";
 $("alterar").addEventListener("submit",async e=>{
  e.preventDefault();if(busy)return;const form=e.currentTarget,nova=$("nova").value;
- if(nova.length<12||nova!==$("confirmar").value){status("Use pelo menos 12 caracteres e confirme a mesma senha.");return;}
+ if(nova.length<8||nova!==$("confirmar").value){status("Use pelo menos 8 caracteres e confirme a mesma senha.");return;}
  bloqueia(form,true);status("Salvando…");
  try{
   const {data,error}=await auth.getUser();if(error||data?.user?.id!==uid){status("A sessão mudou ou expirou. Entre novamente.");return;}
