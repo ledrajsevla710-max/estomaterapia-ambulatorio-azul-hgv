@@ -17,18 +17,21 @@
 #decl-previa{overflow:auto;max-width:100%;padding:8px;background:#d9e4ed;border-radius:9px}
 #decl-previa:empty{display:none}
 .ca-declaracao-folha{box-sizing:border-box;width:210mm;min-height:297mm;margin:0 auto;background:#fff;color:#111;padding:17mm 19mm 15mm;font:12pt/1.55 "Times New Roman",Times,serif;display:flex;flex-direction:column;overflow-wrap:anywhere;text-align:left}
-.ca-declaracao-timbre{display:grid;grid-template-columns:31mm minmax(0,1fr) 21mm;align-items:center;gap:3mm;text-align:center;font:9pt/1.25 Arial,sans-serif;color:#111}
-.ca-declaracao-timbre img{display:block;width:100%;height:auto;max-height:20mm;object-fit:contain;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.ca-declaracao-timbre{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"governo hgv" "nomes nomes";justify-items:center;align-items:center;gap:3mm 6mm;text-align:center;font:9pt/1.35 Arial,sans-serif;color:#111;border-bottom:1px solid #285e91;padding-bottom:3mm}
+.ca-declaracao-timbre .ca-logo-governo{grid-area:governo;width:44mm;justify-self:end}
+.ca-declaracao-timbre .ca-logo-hgv{grid-area:hgv;width:27mm;justify-self:start}
+.ca-declaracao-timbre div{grid-area:nomes;max-width:100%;min-width:0;overflow-wrap:normal}
+.ca-declaracao-timbre img{display:block;width:100%;height:auto;max-height:22mm;object-fit:contain;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .ca-declaracao-timbre div{display:flex;flex-direction:column;gap:.4mm}
 .ca-declaracao-timbre strong{font-size:9.5pt}
 .ca-declaracao-exemplo{margin:6mm 0 0;text-align:center;font:700 10pt/1.3 Arial,sans-serif;border:1px solid #777;padding:2mm;color:#222}
-.ca-declaracao-corpo{margin:21mm 0 0}
+.ca-declaracao-corpo{margin:10mm 0 0}
 .ca-declaracao-corpo h1{font:700 14pt/1.2 "Times New Roman",Times,serif;text-align:center;margin:0 0 2mm;color:#111}
 .ca-declaracao-subtipo{font:10pt/1.3 Arial,sans-serif;text-align:center;margin:0 0 10mm;color:#333}
 .ca-declaracao-texto{text-align:justify;margin:0 0 4mm;line-height:1.6}
 .ca-declaracao-info{font:10pt/1.4 Arial,sans-serif;text-align:left;margin:2mm 0 4mm}
-.ca-declaracao-data{text-align:right;margin:12mm 0 0}
-.ca-declaracao-assinatura{text-align:center;margin:5mm auto 9mm;padding-top:22mm;width:100%;break-inside:avoid}
+.ca-declaracao-data{text-align:right;margin:7mm 0 0}
+.ca-declaracao-assinatura{text-align:center;margin:5mm auto 9mm;padding-top:24mm;width:100%;break-inside:avoid}
 .ca-declaracao-linha{border-top:1px solid #111;width:90mm;max-width:100%;height:0;margin:0 auto 2mm}
 .ca-declaracao-assinatura p{font:11pt/1.25 Arial,sans-serif;margin:0 0 .7mm;color:#111}
 .ca-declaracao-assinatura .ca-declaracao-nome{font-weight:700;min-height:4.2mm}
@@ -41,8 +44,8 @@
  #decl-dialog .ca-decl-fields{grid-template-columns:minmax(0,1fr)}
  #decl-dialog .ca-decl-actions button{flex:1;min-height:44px}
  #decl-previa .ca-declaracao-folha{width:100%;min-height:0;padding:12px;font-size:11pt}
- #decl-previa .ca-declaracao-timbre{grid-template-columns:38px minmax(0,1fr) 34px;gap:4px;font-size:7pt}
- #decl-previa .ca-declaracao-timbre strong{font-size:7.5pt}
+ #decl-previa .ca-declaracao-timbre{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;font-size:8pt} #decl-previa .ca-declaracao-timbre .ca-logo-governo{width:min(100%,95px)} #decl-previa .ca-declaracao-timbre .ca-logo-hgv{width:min(100%,52px)}
+ #decl-previa .ca-declaracao-timbre strong{font-size:8.5pt} #decl-previa .ca-declaracao-rodape{display:grid;grid-template-columns:1fr;gap:8px} #decl-previa .ca-declaracao-rodape div{max-width:100%;text-align:center}
  #decl-previa .ca-declaracao-corpo{margin-top:20px}
  #decl-previa .ca-declaracao-assinatura{padding-top:20mm}
 }
@@ -70,3 +73,8 @@
 #decl-dialog .ca-decl-pdf-links a{flex:1 1 135px;min-height:44px;text-align:center;display:flex;align-items:center;justify-content:center;text-decoration:none}
 #decl-dialog .ca-decl-pdf-area p{font-size:.86rem;margin:6px 0 0}
 @media(max-width:650px){#decl-dialog .ca-decl-header h2{font-size:1.18rem}#decl-dialog .ca-decl-actions{position:static}#decl-dialog .ca-decl-pdf-links{flex-direction:column}#decl-dialog .ca-decl-pdf-links a{flex:initial}}
+
+/* The preview on smaller screens must keep the paper within the dialog and avoid horizontal clipping. */
+#decl-dialog{box-sizing:border-box;margin:auto;max-width:96vw}
+#decl-previa .ca-declaracao-folha{max-width:100%}
+.ca-declaracao-timbre div strong,.ca-declaracao-timbre div span{display:block;white-space:normal;overflow-wrap:break-word}
