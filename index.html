@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head>
+<head><script>(function(){const u=new URL(location.href),h=new URLSearchParams(u.hash.slice(1)),q=u.searchParams;if(h.get("type")==="recovery"||q.get("type")==="recovery"||q.has("code")&&q.get("modo")==="nova"){const v=new URL("senha.html",u);v.search=u.search;v.searchParams.set("modo","nova");v.hash=u.hash;location.replace(v.href);}})();</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Curativo Azul • Acesso profissional — HGV</title>
@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" href="assets/icone-curativo-v3-192.png" />
   <link rel="stylesheet" href="css/instalacao.css?v=1" />
   <script defer src="js/instalacao.js?v=1"></script>
-<link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.19.2"></script></head>
+<link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.19.3"></script></head>
 <body class="login-page">
   <header class="topbar">
     <div class="topbar-titulo brand"><img src="assets/simbolo-ambulatorio.svg" alt="" width="48" height="48"><div>
@@ -66,7 +66,7 @@
             Entrar no Sistema
           </button>
         </div>
-      </form>
+      </form><p style="margin:14px 0"><a href="senha.html?modo=recuperar">Esqueci minha senha</a></p>
 
       <p class="login-ajuda">Primeiro acesso? <a href="cadastro-profissional.html">Solicitar cadastro profissional</a>. <a href="admin.html">Administração</a>.</p>
       <div id="alerta-login" class="alerta" role="alert"></div>

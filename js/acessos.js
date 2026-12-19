@@ -17,5 +17,5 @@ const Acessos = {
   },
   mensagem(el,txt,tipo="sucesso"){el.textContent=txt;el.className="alerta ativo alerta-"+tipo;},
   elemento(tag,txt,classe){const e=document.createElement(tag);e.textContent=txt;if(classe)e.className=classe;return e;},
-  estados:{pendente:"Pendente",aprovado:"Aprovado",rejeitado:"Rejeitado",suspenso:"Suspenso"}
+  estados:{pendente:"Pendente",aprovado:"Aprovado",rejeitado:"Rejeitado",suspenso:"Suspenso",profissional:"Profissional",administrador:"Administrador"}
 };

@@ -18,16 +18,13 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub','fc000000-0000-4000-8000-000000000001',true);
 select public.hgv_equipe_vincular('fc000000-0000-4000-8000-000000000010','fc000000-0000-4000-8000-000000000002','Teste fictício',true);
 select set_config('request.jwt.claim.sub','fc000000-0000-4000-8000-000000000002',true);
-do $$declare r jsonb;begin
- r:=public.hgv_tecnico_cadastro('consumo','{"id":"fc000000-0000-4000-8000-000000000010","inicio":"2099-01-01","fim":"2099-01-01"}');
- if not exists(select 1 from jsonb_array_elements(r) j where j->>'chave'='gaze_esteril' and j->>'total'='2' and j->>'unidade'='pacotes') or r::text like '%texto fictício privado%' or r::text like '%fc000000%' then raise exception 'FAIL material individual ou privacidade';end if;
+do $$begin
+ begin perform public.hgv_tecnico_cadastro('consumo','{"id":"fc000000-0000-4000-8000-000000000010","inicio":"2099-01-01","fim":"2099-01-01"}');raise exception 'FAIL acesso individual de técnico';exception when insufficient_privilege then null;end;
 end$$;
 select set_config('request.jwt.claim.sub','fc000000-0000-4000-8000-000000000003',true);
-do $$declare r jsonb;begin
- r:=public.hgv_tecnico_cadastro('consumo','{"inicio":"2099-01-01","fim":"2099-01-01"}');
- if jsonb_array_length(r)=0 or r::text like '%texto fictício privado%' then raise exception 'FAIL geral';end if;
- begin perform public.hgv_tecnico_cadastro('consumo','{"id":"fc000000-0000-4000-8000-000000000010","inicio":"2099-01-01","fim":"2099-01-01"}');raise exception 'FAIL sem supervisão';exception when insufficient_privilege then null;end;
+do $$begin
+ begin perform public.hgv_tecnico_cadastro('consumo','{"inicio":"2099-01-01","fim":"2099-01-01"}');raise exception 'FAIL acesso geral de auxiliar';exception when insufficient_privilege then null;end;
 end$$;
 reset role;
 rollback;
-select 'PASS consumo geral, individual autorizado e bloqueio fora da supervisão; dados fictícios revertidos' as resultado;
+select 'PASS migração 16: acesso anterior de técnicos e auxiliares bloqueado; dados fictícios revertidos' as resultado;

@@ -185,4 +185,11 @@ O projeto voltou a responder. As quatro tabelas existentes e as políticas foram
 - O botão Voltar percorre os módulos e não executa logout; o login usa substituição do histórico e retoma uma sessão existente. O botão Sair mantém confirmação.
 - Teste de banco com registros fictícios e rollback: `tests/tecnico-cadastro-db.sql`.
 
-- Migração 15: controle geral agregado e consumo individual para técnicos e auxiliares sob supervisão ativa. Somente totais das fichas salvas, sem texto livre, prontuários, datas por atendimento ou identificadores de outros pacientes. O relatório não é saldo de estoque e não soma anotações da equipe em duplicidade. Teste de banco fictício `tests/consumo-equipe-db.sql`.
+- Migração 15 (histórica): os relatórios da equipe foram substituídos pela gestão administrativa da migração 16.
+
+### Gestão de materiais e segurança da conta — 19/12/2026
+- Migração 16: relatórios geral e individual, exportação CSV e impressão somente para administradores e enfermeiras administradoras. Técnicos e auxiliares registram consumo no atendimento, mas não acessam relatórios. A enfermeira não administradora mantém funções clínicas; declarações e alta permanecem exclusivas de enfermeiras aprovadas.
+- O administrador pode promover ou retirar a função administrativa de outra enfermeira aprovada, sem alterar sua categoria. A operação é auditada, restrita no banco e protege o administrador fundador. O cadastro administrativo de pacientes fica destacado no painel da equipe.
+- Testes com dados fictícios: `tests/admin-materiais-db.sql` (migração 16; substitui o teste histórico de consumo da equipe).
+- Voltar percorre os módulos sem encerrar a sessão; Sair exige confirmação. A entrada permite recuperar senha por e-mail; os painéis têm Alterar senha. A troca autenticada exige a senha atual, a nova senha tem ao menos 12 caracteres e a confirmação deve coincidir. Após salvar, solicita encerramento das sessões pelo Supabase.
+- Configurar em Supabase Authentication > URL Configuration a URL de redirecionamento `https://ledrajsevla710-max.github.io/estomaterapia-ambulatorio-azul-hgv/senha.html?modo=nova`, mantendo a URL inicial correta do projeto. O link de recuperação também é encaminhado da entrada para a tela de senha. Verificar SMTP, limites de envio e entrega com uma conta de teste autorizada; o código não garante o recebimento do e-mail.

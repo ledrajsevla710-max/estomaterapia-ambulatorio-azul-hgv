@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="css/instalacao.css?v=1" />
   <script defer src="js/instalacao.js?v=1"></script>
   <link rel="stylesheet" href="css/declaracoes.css?rev=5" />
-<link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.19.2"></script><script defer src="js/notificacoes.js?v=2"></script><style>
+<link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.19.3"></script><script defer src="js/notificacoes.js?v=2"></script><style>
 @media screen {
 #ca-nav-toggle{display:inline-flex;align-items:center;gap:.5rem}
 #ca-menu{position:fixed;inset:0 auto 0 0;width:min(320px,88vw);max-height:100dvh;overflow:auto;background:#103457;color:white;z-index:1000;padding:20px;box-shadow:0 0 0 100vmax #0006}
@@ -91,8 +91,8 @@ body.ca-consumo-imprimir #ca-consumo-relatorio{display:block!important;color:#11
 <button type="button" data-ca-view="inicio">Painel inicial</button>
 <p class="ca-group">Gestão de pacientes</p><button type="button" data-ca-view="catalogo">Catálogo de pacientes</button><button type="button" data-ca-view="cadastro">Novo cadastro de paciente</button><button type="button" data-ca-view="alta">Alta e readmissão</button>
 <p class="ca-group">Assistência ambulatorial</p><button type="button" data-ca-view="atendimento">Novo atendimento</button><button type="button" data-ca-view="historico">Histórico de atendimentos</button><button type="button" data-ca-view="ficha">Ficha aberta</button><button type="button" data-ca-view="declaracoes">Declarações</button>
-<p class="ca-group">Gestão de materiais</p><button type="button" data-ca-view="individual">Consumo por paciente</button><button type="button" data-ca-view="consumo">Controle geral de materiais</button>
-<p class="ca-group">Minha conta</p><a id="ca-admin" href="admin.html" hidden>Administração</a><button type="button" id="ca-sair">Sair</button></nav><button type="button" id="btn-sair" class="btn btn-claro btn-sair-fixo">Sair</button>
+
+<p class="ca-group">Minha conta</p><a href="senha.html?modo=alterar">Alterar senha</a><a id="ca-admin" href="admin.html" hidden>Administração e planilhas</a><button type="button" id="ca-sair">Sair</button></nav><button type="button" id="btn-sair" class="btn btn-claro btn-sair-fixo">Sair</button>
     <div class="topbar-acoes">
       <span id="badge-profissional" class="badge-profissional">Carregando profissional...</span>
       <button type="button" id="btn-toggle-perfil" class="btn btn-claro">Perfil / COREN</button>
@@ -118,7 +118,7 @@ body.ca-consumo-imprimir #ca-consumo-relatorio{display:block!important;color:#11
       <div><p>Setor de Curativos · Estomaterapia</p><h2>Painel de atendimento</h2></div>
       <a class="btn btn-hero" href="#catalogo-pacientes">Abrir catálogo</a>
     </section>
-    <section id="ca-home-shortcuts" class="no-print"><h2 class="ca-home-title">Gestão de pacientes</h2><div class="ca-shortcuts"><button type="button" data-ca-short="cadastro"><span aria-hidden="true">＋</span>Novo paciente</button><button type="button" data-ca-short="catalogo"><span aria-hidden="true">⌕</span>Catálogo de pacientes</button><button type="button" data-ca-short="alta"><span aria-hidden="true">✓</span>Alta e readmissão</button></div><h2 class="ca-home-title">Assistência ambulatorial</h2><div class="ca-shortcuts"><button type="button" data-ca-short="atendimento"><span aria-hidden="true">＋</span>Novo atendimento</button><button type="button" data-ca-short="historico"><span aria-hidden="true">▤</span>Histórico</button><button type="button" data-ca-short="declaracoes"><span aria-hidden="true">▧</span>Declarações</button></div><h2 class="ca-home-title">Gestão de materiais</h2><div class="ca-shortcuts"><button type="button" data-ca-short="individual"><span aria-hidden="true">▦</span>Consumo por paciente</button><button type="button" data-ca-short="consumo"><span aria-hidden="true">▦</span>Controle geral</button></div></section><div id="alerta-global" class="alerta" role="alert"></div><section id="ca-contexto" class="card no-print" hidden><div class="section-heading"><div><small>Paciente selecionado</small><strong id="ca-paciente-nome" style="display:block;margin-top:4px">Nenhum paciente selecionado</strong></div><button type="button" class="btn btn-secundario" id="ca-trocar-paciente">Selecionar paciente</button></div></section>
+    <section id="ca-home-shortcuts" class="no-print"><h2 class="ca-home-title">Gestão de pacientes</h2><div class="ca-shortcuts"><button type="button" data-ca-short="cadastro"><span aria-hidden="true">＋</span>Novo paciente</button><button type="button" data-ca-short="catalogo"><span aria-hidden="true">⌕</span>Catálogo de pacientes</button><button type="button" data-ca-short="alta"><span aria-hidden="true">✓</span>Alta e readmissão</button></div><h2 class="ca-home-title">Assistência ambulatorial</h2><div class="ca-shortcuts"><button type="button" data-ca-short="atendimento"><span aria-hidden="true">＋</span>Novo atendimento</button><button type="button" data-ca-short="historico"><span aria-hidden="true">▤</span>Histórico</button><button type="button" data-ca-short="declaracoes"><span aria-hidden="true">▧</span>Declarações</button></div></section><div id="alerta-global" class="alerta" role="alert"></div><section id="ca-contexto" class="card no-print" hidden><div class="section-heading"><div><small>Paciente selecionado</small><strong id="ca-paciente-nome" style="display:block;margin-top:4px">Nenhum paciente selecionado</strong></div><button type="button" class="btn btn-secundario" id="ca-trocar-paciente">Selecionar paciente</button></div></section>
 
     <!-- Catálogo de pacientes -->
     <section class="card no-print" id="catalogo-pacientes">
@@ -919,7 +919,7 @@ body.ca-consumo-imprimir #ca-consumo-relatorio{display:block!important;color:#11
       </form>
     </section>
   <section class="card no-print" id="ca-transicao"><h2 class="card-titulo">Alta e readmissão</h2><p id="ca-transicao-resumo" role="status">Selecione um paciente.</p><form id="ca-transicao-form" autocomplete="off"><div class="campo" id="ca-transicao-reincidencia-campo" hidden><label for="ca-transicao-reincidencia">Houve reincidência?</label><select id="ca-transicao-reincidencia"><option value="">Selecione</option><option value="sim">Sim</option><option value="nao">Não</option></select></div><div class="campo"><label for="ca-transicao-observacao">Observação (opcional)</label><textarea id="ca-transicao-observacao" rows="3" maxlength="500"></textarea></div><button type="submit" id="ca-transicao-enviar" class="btn btn-primario" disabled>Registrar alta</button></form><p id="ca-transicao-status" role="status" aria-live="polite"></p><h3>Histórico de altas e readmissões</h3><div id="ca-transicao-historico"></div></section>
-  <section id="controle-consumo" class="card no-print"><h2 id="consumo-titulo">Controle geral de materiais</h2><p id="consumo-escopo" class="muted"></p><p>Totais das fichas salvas no período. Informe quantidade e unidade na ficha (ex.: 2 pacotes, 100 mL). Não representa saldo de estoque.</p><div class="grid"><div class="campo col-6"><label for="consumo-inicio">De</label><input type="date" id="consumo-inicio"></div><div class="campo col-6"><label for="consumo-fim">Até</label><input type="date" id="consumo-fim"></div></div><div class="atendimento-acoes"><button type="button" class="btn btn-primario" id="consumo-consultar">Consultar consumo</button><button type="button" class="btn btn-secundario" id="consumo-exportar" disabled>Baixar planilha (CSV)</button><button type="button" class="btn btn-secundario" id="consumo-detalhar" disabled>Baixar por atendimento (CSV)</button><button type="button" class="btn btn-secundario" id="consumo-imprimir" disabled>Imprimir relatório</button></div><p role="status" aria-live="polite"></p><div style="overflow-x:auto"><table class="tabela-ficha"><thead><tr><th>Grupo</th><th>Material / cobertura</th><th>Unidade</th><th>Quantidade</th><th>Registros</th></tr></thead><tbody></tbody></table></div></section></main>
+  </main>
 
 <dialog id="decl-dialog" aria-labelledby="decl-titulo">
   <div class="ca-decl-header"><div><h2 id="decl-titulo">Declaração de comparecimento</h2><p>Use fichas salvas, confira os dados e assine manualmente o documento impresso.</p></div><button type="button" class="btn btn-secundario" id="decl-fechar">Fechar</button></div>
@@ -973,15 +973,15 @@ body.ca-consumo-imprimir #ca-consumo-relatorio{display:block!important;color:#11
   <script src="js/impressao.js?rev=9"></script>
   <script src="js/declaracao-pdf.js?rev=4"></script><script src="js/declaracoes.js?rev=3"></script>
   <script src="js/painel.js?rev=sessao2"></script>
-<script src="js/consumo.js?rev=3"></script>
+
   <p id="falha-acesso" class="falha-acesso" role="alert" hidden></p>
 <script>
 document.addEventListener("DOMContentLoaded",()=>{
  const $=id=>document.getElementById(id), main=$("painel-principal"), menu=$("ca-menu"), toggle=$("ca-nav-toggle"), context=$("ca-contexto");
- const groups={inicio:[...main.querySelectorAll(":scope > .dashboard-hero,:scope > .app-install"),$("ca-home-shortcuts")],catalogo:[$("catalogo-pacientes")],cadastro:[$("identificacao-paciente")],atendimento:[$("historico-atendimentos")],historico:[$("ca-historico")],declaracoes:[$("ca-declaracoes")],ficha:[$("ca-ficha-voltar"),$("estado-ficha"),...main.querySelectorAll(":scope > .abas,:scope > .ficha-painel")],consumo:[$("controle-consumo")],alta:[$("ca-transicao")]};
- const scoped=new Set(["atendimento","historico","declaracoes","ficha","individual","alta"]);
+ const groups={inicio:[...main.querySelectorAll(":scope > .dashboard-hero,:scope > .app-install"),$("ca-home-shortcuts")],catalogo:[$("catalogo-pacientes")],cadastro:[$("identificacao-paciente")],atendimento:[$("historico-atendimentos")],historico:[$("ca-historico")],declaracoes:[$("ca-declaracoes")],ficha:[$("ca-ficha-voltar"),$("estado-ficha"),...main.querySelectorAll(":scope > .abas,:scope > .ficha-painel")],alta:[$("ca-transicao")]};
+ const scoped=new Set(["atendimento","historico","declaracoes","ficha","alta"]);
  let current="inicio", intended=null;
- const valid=name=>name==="individual"||Object.hasOwn(groups,name);
+ const valid=name=>Object.hasOwn(groups,name);
  function gravar(name,replace=false){
    if(!replace&&history.state?.caView===name)return;
    history[replace?"replaceState":"pushState"]({...history.state,caView:name},"");
@@ -989,9 +989,8 @@ document.addEventListener("DOMContentLoaded",()=>{
  const patient=()=>window.PacientesService?.pacienteSelecionado;
  function sync(){const p=patient();context.hidden=!scoped.has(current);$("ca-paciente-nome").textContent=p?.nome_completo||"Nenhum paciente selecionado";$("ca-trocar-paciente").textContent=p?.id?"Trocar paciente":"Selecionar paciente";$("ca-admin").hidden=$("link-admin").hidden;$("ca-supervisao").disabled=!p?.id||p.situacao_atendimento==="alta";}
  function close(){menu.hidden=true;toggle.setAttribute("aria-expanded","false");}
- function show(name,record=true){if(!valid(name))return;if(record)gravar(name);current=name;const group=name==="individual"?"consumo":name;for(const [key,nodes] of Object.entries(groups))for(const node of nodes)node?.classList.toggle("ca-view-hidden",key!==group);
+ function show(name,record=true){if(!valid(name))return;if(record)gravar(name);current=name;const group=name;for(const [key,nodes] of Object.entries(groups))for(const node of nodes)node?.classList.toggle("ca-view-hidden",key!==group);
  for(const b of menu.querySelectorAll("[data-ca-view]")){if(b.dataset.caView===name)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}
- if(group==="consumo")window.dispatchEvent(new CustomEvent("ca-consumo-escopo",{detail:name==="individual"?"individual":"geral"}));
  sync();close();if(name==="alta")window.dispatchEvent(new Event("ca-alta-aberta"));}
  function navigate(name){intended=null;if(name==="cadastro"){$("btn-novo-paciente").click();return;}if(scoped.has(name)&&!patient()?.id){intended=name;show("catalogo");}else show(name);window.scrollTo(0,0);}
  toggle.addEventListener("click",()=>{menu.hidden=!menu.hidden;toggle.setAttribute("aria-expanded",String(!menu.hidden));if(!menu.hidden)menu.querySelector("button")?.focus();});

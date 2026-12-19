@@ -53,13 +53,8 @@ const server=http.createServer((req,res)=>{
   assert(printText.includes("Secretaria de Estado da Saúde"));
   if(process.env.TEST_ARTIFACTS) {await page.pdf({path:path.join(process.env.TEST_ARTIFACTS,"impressao-teste.pdf"),format:"A4",printBackground:true});}
   await page.evaluate(()=>document.getElementById("documento-impressao")?.remove());
-  await page.locator("#consumo-inicio").fill("2026-01-01");await page.locator("#consumo-fim").fill("2027-12-31");
-  await page.locator("#consumo-consultar").click();
-  await page.getByText("2 ficha(s) no período.",{exact:false}).waitFor();
-  assert((await page.locator("#controle-consumo tbody").textContent()).includes("pacotes5"));
-  const downloadPromise=page.waitForEvent("download");await page.locator("#consumo-exportar").click();
-  const download=await downloadPromise;assert(download.suggestedFilename().endsWith(".csv"));
-  const csv=fs.readFileSync(await download.path(),"utf8");assert(csv.includes('"5"'));assert(!csv.includes("Paciente Fictício"));
+  // Planilhas administrativas foram movidas para admin.html (migração 16).
+  assert.equal(await page.locator("#consumo-consultar,#controle-consumo").count(),0);
   // Restore historical data and create a new patient without overwriting old data.
   await page.getByRole("button",{name:"Abrir ficha",exact:true}).first().click();
   await page.waitForFunction(()=>document.getElementById("hist-observacoes").value==="Observação exclusivamente fictícia");
@@ -87,7 +82,7 @@ const server=http.createServer((req,res)=>{
   await page.locator("#btn-sair").click();
   await page.waitForURL("**/index.html?saida=1");
   assert.deepEqual(errors,[]);
-  console.log("PASS: catálogo, paciente, prevenção de duplicidade, histórico, novo curativo, impressão, CSV, mobile e ausência de erros JS.");
+  console.log("PASS: catálogo, paciente, prevenção de duplicidade, histórico, novo curativo, impressão, restrição de planilhas, mobile e ausência de erros JS.");
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;server.close();});
 

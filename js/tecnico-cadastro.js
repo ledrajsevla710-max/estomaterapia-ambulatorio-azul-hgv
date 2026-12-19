@@ -26,7 +26,7 @@ function preencher(p){paciente=p;form.reset();for(const campo of campos){
  if(campo.tagName==="SELECT"&&v&&!Array.from(campo.options).some(o=>o.value===v))campo.add(new Option(v,v));
  campo.value=v;
  }
- form.hidden=false;$("tecnico-form-titulo").textContent=p?.id?"Cadastro de "+p.nome_completo:"Novo paciente";
+ form.hidden=false;$("tecnico-form-titulo").textContent=p?.id?"Cadastro de "+p.nome_completo:"Cadastrar paciente";form.scrollIntoView?.({behavior:"smooth",block:"start"});campos[0]?.focus?.({preventScroll:true});
 }
 function fechar(){paciente=null;form.reset();form.hidden=true;}
 async function carregar(){
@@ -50,50 +50,10 @@ form.onsubmit=e=>{e.preventDefault();if(!form.reportValidity())return;executar(a
  preencher(salvo);termo=salvo.nome_completo;$("tecnico-termo").value=termo;pagina=0;await carregar();msg("Cadastro salvo. Disponível também no painel da enfermeira.");
 });};
 
-// Relatórios de materiais agregados pelo servidor, sem prontuário ou texto livre.
-const consumo=$("equipe-consumo");
-function configurarConsumo(){
- if(!consumo)return;
- const inicio=$("equipe-consumo-inicio"),fim=$("equipe-consumo-fim"),escopo=$("equipe-consumo-escopo"),status=$("equipe-consumo-status"),linhas=$("equipe-consumo-linhas"),csv=$("equipe-consumo-csv"),print=$("equipe-consumo-imprimir"),btn=$("equipe-consumo-consultar"),form=$("equipe-consumo-form");
- const nomes={sf_09:"Soro fisiológico 0,9%",gaze_esteril:"Gaze estéril",luva_procedimento:"Luva de procedimento",luva_esteril:"Luva estéril",atadura:"Atadura",outros_materiais:"Outros materiais",hidrogel_colagenase:"Hidrogel / colagenase",alginato_calcio:"Alginato de cálcio",hidrocoloide:"Hidrocoloide",espuma_antimicrobiana:"Espuma antimicrobiana",age:"AGE",urgotul:"UrgoTul",urgoclean:"UrgoClean",urgoclean_ag:"UrgoClean Ag",urgostart:"UrgoStart",urgotul_ag:"UrgoTul Ag",dac:"DAC",aquacel_ag_extra:"Aquacel Ag+ Extra",hidrofibra:"Hidrofibra",espuma_poliuretano:"Espuma de poliuretano",carvao_prata:"Carvão ativado com prata",outras_coberturas:"Outras coberturas"};
- const date=new Date();fim.value=dataLocal(date);inicio.value=dataLocal(new Date(date.getFullYear(),date.getMonth(),1));
- let versao=0,snapshot=null;
- function limpar(){versao++;snapshot=null;linhas.replaceChildren();csv.disabled=print.disabled=true;btn.disabled=false;status.textContent="";}
- [inicio,fim,escopo].forEach(n=>n.addEventListener("change",limpar));
- window.addEventListener("ca-equipe-paciente-alterado",()=>{if(escopo.value==="individual")limpar();});
- form.addEventListener("submit",async ev=>{
-  ev.preventDefault();limpar();const token=versao,modo=escopo.value, id=modo==="individual"?$("paciente").value:null;
-  if(modo==="individual"&&!id){status.textContent="Selecione um paciente no atendimento.";return;}
-  if(!inicio.value||!fim.value||inicio.value>fim.value){status.textContent="Informe um período válido.";return;}
-  const a=inicio.value,b=fim.value;
-  btn.disabled=true;status.textContent="Consultando consumo…";
-  try{
-   const dados=await rpc("consumo",{id,inicio:a,fim:b});if(token!==versao)return;
-   if(!Array.isArray(dados))throw Error("Resposta inválida.");
-   snapshot={modo,a,b,nome:id?$("paciente").selectedOptions[0]?.textContent||"":null,rows:dados.map(x=>[x.grupo,nomes[x.chave]||x.chave,x.unidade,x.total==null?"—":Number(x.total).toLocaleString("pt-BR",{maximumFractionDigits:6}),x.registros])};
-   for(const row of snapshot.rows){const tr=element("tr","");for(const value of row)tr.append(element("td",String(value)));linhas.append(tr);}
-   status.textContent=dados.length?dados.length+" item(ns) agrupados. Itens sem unidade reconhecível não são somados.":"Nenhum consumo registrado no período.";
-   csv.disabled=print.disabled=false;
-  }catch(e){if(token===versao)status.textContent=modo==="individual"?"Não foi possível consultar. Confira a supervisão ativa e o período (até 366 dias).":"Não foi possível consultar. Confira a autorização, conexão e o período (até 366 dias).";}
-  finally{if(token===versao)btn.disabled=false;}
- });
- const cab=["Grupo","Material / cobertura","Unidade","Quantidade total","Registros"];
- csv.addEventListener("click",()=>{
-  if(!snapshot)return;const rows=[cab,...snapshot.rows],cell=v=>{let s=String(v??"");if(/^[\s\uFEFF]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
-  const blob=new Blob(["\uFEFF"+rows.map(r=>r.map(cell).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=element("a","");
-  a.href=url;a.download="consumo-"+snapshot.modo+"-"+snapshot.a+"_"+snapshot.b+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
- });
- print.addEventListener("click",()=>{
-  if(!snapshot)return;const out=$("imprimir-nota");out.replaceChildren(element("h2","Curativo Azul — Controle de materiais"),element("p",snapshot.modo==="individual"?"Consumo individual · "+snapshot.nome:"Controle geral"),element("p","Período: "+snapshot.a+" a "+snapshot.b),consumo.querySelector("table").cloneNode(true));out.hidden=false;window.print();
- });
- window.addEventListener("afterprint",()=>{const out=$("imprimir-nota");out.hidden=true;out.replaceChildren();});
- window.sb.auth.onAuthStateChange?.(event=>{if(event==="SIGNED_OUT"){limpar();consumo.hidden=true;}});
- consumo.hidden=false;
-}
 window.sb.auth.onAuthStateChange?.((event)=>{if(event==="SIGNED_OUT"){fechar();admin.hidden=true;list.replaceChildren();}});
 try{
  const {data,error}=await window.sb.auth.getUser();if(error||!data?.user)return;
  const {data:c,error:err}=await window.sb.rpc("hgv_equipe_contexto",{p_paciente:null});if(err||!["tecnico","auxiliar"].includes(c?.categoria))return;
- admin.hidden=false;configurarConsumo();await carregar();
+ admin.hidden=false;await carregar();
 }catch(e){if(!admin.hidden)msg(e.message);}
 })();

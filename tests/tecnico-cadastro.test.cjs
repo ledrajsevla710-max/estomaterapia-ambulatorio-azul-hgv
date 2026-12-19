@@ -53,7 +53,7 @@ for(const role of ["tecnico","auxiliar"])test(role+": cadastro, seleção, anota
   const {page,errors}=await setup(browser,teamMock(role));
   await page.goto("https://teste.invalid/app/equipe.html");await page.locator("#tecnico-admin").waitFor({state:"visible"});
   await page.getByRole("button",{name:"Selecionar para atendimento"}).click();await page.locator("#anotar-area").waitFor({state:"visible"});
-  await page.getByRole("button",{name:"+ Novo paciente",exact:true}).click();await page.locator('[data-tecnico-campo="nome_completo"]').fill("Novo Paciente Fictício");
+  await page.getByRole("button",{name:"+ Cadastrar paciente",exact:true}).click();await page.locator('[data-tecnico-campo="nome_completo"]').fill("Novo Paciente Fictício");
   await page.getByRole("button",{name:"Salvar cadastro",exact:true}).click();await page.getByText("Cadastro salvo. Disponível também no painel da enfermeira.").waitFor();
   assert.equal(await page.locator("#decl-dialog,#tecnico-declaracao").count(),0);assert.deepEqual(errors,[]);
  }finally{await browser.close();}
