@@ -184,3 +184,5 @@ O projeto voltou a responder. As quatro tabelas existentes e as políticas foram
 - Migrações 13 e 14: cadastro e catálogo administrativo para técnicos e auxiliares aprovados; declarações e alta restritas a enfermeiras aprovadas; administrador sem aprovação profissional não acessa prontuários. Uma enfermeira administradora mantém os dois painéis separados.
 - O botão Voltar percorre os módulos e não executa logout; o login usa substituição do histórico e retoma uma sessão existente. O botão Sair mantém confirmação.
 - Teste de banco com registros fictícios e rollback: `tests/tecnico-cadastro-db.sql`.
+
+- Migração 15: controle geral agregado e consumo individual para técnicos e auxiliares sob supervisão ativa. Somente totais das fichas salvas, sem texto livre, prontuários, datas por atendimento ou identificadores de outros pacientes. O relatório não é saldo de estoque e não soma anotações da equipe em duplicidade. Teste de banco fictício `tests/consumo-equipe-db.sql`.
