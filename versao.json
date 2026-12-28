@@ -1,6 +1,6 @@
 {
-  "versao": "2026.12.19.6",
-  "data": "2026-12-19",
-  "titulo": "Curativo Azul atualizado",
-  "mensagem": "Entrada exige senha; sessão mantida durante a navegação."
+  "versao": "2026.12.28.1",
+  "data": "2026-12-28",
+  "titulo": "Acompanhamento no Curativo Azul",
+  "mensagem": "O histórico ganhou linha do tempo e comparação de medidas. As fichas têm rascunhos temporários e aviso de conflito de edição. Agenda e indicadores dependem da atualização do banco."
 }

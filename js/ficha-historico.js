@@ -142,6 +142,7 @@ const FichaHistoricoService = {
 
     if (dados.id) {
       if (this.pacienteAtualId !== pacienteId || this.profissionalAtualId !== userId) throw new Error("Este registro pertence a outro paciente ou profissional. Inicie um novo atendimento.");
+      if (!this.versaoFicha) throw Error("Reabra a ficha antes de editar.");
       const { id, ...atualizacao } = dados;
       const { data, error } = await window.sb
         .from(TABELAS_DB.historico)
@@ -149,9 +150,12 @@ const FichaHistoricoService = {
         .eq("id", id)
         .eq("paciente_id", pacienteId)
         .eq("profissional_id", userId)
+        .eq("updated_at", this.versaoFicha)
         .select()
         .single();
 
+      if (error?.code === "PGRST116" || (!error && !data))
+        throw Error("Ficha alterada ou indisponível. Suas mudanças não foram gravadas. Confira a ficha atualizada.");
       if (error) {
         console.error("Erro ao atualizar histórico:", error.message);
         throw new Error(error.code==="P0001"?"Atendimento encerrado ou desatualizado. Selecione o paciente novamente.":"Não foi possível atualizar o Histórico de Enfermagem.");
@@ -164,6 +168,7 @@ const FichaHistoricoService = {
       if (error) throw new Error(error.code==="P0001"?"Atendimento encerrado ou desatualizado. Selecione o paciente novamente.":"Não foi possível salvar o Histórico de Enfermagem.");
       resposta = data;
     }
+    this.versaoFicha = resposta.updated_at;
     this.fichaAtualId = resposta.id;
     this.pacienteAtualId = resposta.paciente_id;
     this.profissionalAtualId = resposta.profissional_id;
@@ -184,6 +189,7 @@ const FichaHistoricoService = {
 
   preencherFormulario(ficha) {
     this.limparFormulario(false);
+    this.versaoFicha = ficha.updated_at;
     this.fichaAtualId = ficha.id;
     this.pacienteAtualId = ficha.paciente_id;
     this.profissionalAtualId = ficha.profissional_id;

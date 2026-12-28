@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><script>(function(){const u=new URL(location.href),h=new URLSearchParams(u.hash.slice(1)),q=u.searchParams;if(h.get("type")==="recovery"||q.get("type")==="recovery"||q.has("code")&&q.get("modo")==="nova"){const v=new URL("senha.html",u);v.search=u.search;v.searchParams.set("modo","nova");v.hash=u.hash;location.replace(v.href);}})();</script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administração • Curativo Azul — HGV</title><link rel="stylesheet" href="css/estilo.css"><link rel="stylesheet" href="css/acessos.css?rev=alta-1"><link rel="icon" href="assets/simbolo-ambulatorio.svg"><link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.19.6"></script><script defer src="js/notificacoes.js?v=2"></script><style>[hidden]{display:none!important}.adm-relatorio{display:none} @media print{body.adm-imprimindo> :not(.adm-relatorio){display:none!important}body.adm-imprimindo .adm-relatorio{display:block!important;color:#000;background:#fff;font:11pt Arial;padding:10mm} .adm-relatorio table{border-collapse:collapse;width:100%}.adm-relatorio th,.adm-relatorio td{border:1px solid #999;padding:6px;text-align:left}}</style><link rel="stylesheet" href="css/admin.css?v=2"></head>
+<html lang="pt-BR"><head><script>(function(){const u=new URL(location.href),h=new URLSearchParams(u.hash.slice(1)),q=u.searchParams;if(h.get("type")==="recovery"||q.get("type")==="recovery"||q.has("code")&&q.get("modo")==="nova"){const v=new URL("senha.html",u);v.search=u.search;v.searchParams.set("modo","nova");v.hash=u.hash;location.replace(v.href);}})();</script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administração • Curativo Azul — HGV</title><link rel="stylesheet" href="css/estilo.css"><link rel="stylesheet" href="css/acessos.css?rev=alta-1"><link rel="icon" href="assets/simbolo-ambulatorio.svg"><link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.28.1"></script><script defer src="js/notificacoes.js?v=2"></script><style>[hidden]{display:none!important}.adm-relatorio{display:none} @media print{body.adm-imprimindo> :not(.adm-relatorio){display:none!important}body.adm-imprimindo .adm-relatorio{display:block!important;color:#000;background:#fff;font:11pt Arial;padding:10mm} .adm-relatorio table{border-collapse:collapse;width:100%}.adm-relatorio th,.adm-relatorio td{border:1px solid #999;padding:6px;text-align:left}}</style><link rel="stylesheet" href="css/admin.css?v=2"><link rel="stylesheet" href="css/seguimento.css?v=1"></head>
 <body>
 <header class="topbar">
 <button id="menu-abrir" class="btn" aria-label="Abrir menu" aria-haspopup="dialog" hidden><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
@@ -15,6 +15,7 @@
 <nav id="modulos" aria-label="Menu administrativo">
 <strong>Administração</strong>
 <button id="adm-tab-profissionais" aria-pressed="true">Profissionais</button>
+<button id="adm-tab-indicadores" aria-pressed="false">Indicadores mensais</button>
 <button id="adm-tab-materiais" aria-pressed="false">Materiais e planilhas</button>
 <button id="adm-tab-historico" aria-pressed="false">Últimas decisões</button>
 <strong>Conta</strong>
@@ -33,10 +34,28 @@
 <div class="barra-acoes"><button id="anterior" class="btn btn-secundario">Anterior</button><button id="proxima" class="btn btn-secundario">Próxima</button></div>
 </section>
 <section id="admin-historico" class="card" hidden><h2>Últimas decisões</h2><p>Últimas 20 mudanças de acesso ou função administrativa.</p><div id="auditoria"></div></section>
+<section id="admin-indicadores" class="card" hidden>
+  <h2>Indicadores do ambulatório</h2>
+  <p>Consulta para enfermeiros aprovados com função administrativa. Para consumo por material, use Materiais e planilhas.</p>
+  <form id="indicadores-form">
+    <label>Mês de referência <input id="indicadores-mes" type="month" required></label>
+    <button class="btn btn-primario">Consultar</button>
+    <button class="btn btn-secundario" id="indicadores-csv" type="button" hidden>Exportar totais em CSV</button>
+  </form>
+  <p id="indicadores-status" role="status"></p>
+  <div id="indicadores-resumo"></div>
+  <div id="indicadores-lista"></div>
+  <details class="seguimento"><summary>Como interpretar os dados</summary>
+    <p>Acompanhamento é a situação atual. Os demais totais consideram o mês escolhido. Um paciente pode ter várias fichas, inclusive no mesmo dia.</p>
+    <p>Reincidência é a proporção das readmissões marcadas como reincidentes entre todas as readmissões do mês. Não mede o risco após alta.</p>
+    <p>O intervalo médio conta dias desde o primeiro curativo registrado no ciclo até a primeira confirmação de cicatrização completa, quando esta ocorre no mês. Não representa a duração total da ferida. Alta e ausência de dados não confirmam cicatrização.</p>
+    <p>O CSV contém somente o mês e os totais de pacientes e fichas, a partir de dez pacientes distintos. Revise o risco de identificação antes de compartilhar.</p>
+  </details>
+</section>
 <section id="admin-materiais" hidden><div class="card"><h2>Materiais e planilhas</h2><p>Consulte os totais registrados nas fichas de curativo. Os dados de consumo geral não identificam pacientes. O relatório não representa saldo de estoque.</p><form id="adm-consumo-form"><div class="grid"><label class="campo col-6">Tipo de planilha<select id="adm-consumo-escopo"><option value="geral">Consumo geral</option><option value="individual">Consumo por paciente</option></select></label><div class="campo col-6" id="adm-paciente-area" hidden><label for="adm-paciente-termo">Pesquisar paciente pelo nome</label><div class="barra-acoes"><input type="search" id="adm-paciente-termo" maxlength="100" placeholder="Digite pelo menos 2 letras"><button type="button" class="btn btn-secundario" id="adm-paciente-buscar">Buscar</button></div><label for="adm-paciente">Paciente</label><select id="adm-paciente"><option value="">Selecione um paciente</option></select></div><label class="campo col-6">De<input type="date" id="adm-consumo-inicio" required></label><label class="campo col-6">Até<input type="date" id="adm-consumo-fim" required></label></div><div class="barra-acoes"><button type="submit" class="btn btn-primario" id="adm-consumo-consultar">Consultar consumo</button><button type="button" class="btn btn-secundario" id="adm-consumo-csv" disabled>Baixar planilha (CSV)</button><button type="button" class="btn btn-secundario" id="adm-consumo-imprimir" disabled>Imprimir relatório</button></div></form><p id="adm-consumo-status" role="status" aria-live="polite"></p><div style="overflow-x:auto"><table class="tabela-ficha"><thead><tr><th>Grupo</th><th>Material / cobertura</th><th>Unidade</th><th>Quantidade total</th><th>Registros</th></tr></thead><tbody id="adm-consumo-linhas"></tbody></table></div></div></section>
 </section>
 </main><footer class="login-footer">Suporte: <a href="mailto:jardelalves@id.uff.br">jardelalves@id.uff.br</a></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js?rev=seguranca3"></script><script src="js/acessos.js?rev=2"></script><script src="js/admin-materiais.js?rev=1"></script><script src="js/admin.js?rev=painel5"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js?rev=seguranca3"></script><script src="js/acessos.js?rev=2"></script><script src="js/admin-materiais.js?rev=1"></script><script src="js/indicadores.js?v=1"></script><script src="js/admin.js?rev=painel6"></script></body></html>
 
 
 

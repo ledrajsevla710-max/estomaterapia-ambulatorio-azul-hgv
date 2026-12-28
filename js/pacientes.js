@@ -53,14 +53,21 @@ const PacientesService = {
       ocupacao_atual: (dados.ocupacao_atual || "").trim() || null,
       telefone: (dados.telefone || "").trim() || null,
       endereco: (dados.endereco || "").trim() || null,
-      cidade: (dados.cidade || "Teresina").trim(),
-      estado: (dados.estado || "PI").trim().toUpperCase(),
+      cidade: (dados.cidade || "").trim() || null,
+      estado: (dados.estado || "").trim().toUpperCase() || null,
       renda_familiar: dados.renda_familiar || null,
       procedencia: dados.procedencia || null,
       situacao_conjugal: dados.situacao_conjugal || null,
       observacoes_gerais: (dados.observacoes_gerais || "").trim() || null
     };
 
+    // Um campo ausente não significa que o usuário o apagou.
+    if (dados.id) {
+      if (this.pacienteSelecionado?.id !== dados.id || !this.pacienteSelecionado.updated_at)
+        throw Error("Reabra o cadastro antes de editar.");
+      for (const campo of Object.keys(payload))
+        if (!Object.hasOwn(dados, campo)) delete payload[campo];
+    }
     if(payload.cartao_sus) {
       let q=window.sb.from(TABELAS_DB.pacientes).select("id").eq("cartao_sus",payload.cartao_sus);
       if(dados.id) q=q.neq("id",dados.id);
@@ -75,9 +82,12 @@ const PacientesService = {
         .from(TABELAS_DB.pacientes)
         .update(payload)
         .eq("id", dados.id)
+        .eq("updated_at", this.pacienteSelecionado.updated_at)
         .select()
         .single();
 
+      if (error?.code === "PGRST116" || (!error && !data))
+        throw Error("Cadastro alterado ou indisponível. Suas mudanças não foram gravadas. Confira o cadastro atualizado.");
       if (error) {
         console.error("Erro ao atualizar paciente:", error.message);
         throw new Error("Não foi possível atualizar os dados do paciente.");
@@ -140,8 +150,8 @@ const PacientesService = {
 
   novoPaciente() {
     this.selecionarPaciente({
-      cidade: "Teresina",
-      estado: "PI"
+      cidade: "",
+      estado: ""
     });
     this.pacienteSelecionado = null;
     const resumo = document.getElementById("paciente-selecionado-resumo");

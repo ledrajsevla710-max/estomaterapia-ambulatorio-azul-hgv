@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="css/instalacao.css?v=1" />
   <script defer src="js/instalacao.js?v=1"></script>
   <link rel="stylesheet" href="css/declaracoes.css?rev=5" />
-<link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.19.6"></script><script defer src="js/notificacoes.js?v=2"></script><style>
+<link rel="stylesheet" href="css/atualizacoes.css?v=3"><script defer src="js/atualizacoes.js?v=1" data-versao="2026.12.28.1"></script><script defer src="js/notificacoes.js?v=2"></script><style>
 @media screen {
 #ca-nav-toggle{display:inline-flex;align-items:center;gap:.5rem}
 #ca-menu{position:fixed;inset:0 auto 0 0;width:min(320px,88vw);max-height:100dvh;overflow:auto;background:#103457;color:white;z-index:1000;padding:20px;box-shadow:0 0 0 100vmax #0006}
@@ -77,7 +77,7 @@ body.ca-consumo-imprimir #ca-consumo-relatorio{display:block!important;color:#11
 #ca-consumo-relatorio th,#ca-consumo-relatorio td{padding:6px;border:1px solid #888;text-align:left}
 #ca-consumo-relatorio h1{font-size:18pt}}
 @media screen{#ca-consumo-relatorio{display:none}}
-</style></head>
+</style><link rel="stylesheet" href="css/seguimento.css?v=1"></head>
 <body>
   <header class="topbar topbar-clinica">
     <div class="topbar-titulo brand"><img src="assets/simbolo-ambulatorio.svg" alt="" width="48" height="48"><div>
@@ -122,6 +122,12 @@ body.ca-consumo-imprimir #ca-consumo-relatorio{display:block!important;color:#11
 
     <!-- Catálogo de pacientes -->
     <section class="card no-print" id="catalogo-pacientes">
+      <details class="seguimento" id="agenda" hidden>
+        <summary>Agenda de retornos</summary>
+        <p>Última avaliação de cada paciente em atendimento no ciclo atual. Uma nova avaliação substitui o agendamento anterior.</p>
+        <button class="btn btn-secundario" id="agenda-atualizar" type="button">Consultar agenda</button>
+        <div id="agenda-lista" aria-live="polite"></div>
+      </details>
       <div class="section-heading"><div><h2 class="card-titulo">Catálogo de pacientes</h2></div><button type="button" id="btn-novo-paciente" class="btn btn-primario">+ Novo paciente</button></div>
       <div class="grid">
         <div class="campo col-8">
@@ -217,11 +223,11 @@ body.ca-consumo-imprimir #ca-consumo-relatorio{display:block!important;color:#11
           </div>
           <div class="campo col-4">
             <label for="pac-cidade">Cidade</label>
-            <input type="text" data-paciente-campo="cidade" id="pac-cidade" value="Teresina" />
+            <input type="text" data-paciente-campo="cidade" id="pac-cidade" placeholder="Opcional" />
           </div>
           <div class="campo col-2">
             <label for="pac-estado">Estado</label>
-            <input type="text" data-paciente-campo="estado" id="pac-estado" value="PI" maxlength="2" />
+            <input type="text" data-paciente-campo="estado" id="pac-estado" placeholder="UF" maxlength="2" />
           </div>
 
           <div class="campo col-4">
@@ -271,7 +277,12 @@ body.ca-consumo-imprimir #ca-consumo-relatorio{display:block!important;color:#11
     </section>
 
     <section class="card no-print" id="historico-atendimentos"><h2 class="card-titulo">Novo atendimento</h2><p id="paciente-atendimento" class="paciente-atendimento">Selecione ou cadastre um paciente.</p><div class="atendimento-acoes"><button type="button" id="btn-novo-historico" class="btn btn-secundario" disabled>Nova ficha de histórico de enfermagem</button><button type="button" id="btn-novo-curativo" class="btn btn-primario" disabled>Nova avaliação de curativo</button></div><div class="barra-acoes"><button type="button" class="btn btn-secundario" id="ca-supervisao" disabled>Supervisão do atendimento</button></div></section>
-<section class="card no-print" id="ca-historico"><h2 class="card-titulo">Histórico de atendimentos</h2><p class="muted" id="atendimentos-status" role="status">Selecione um paciente para consultar as fichas salvas.</p><div id="lista-atendimentos"></div>
+<section class="card no-print" id="ca-historico">
+      <details class="seguimento" id="evolucao">
+        <summary>Linha do tempo e evolução das feridas</summary>
+        <button class="btn btn-secundario" type="button" id="evolucao-ler">Consultar registros salvos</button>
+        <div id="evolucao-dados" aria-live="polite"></div>
+      </details><h2 class="card-titulo">Histórico de atendimentos</h2><p class="muted" id="atendimentos-status" role="status">Selecione um paciente para consultar as fichas salvas.</p><div id="lista-atendimentos"></div>
       <div class="catalogo-paginacao"><button type="button" id="btn-atend-prev" class="btn btn-secundario" disabled>Anterior</button><span id="atend-pagina">Página 1</span><button type="button" id="btn-atend-next" class="btn btn-secundario" disabled>Próxima</button></div>
     </section>
 <section class="card no-print" id="ca-declaracoes"><h2 class="card-titulo">Declarações</h2><p>Emita a declaração de comparecimento, acompanhante ou acompanhamento em período a partir dos registros salvos; assine e carimbe no papel.</p><button type="button" id="btn-declaracao" class="btn btn-primario" disabled>Preparar declaração</button></section>
@@ -893,6 +904,11 @@ body.ca-consumo-imprimir #ca-consumo-relatorio{display:block!important;color:#11
             <div class="campo col-12">
               <label for="cur-avaliacao-enfermagem">Avaliação de enfermagem / conduta</label>
               <textarea id="cur-avaliacao-enfermagem"></textarea>
+              <div id="seguimento-campos" class="no-print seguimento" hidden>
+                <label>Próximo retorno (opcional) <input type="date" id="cur-retorno"></label>
+                <label><input type="checkbox" id="cur-cicatrizada"> Cicatrização completa de todas as feridas confirmada nesta avaliação</label>
+                <small>Se o paciente ainda precisa de retorno, informe a data em cada nova avaliação.</small>
+              </div>
             </div>
             <div class="campo col-6">
               <label for="cur-profissional-nome">Enfermeiro(a) responsável</label>
@@ -967,12 +983,13 @@ body.ca-consumo-imprimir #ca-consumo-relatorio{display:block!important;color:#11
   <script src="js/config.js?rev=seguranca3"></script>
   <script src="js/auth.js?rev=seguranca3"></script>
   <script src="js/perfil-profissional.js?rev=4"></script>
-  <script src="js/pacientes.js?rev=4"></script>
-  <script src="js/ficha-historico.js?rev=7"></script>
-  <script src="js/ficha-curativo.js?rev=7"></script>
+  <script src="js/pacientes.js?rev=seguimento1"></script>
+  <script src="js/ficha-historico.js?rev=seguimento1"></script>
+  <script src="js/ficha-curativo.js?rev=seguimento1"></script>
   <script src="js/impressao.js?rev=9"></script>
   <script src="js/declaracao-pdf.js?rev=4"></script><script src="js/declaracoes.js?rev=3"></script>
-  <script src="js/painel.js?rev=sessao2"></script>
+  <script src="js/seguimento.js?v=1"></script>
+  <script src="js/painel.js?rev=seguimento1"></script>
 
   <p id="falha-acesso" class="falha-acesso" role="alert" hidden></p>
 <script>
