@@ -2,8 +2,8 @@
 (() => {
  const user={id:"test-prof",email:"teste@example.invalid"};
  const profile={id:user.id,nome_completo:"Profissional de Teste",coren:"COREN-TESTE"};
- const initialPatient={situacao_atendimento:"em_atendimento",ciclo_atendimento:1,reincidencias:0,versao_situacao:0,id:"pac-01",nome_completo:"Paciente Fictício",cartao_sus:"000000000000001",data_nascimento:"1980-01-01",cidade:"Teresina",estado:"PI"};
- const initialCur={id:"cur-01",paciente_id:"pac-01",profissional_id:user.id,data_atendimento:"2026-11-10",profissional_nome:profile.nome_completo,profissional_coren:profile.coren,materiais_consumo:{gaze_esteril:"2 pacotes"},coberturas_utilizadas:{hidrocoloide:"1 unidade"},created_at:"2026-11-10"};
+ const initialPatient={updated_at:"v0",situacao_atendimento:"em_atendimento",ciclo_atendimento:1,reincidencias:0,versao_situacao:0,id:"pac-01",nome_completo:"Paciente Fictício",cartao_sus:"000000000000001",data_nascimento:"1980-01-01",cidade:"Teresina",estado:"PI"};
+ const initialCur={updated_at:"v0",id:"cur-01",paciente_id:"pac-01",profissional_id:user.id,data_atendimento:"2026-11-10",profissional_nome:profile.nome_completo,profissional_coren:profile.coren,materiais_consumo:{gaze_esteril:"2 pacotes"},coberturas_utilizadas:{hidrocoloide:"1 unidade"},created_at:"2026-11-10"};
  const db={profissionais_autorizados:[{user_id:user.id,categoria:"enfermeiro",papel:"profissional"}],solicitacoes_profissionais:[{user_id:user.id,categoria:"enfermeiro",estado:"aprovado"}],paciente_transicoes:[],auditoria_autorizacoes:[],perfis_profissionais:[profile],pacientes:[initialPatient],historico_feridas:[],fichas_curativo:[initialCur]};
  let seq=100;
  class Query {
@@ -26,10 +26,10 @@
     const table=db[this.table];if(!table)throw Error("Unexpected table "+this.table);
     let rows=table.filter(r=>this.filters.every(f=>f(r)));
     if(this.operation==="insert"){
-      const obj={...this.value,id:this.value.id||"test-"+(++seq),created_at:new Date().toISOString()};
+      const obj={...this.value,updated_at:"v"+(++seq),id:this.value.id||"test-"+(++seq),created_at:new Date().toISOString()};
       table.push(obj);rows=[obj];
     }else if(this.operation==="update"){
-      rows.forEach(r=>Object.assign(r,this.value));
+      rows.forEach(r=>Object.assign(r,this.value,{updated_at:"v"+(++seq)}));
     }else if(this.operation==="upsert"){
       const obj=table.find(x=>x.id===this.value.id);if(obj){Object.assign(obj,this.value);rows=[obj];}else{table.push(this.value);rows=[this.value];}
     }

@@ -117,13 +117,14 @@
  menu.oncancel=()=>{$("lateral").append(nav);};
  menu.onclick=e=>{if(e.target===menu&&e.clientX>menu.getBoundingClientRect().right)fecharMenu();};
  compacto.addEventListener("change",fecharMenu);
- const modulos=["profissionais","materiais","historico"];
+ const modulos=["profissionais","materiais","historico","indicadores"];
  function selecionarModulo(nome){
    fecharMenu();
    for(const id of modulos){
      $("admin-"+id).hidden=id!==nome;
      $("adm-tab-"+id).setAttribute("aria-pressed",String(id===nome));
    }
+   if(nome!=="indicadores")window.Indicadores.limpar();
    if(nome!=="materiais")window.AdminMateriais?.limpar();
    window.scrollTo(0,0);
  }
@@ -132,7 +133,7 @@
    fecharMenu();$("menu-abrir").hidden=true;$("inicio").hidden=false;$("sair").hidden=true;
    $("busca").value="";$("total").textContent="";pagina=0;geracao++;registros=[];papeis.clear();
    $("resumo-acessos").replaceChildren();$("sincronizado").textContent="";$("categoria-filtro").value="";$("filtro").value="pendente";
-   admin=null;window.AdminMateriais?.limpar();$("area-admin").hidden=true;
+   admin=null;window.Indicadores.limpar();window.AdminMateriais?.limpar();$("area-admin").hidden=true;
    $("solicitacoes").replaceChildren();$("auditoria").replaceChildren();
  }
  window.sb.auth.onAuthStateChange?.((event,session)=>{

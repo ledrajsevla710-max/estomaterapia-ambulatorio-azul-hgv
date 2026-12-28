@@ -91,11 +91,18 @@ const FichaCurativoService = {
 
     if(this.pacienteAtualId && this.pacienteAtualId!==pacienteId) throw new Error("A ficha pertence a outro paciente. Selecione o cadastro correto.");
     const dados = this.coletarDadosFormulario(pacienteId, userId, perfilProfissional);
+    if (window.Acompanhamento?.ativo) {
+      dados.retorno_em = document.getElementById("cur-retorno").value || null;
+      dados.cicatrizacao_completa = document.getElementById("cur-cicatrizada").checked;
+      if (dados.retorno_em && dados.retorno_em <= dados.data_atendimento)
+        throw Error("O retorno deve ser posterior ao atendimento.");
+    }
     dados.ciclo_atendimento=this.cicloAtual || 1;
     let resposta;
 
     if (dados.id) {
       if (this.pacienteAtualId !== pacienteId || this.profissionalAtualId !== userId) throw new Error("Este registro pertence a outro paciente ou profissional. Inicie um novo atendimento.");
+      if (!this.versaoFicha) throw Error("Reabra a ficha antes de editar.");
       const { id, ...atualizacao } = dados;
       const { data, error } = await window.sb
         .from(TABELAS_DB.curativo)
@@ -103,9 +110,12 @@ const FichaCurativoService = {
         .eq("id", id)
         .eq("paciente_id", pacienteId)
         .eq("profissional_id", userId)
+        .eq("updated_at", this.versaoFicha)
         .select()
         .single();
 
+      if (error?.code === "PGRST116" || (!error && !data))
+        throw Error("Ficha alterada ou indisponível. Suas mudanças não foram gravadas. Confira a ficha atualizada.");
       if (error) {
         console.error("Erro ao atualizar ficha de curativo:", error.message);
         throw new Error(error.code==="P0001"?"Atendimento encerrado ou desatualizado. Selecione o paciente novamente.":"Não foi possível atualizar a Ficha de Avaliação e Faturamento de Curativo.");
@@ -125,6 +135,7 @@ const FichaCurativoService = {
       resposta = data;
     }
 
+    this.versaoFicha = resposta.updated_at;
     this.fichaAtualId = resposta.id;
     this.pacienteAtualId = resposta.paciente_id;
     this.profissionalAtualId = resposta.profissional_id;
@@ -157,6 +168,7 @@ const FichaCurativoService = {
 
   preencherFormulario(ficha) {
     this.limparFormulario(false);
+    this.versaoFicha = ficha.updated_at;
     this.fichaAtualId = ficha.id || null;
     this.pacienteAtualId = ficha.paciente_id;
     this.profissionalAtualId = ficha.profissional_id;
@@ -166,6 +178,9 @@ const FichaCurativoService = {
       if (el) el.value = val != null ? val : "";
     };
 
+    setVal("cur-retorno", ficha.retorno_em);
+    const completa = document.getElementById("cur-cicatrizada");
+    if (completa) completa.checked = ficha.cicatrizacao_completa === true;
     setVal("cur-procedimento", ficha.procedimento);
     setVal("cur-data-atendimento", ficha.data_atendimento);
     setVal("cur-tipo-ferida", ficha.tipo_ferida);

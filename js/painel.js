@@ -1,7 +1,7 @@
 /* Catálogo, prontuário e atendimentos. Dados reais somente após autorização. */
 (async function inicializarPainel() {
   const $=id=>document.getElementById(id);
-  let confirmarSaida=()=>window.confirm("Deseja realmente encerrar a sessão do Curativo Azul?"), limparPendencias=()=>{};
+  let confirmarSaida=()=>window.confirm("Deseja realmente encerrar a sessão do Curativo Azul?"), limparPendencias=()=>{Acompanhamento.encerrar();};
   $("btn-sair").addEventListener("click",async()=>{
     if(!confirmarSaida())return;
     $("btn-sair").disabled=true;
@@ -43,7 +43,7 @@
   const podeEditar=tipo=>emAtendimento()&&fichaDoPaciente(tipo)&&servicos[tipo].cicloAtual===cicloPaciente()&&(!servicos[tipo].fichaAtualId||servicos[tipo].profissionalAtualId===usuario.id);
   const confirmaTroca=()=> !(dirty||Object.values(fichaDirty).some(Boolean)) || window.confirm("Existem mudanças não salvas. Deseja descartá-las?");
   confirmarSaida=()=>{if(ocupado){alerta("Aguarde a conclusão da operação antes de sair.","aviso");return false;}return window.confirm(dirty||Object.values(fichaDirty).some(Boolean)?"Existem alterações não salvas. Deseja sair e descartá-las?":"Deseja realmente encerrar a sessão do Curativo Azul?");};
-  limparPendencias=()=>{limparContextoPaciente();dirty=false;fichaDirty={historico:false,curativo:false};};
+  limparPendencias=()=>{Acompanhamento.encerrar();limparContextoPaciente();dirty=false;fichaDirty={historico:false,curativo:false};};
   function abrirPerfil(tipo=null) {
     retornarFicha=tipo;
     $("painel-perfil").classList.remove("oculto");
@@ -167,7 +167,10 @@
     limparContextoPaciente();carregarCatalogo();
     $("identificacao-paciente").scrollIntoView({behavior:"smooth"});$("pac-nome").focus();
   }
+  await Acompanhamento.preparar();
+  Acompanhamento.iniciar({pc, selecionar, servicos, podeEditar, fichaDirty, atualizarEstado, alerta, ocupado:()=>ocupado});
   async function carregarAtendimentos() {
+    Acompanhamento.invalidar();
     const token=++versaoAtend,id=pc(),box=$("lista-atendimentos");
     box.replaceChildren();$("btn-atend-prev").disabled=true;$("btn-atend-next").disabled=true;
     atendTotal=0;$("atend-pagina").textContent="Página 1 de 1";
@@ -321,7 +324,10 @@
       // Nome e registro correspondem à conta autenticada.
       $(curto+"-profissional-nome").value=perfil().nome_completo;
       $(curto+"-profissional-coren").value=perfil().coren;
-      const pacienteId=pc();await s.salvarFicha(pacienteId,usuario.id,perfil());fichaDirty[tipo]=false;
+      const pacienteId=pc(), concluirRascunho=Acompanhamento.aposSalvar(tipo);
+      await s.salvarFicha(pacienteId,usuario.id,perfil());
+      concluirRascunho();
+      fichaDirty[tipo]=false;
       if(tipo==="curativo")window.dispatchEvent(new Event("consumo-atualizado"));await carregarAtendimentos();
     });});
   }
@@ -338,7 +344,7 @@
   atualizarEstado();await carregarCatalogo();
   window.addEventListener("pageshow",e=>{if(e.persisted){$("painel-principal").hidden=true;location.reload();}});
   window.addEventListener("pagehide",e=>{if(e.persisted)$("painel-principal").hidden=true;});
-  window.sb.auth.onAuthStateChange?.((event,session)=>{if(event==="SIGNED_OUT"||session?.user?.id&&session.user.id!==usuario.id){$("painel-principal").hidden=true;window.DeclaracaoService?.apagar();location.replace("index.html?saida=1");}});
+  window.sb.auth.onAuthStateChange?.((event,session)=>{if(event==="SIGNED_OUT"||session?.user?.id&&session.user.id!==usuario.id){$("painel-principal").hidden=true;Acompanhamento.encerrar();window.DeclaracaoService?.apagar();location.replace("index.html?saida=1");}});
   window.addEventListener("beforeunload",e=>{if(dirty||Object.values(fichaDirty).some(Boolean)){e.preventDefault();e.returnValue="";}});
 })().catch(e=>{
   const msg=document.getElementById("falha-acesso");
